@@ -9,8 +9,8 @@ jev-investment-engine/config/question-set-narrative-v1.json (persist=false, 3 ru
   daily    : last 2 days of headlines -> data/jev-narrative.json (read by the Narrative tab).
              Runs after the Jev live shadow (refresh-jev-shadow.yml) with JEV_API_SECRET.
   backfill : monthly windows over the last 24 months -> research/narrative-2026-11/jev-backfill.json.
-             Research: run locally only (never on GitHub Actions). Needs JEV_API_SECRET (and
-             optionally JEV_API_URL) in the local environment.
+             Research. Run once on 2026-11-29 through a one-off GitHub Actions workflow with the owner's
+             approval (the key lives only in GitHub Secrets); otherwise run locally with JEV_API_SECRET.
   headlines: backfill windows without Jev (counts only), to check coverage first.
 The key is read from the environment and never printed or written.
 """
@@ -122,6 +122,7 @@ def main() -> int:
     ap.add_argument("--out")
     ap.add_argument("--months", type=int, default=24)
     ap.add_argument("--only", help="comma-separated story ids")
+    ap.add_argument("--workers", type=int, default=1)
     a = ap.parse_args()
     ledger = json.loads((ROOT / "seed/narratives.json").read_text(encoding="utf-8"))
     stories = [n for n in ledger["narratives"] if not a.only or n["id"] in a.only.split(",")]
@@ -154,36 +155,53 @@ def main() -> int:
         print(f"jev narrative: {ok}/{len(rows)} stories evaluated for {session_date}")
         return 0
 
-    # backfill / headlines: monthly windows, oldest first
+    # backfill / headlines: monthly windows (24 full months + the current month so far), oldest first
     if a.mode == "backfill" and not secret:
-        print("JEV_API_SECRET missing (backfill runs locally with the key in the environment)", file=sys.stderr)
+        print("JEV_API_SECRET missing", file=sys.stderr)
         return 2
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
     path = Path(a.out or ROOT / "research/narrative-2026-11/jev-backfill.json")
     done = json.loads(path.read_text()) if path.exists() else {"schema": "jev-narrative-backfill.v1", "rows": []}
-    have = {(r["id"], r["window"][0]) for r in done["rows"]}
-    today = date.today().replace(day=1)
+    done["question_set"] = "jev-narrative-v1"
+    have = {(r["id"], r["window"][0]) for r in done["rows"] if r.get("evaluation") == "backfill-monthly" or a.mode == "headlines"}
+    done["rows"] = [r for r in done["rows"] if (r["id"], r["window"][0]) in have]
+    today = date.today()
+    first = today.replace(day=1)
     months = []
-    for k in range(a.months, 0, -1):
-        y, m = divmod(today.month - 1 - k, 12)
-        months.append(date(today.year + y, m + 1, 1))
-    for st in stories:
+    for k in range(a.months, -1, -1):
+        y, m = divmod(first.month - 1 - k, 12)
+        months.append(date(first.year + y, m + 1, 1))
+    lock = threading.Lock()
+
+    def one_story(st: dict) -> str:
+        ss = requests.Session()
+        ss.headers["User-Agent"] = "Mozilla/5.0 (narrative-shadow)"
         for m0 in months:
-            m1 = (m0 + timedelta(days=32)).replace(day=1)
+            m1 = min((m0 + timedelta(days=32)).replace(day=1), today + timedelta(days=1))
             if (st["id"], m0.isoformat()) in have:
                 continue
-            heads = headlines(st["news"], st["market"], m0, m1, s)
+            heads = headlines(st["news"], st["market"], m0, m1, ss)
             probs = None
             if a.mode == "backfill" and len(heads) >= 3:
-                probs = ask_jev(state_for(st, heads, m0, m1), questions, url, secret, s)
+                probs = ask_jev(state_for(st, heads, m0, m1), questions, url, secret, ss)
             r = row(st, heads, probs)
             r.update({"id": st["id"], "window": [m0.isoformat(), (m1 - timedelta(days=1)).isoformat()],
                       "evaluation": "backfill-monthly" if probs else "headlines-only"})
-            done["rows"].append(r)
-            time.sleep(1.2)
-        path.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(st["id"], "done", flush=True)
-    return 0
+            with lock:
+                done["rows"].append(r)
+            time.sleep(1.0)
+        with lock:
+            done["rows"].sort(key=lambda r: (r["id"], r["window"][0]))
+            path.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+        return st["id"]
 
+    with ThreadPoolExecutor(max_workers=max(1, a.workers)) as ex:
+        for sid in ex.map(one_story, stories):
+            print(sid, "done", flush=True)
+    ok = sum(1 for r in done["rows"] if r.get("evaluation") == "backfill-monthly")
+    print(f"rows {len(done['rows'])}, evaluated by Jev {ok}")
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())
