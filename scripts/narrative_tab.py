@@ -223,7 +223,8 @@ def jev_cols(jev: dict, nid: str) -> str:
 def stage_card(snap: dict, bench_name: str, study: dict, jev: dict | None) -> str:
     rows = sorted(snap["narratives"], key=lambda n: (ORDER.get(n["stage"], 9), -(n["rel"].get("1Q") or -9)))
     has_jev = bool(jev and jev.get("narratives"))
-    head = "".join(f"<th>{HLAB[h]}</th>" for h in HORIZONS) + ("<th>ニュース<br>支持／否定</th>" if has_jev else "")
+    jd = (jev or {}).get("session") or ""
+    head = "".join(f"<th>{HLAB[h]}</th>" for h in HORIZONS) + (f"<th>ニュース<br>支持／否定<br>（Jev {esc(jd[5:].replace('-', '/'))}）</th>" if has_jev else "")
     body = ""
     for n in rows:
         body += (f'<tr><td class="nv-nm">{esc(n["name"])}</td><td style="text-align:center">{badge(n["stage"], n["since"])}</td>'

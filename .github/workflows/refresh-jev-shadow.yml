@@ -76,6 +76,13 @@ jobs:
           python scripts/run_jev_live_shadow.py --root .
           --max-candidates 70 --max-news 8 --lookback-days 30
           --massive-min-interval 13 --massive-page-size 1000 --massive-max-pages 50
+      - name: Jev news tone per narrative (shadow, Narrative tab)
+        if: always()
+        id: jev_narrative
+        continue-on-error: true
+        run: |
+          python scripts/jev_narrative.py daily --out data/jev-narrative.json || echo '::warning title=Jev narrative::skipped'
+          test -f data/jev-narrative.json || echo '{"schema":"jev-narrative.v1","status":"unavailable","narratives":{}}' > data/jev-narrative.json
       - name: Save Jev shadow audit summary
         if: always()
         id: jev_shadow_artifact
@@ -98,6 +105,7 @@ jobs:
           python scripts/phase_a0/scan_secrets.py --root . --include-tracked
           source-mc57.html data/jev-ranking.json
           .preservation/jev/live-shadow-summary.json
+          data/jev-narrative.json
       - name: Refuse stale Jev publication
         if: always() && steps.secret_scan.outcome == 'success'
         id: freshness
@@ -120,6 +128,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f -- data/jev-ranking.json
+          if test -f data/jev-narrative.json; then git add -f -- data/jev-narrative.json; fi
           if git diff --cached --quiet; then
             echo "No Jev publication change"
             exit 0

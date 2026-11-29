@@ -16,3 +16,13 @@ Result (63 sessions, relative to SPY / TOPIX ETF, median and share above zero):
 - Bias: baskets are today's picks (survivors, chosen with hindsight); mean returns are lifted by volatile
   baskets, so medians and hit rates are used.
 Kept: display only on the Narrative tab, with a live stage log (track-record/narrative-stages.json).
+
+## Jev news tone (jev-narrative-v1, shadow)
+`scripts/jev_narrative.py` asks Jev four yes/no questions (strengthen / weaken / crowded / main topic) about each
+story's headlines (Google News RSS; only counts, a title hash and probabilities are kept).
+- daily: runs in refresh-jev-shadow.yml after the live shadow -> data/jev-narrative.json -> Narrative tab column.
+- backfill (24 monthly windows x 29 stories, local only): `JEV_API_SECRET=... python scripts/jev_narrative.py backfill`
+  -> jev-backfill.json. Not run yet: the 2026-11-29 session had no Jev credential (the Vercel connection lacks AI
+  Gateway access). Cost is small (Jev prompt price $0.042 per 1M tokens; about 2,100 calls x 3 runs).
+- Headline coverage check (2026-11-29): with short queries every story returned 6-20 headlines in both test months
+  (2025-03, 2026-10); the first long queries left AI power and cyber with no headlines in half the months.

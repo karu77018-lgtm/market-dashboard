@@ -1,0 +1,25 @@
+{
+  "version": "jev-narrative-v1",
+  "status": "shadow",
+  "model": "typesafe-ai/jev",
+  "default_runs": 3,
+  "note": "Asked once per story per window about the bundle of headlines for that story. Sent inline (persist=false); nothing is stored in Neon. Outputs are shadow features for the Narrative tab and are never used to set a stage.",
+  "questions": {
+    "NAR01_support": {
+      "type": "boolean",
+      "instructions": "The state names one market story and lists news headlines about it. Taken together, do these headlines mainly strengthen that story for investors, for example stronger demand, orders, earnings, prices, or supportive policy for the companies in it?"
+    },
+    "NAR02_weaken": {
+      "type": "boolean",
+      "instructions": "The state names one market story and lists news headlines about it. Taken together, do these headlines mainly weaken or contradict that story, for example slowing demand, cuts, new competition, regulation, failed expectations, or heavy selling of these stocks?"
+    },
+    "NAR03_crowded": {
+      "type": "boolean",
+      "instructions": "Do the headlines describe this story as crowded, a bubble, overvalued, or something nearly everyone already owns or talks about?"
+    },
+    "NAR04_attention": {
+      "type": "boolean",
+      "instructions": "Is this story a main subject of these headlines (many headlines are directly about it), rather than a passing mention?"
+    }
+  }
+}

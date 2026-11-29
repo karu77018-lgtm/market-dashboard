@@ -1,42 +1,449 @@
 {
-  "schema": "narrative-ledger.v1",
-  "created": "2026-11-29",
-  "note": "Fixed ledger. Narratives are added or retired only at a weekly review by the owner, never by the daily run. Stages come from prices only (scripts/narrative_stage.py). Busted stories (clean energy, cannabis, China internet, EV, ARKK, JP growth, shipping) are kept on purpose so the study is not built only from winners.",
-  "benchmarks": {"US": "SPY", "JP": "1306.T"},
-  "narratives": [
-    {"id": "us_ai_semi", "market": "US", "name": "AIインフラ（半導体・GPU）", "span": "long", "members": ["NVDA", "AMD", "AVGO", "TSM", "MU", "AMAT", "LRCX", "KLAC", "ASML", "ANET"], "news": "AI chip stocks Nvidia semiconductor"},
-    {"id": "us_ai_power", "market": "US", "name": "AI電力・データセンター設備", "span": "long", "members": ["VRT", "ETN", "PWR", "CEG", "VST", "GEV", "NRG", "HUBB"], "news": "data center power demand stocks Vertiv Constellation"},
-    {"id": "us_soft_cyber", "market": "US", "name": "AIソフト・サイバーセキュリティ", "span": "long", "members": ["PANW", "CRWD", "FTNT", "ZS", "NET", "PLTR", "NOW"], "news": "cybersecurity software stocks AI Palantir CrowdStrike"},
-    {"id": "us_megacap", "market": "US", "name": "巨大テック（Mag7）", "span": "long", "members": ["AAPL", "MSFT", "AMZN", "GOOGL", "META"], "news": "megacap tech stocks Magnificent Seven"},
-    {"id": "us_glp1", "market": "US", "name": "肥満治療（GLP-1）", "span": "long", "members": ["LLY", "NVO"], "news": "GLP-1 obesity drug Eli Lilly Novo Nordisk stock"},
-    {"id": "us_defense", "market": "US", "name": "防衛", "span": "long", "members": ["LMT", "NOC", "RTX", "GD", "LHX"], "news": "defense stocks Lockheed Northrop spending"},
-    {"id": "us_nuclear", "market": "US", "name": "原子力・ウラン", "span": "long", "members": ["CCJ", "URA", "LEU", "BWXT"], "news": "nuclear uranium stocks Cameco"},
-    {"id": "us_crypto", "market": "US", "name": "暗号資産", "span": "short", "members": ["BTC-USD", "COIN", "MSTR", "MARA", "RIOT"], "news": "bitcoin crypto stocks Coinbase"},
-    {"id": "us_gold", "market": "US", "name": "金（ゴールド）", "span": "long", "members": ["GLD", "GDX", "NEM", "AEM"], "news": "gold price gold miners"},
-    {"id": "us_energy", "market": "US", "name": "原油・エネルギー", "span": "short", "members": ["XOM", "CVX", "COP", "OXY", "EOG"], "news": "oil prices energy stocks Exxon"},
-    {"id": "us_rate_cut", "market": "US", "name": "利下げ（小型・住宅・地銀）", "span": "short", "members": ["IWM", "ITB", "KRE", "XLRE"], "news": "Fed rate cut small caps homebuilders"},
-    {"id": "us_biotech", "market": "US", "name": "バイオテック", "span": "short", "members": ["XBI"], "news": "biotech stocks XBI"},
-    {"id": "us_banks", "market": "US", "name": "大手銀行（規制緩和・金利）", "span": "short", "members": ["JPM", "BAC", "GS", "MS", "WFC"], "news": "bank stocks JPMorgan deregulation"},
-    {"id": "us_defensive", "market": "US", "name": "ディフェンシブ逃避", "span": "short", "members": ["XLP", "XLU"], "news": "defensive stocks utilities staples rotation"},
-    {"id": "us_clean", "market": "US", "name": "クリーンエネルギー", "span": "long", "members": ["ENPH", "SEDG", "FSLR", "PLUG", "RUN", "ICLN"], "news": "clean energy solar stocks"},
-    {"id": "us_ev", "market": "US", "name": "EV（電気自動車）", "span": "long", "members": ["TSLA", "NIO", "RIVN", "LCID"], "news": "electric vehicle stocks Tesla"},
-    {"id": "us_china_net", "market": "US", "name": "中国ネット", "span": "short", "members": ["BABA", "JD", "PDD", "BIDU", "KWEB"], "news": "China internet stocks Alibaba"},
-    {"id": "us_cannabis", "market": "US", "name": "大麻", "span": "short", "members": ["TLRY", "CGC", "ACB", "CRON"], "news": "cannabis stocks marijuana legalization"},
-    {"id": "us_innovation", "market": "US", "name": "破壊的イノベーション（ARKK）", "span": "short", "members": ["ARKK"], "news": "ARK Innovation Cathie Wood"},
-    {"id": "jp_semi", "market": "JP", "name": "日本 半導体（AI）", "span": "long", "members": ["8035.T", "6857.T", "6920.T", "6146.T", "7735.T", "4063.T", "6526.T", "285A.T"], "news": "半導体株 東京エレクトロン アドバンテスト"},
-    {"id": "jp_power_cable", "market": "JP", "name": "日本 電線・電力設備", "span": "long", "members": ["5803.T", "5801.T", "5802.T", "6501.T", "6503.T", "6504.T"], "news": "電線株 フジクラ データセンター 電力"},
-    {"id": "jp_defense", "market": "JP", "name": "日本 防衛・重工", "span": "long", "members": ["7011.T", "7012.T", "7013.T"], "news": "防衛株 三菱重工 川崎重工 IHI"},
-    {"id": "jp_megabank", "market": "JP", "name": "日本 金利上昇（メガバンク）", "span": "long", "members": ["8306.T", "8316.T", "8411.T"], "news": "メガバンク株 日銀 利上げ"},
-    {"id": "jp_trading", "market": "JP", "name": "総合商社", "span": "long", "members": ["8058.T", "8031.T", "8001.T", "8053.T", "8002.T"], "news": "総合商社 株 バフェット"},
-    {"id": "jp_inbound", "market": "JP", "name": "インバウンド", "span": "short", "members": ["3099.T", "8233.T", "3086.T", "7532.T", "4661.T"], "news": "インバウンド 関連株 訪日客 百貨店"},
-    {"id": "jp_auto_yen", "market": "JP", "name": "円安・自動車輸出", "span": "short", "members": ["7203.T", "7267.T", "6902.T", "7269.T"], "news": "自動車株 円安 トヨタ"},
-    {"id": "jp_game_ip", "market": "JP", "name": "ゲーム・IP", "span": "long", "members": ["7974.T", "6758.T", "7832.T", "9697.T", "9684.T"], "news": "ゲーム株 任天堂 ソニー IP"},
-    {"id": "jp_shipping", "market": "JP", "name": "海運", "span": "short", "members": ["9101.T", "9104.T", "9107.T"], "news": "海運株 日本郵船 商船三井"},
-    {"id": "jp_growth", "market": "JP", "name": "日本 新興グロース", "span": "short", "members": ["2516.T"], "news": "グロース市場 新興株"}
-  ],
-  "sectors": {
-    "US": {"XLK": "情報技術", "XLC": "通信", "XLY": "一般消費財", "XLF": "金融", "XLI": "資本財", "XLV": "ヘルスケア", "XLE": "エネルギー", "XLB": "素材", "XLP": "生活必需品", "XLU": "公益", "XLRE": "不動産"},
-    "JP": {"1617.T": "食品", "1618.T": "エネルギー資源", "1619.T": "建設・資材", "1620.T": "素材・化学", "1621.T": "医薬品", "1622.T": "自動車・輸送機", "1623.T": "鉄鋼・非鉄", "1624.T": "機械", "1625.T": "電機・精密", "1626.T": "情報通信・サービス", "1627.T": "電力・ガス", "1628.T": "運輸・物流", "1629.T": "商社・卸売", "1630.T": "小売", "1631.T": "銀行", "1632.T": "金融（除く銀行）", "1633.T": "不動産"}
+ "schema": "narrative-ledger.v1",
+ "created": "2026-11-29",
+ "note": "Fixed ledger. Narratives are added or retired only at a weekly review by the owner, never by the daily run. Stages come from prices only (scripts/narrative_stage.py). Busted stories (clean energy, cannabis, China internet, EV, ARKK, JP growth, shipping) are kept on purpose so the study is not built only from winners.",
+ "benchmarks": {
+  "US": "SPY",
+  "JP": "1306.T"
+ },
+ "narratives": [
+  {
+   "id": "us_ai_semi",
+   "market": "US",
+   "name": "AIインフラ（半導体・GPU）",
+   "span": "long",
+   "members": [
+    "NVDA",
+    "AMD",
+    "AVGO",
+    "TSM",
+    "MU",
+    "AMAT",
+    "LRCX",
+    "KLAC",
+    "ASML",
+    "ANET"
+   ],
+   "news": "AI chip stocks"
   },
-  "indices": {"US": {"SPY": "S&P500", "QQQ": "ナスダック100", "IWM": "ラッセル2000", "RSP": "S&P500均等"}, "JP": {"1306.T": "TOPIX", "1321.T": "日経平均", "2516.T": "グロース250"}}
+  {
+   "id": "us_ai_power",
+   "market": "US",
+   "name": "AI電力・データセンター設備",
+   "span": "long",
+   "members": [
+    "VRT",
+    "ETN",
+    "PWR",
+    "CEG",
+    "VST",
+    "GEV",
+    "NRG",
+    "HUBB"
+   ],
+   "news": "data center power stocks"
+  },
+  {
+   "id": "us_soft_cyber",
+   "market": "US",
+   "name": "AIソフト・サイバーセキュリティ",
+   "span": "long",
+   "members": [
+    "PANW",
+    "CRWD",
+    "FTNT",
+    "ZS",
+    "NET",
+    "PLTR",
+    "NOW"
+   ],
+   "news": "cybersecurity stocks"
+  },
+  {
+   "id": "us_megacap",
+   "market": "US",
+   "name": "巨大テック（Mag7）",
+   "span": "long",
+   "members": [
+    "AAPL",
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "news": "Magnificent Seven stocks"
+  },
+  {
+   "id": "us_glp1",
+   "market": "US",
+   "name": "肥満治療（GLP-1）",
+   "span": "long",
+   "members": [
+    "LLY",
+    "NVO"
+   ],
+   "news": "GLP-1 stocks"
+  },
+  {
+   "id": "us_defense",
+   "market": "US",
+   "name": "防衛",
+   "span": "long",
+   "members": [
+    "LMT",
+    "NOC",
+    "RTX",
+    "GD",
+    "LHX"
+   ],
+   "news": "defense stocks"
+  },
+  {
+   "id": "us_nuclear",
+   "market": "US",
+   "name": "原子力・ウラン",
+   "span": "long",
+   "members": [
+    "CCJ",
+    "URA",
+    "LEU",
+    "BWXT"
+   ],
+   "news": "nuclear uranium stocks"
+  },
+  {
+   "id": "us_crypto",
+   "market": "US",
+   "name": "暗号資産",
+   "span": "short",
+   "members": [
+    "BTC-USD",
+    "COIN",
+    "MSTR",
+    "MARA",
+    "RIOT"
+   ],
+   "news": "bitcoin crypto stocks"
+  },
+  {
+   "id": "us_gold",
+   "market": "US",
+   "name": "金（ゴールド）",
+   "span": "long",
+   "members": [
+    "GLD",
+    "GDX",
+    "NEM",
+    "AEM"
+   ],
+   "news": "gold miners stocks"
+  },
+  {
+   "id": "us_energy",
+   "market": "US",
+   "name": "原油・エネルギー",
+   "span": "short",
+   "members": [
+    "XOM",
+    "CVX",
+    "COP",
+    "OXY",
+    "EOG"
+   ],
+   "news": "oil energy stocks"
+  },
+  {
+   "id": "us_rate_cut",
+   "market": "US",
+   "name": "利下げ（小型・住宅・地銀）",
+   "span": "short",
+   "members": [
+    "IWM",
+    "ITB",
+    "KRE",
+    "XLRE"
+   ],
+   "news": "rate cut small caps"
+  },
+  {
+   "id": "us_biotech",
+   "market": "US",
+   "name": "バイオテック",
+   "span": "short",
+   "members": [
+    "XBI"
+   ],
+   "news": "biotech stocks"
+  },
+  {
+   "id": "us_banks",
+   "market": "US",
+   "name": "大手銀行（規制緩和・金利）",
+   "span": "short",
+   "members": [
+    "JPM",
+    "BAC",
+    "GS",
+    "MS",
+    "WFC"
+   ],
+   "news": "bank stocks"
+  },
+  {
+   "id": "us_defensive",
+   "market": "US",
+   "name": "ディフェンシブ逃避",
+   "span": "short",
+   "members": [
+    "XLP",
+    "XLU"
+   ],
+   "news": "defensive stocks rotation"
+  },
+  {
+   "id": "us_clean",
+   "market": "US",
+   "name": "クリーンエネルギー",
+   "span": "long",
+   "members": [
+    "ENPH",
+    "SEDG",
+    "FSLR",
+    "PLUG",
+    "RUN",
+    "ICLN"
+   ],
+   "news": "clean energy stocks"
+  },
+  {
+   "id": "us_ev",
+   "market": "US",
+   "name": "EV（電気自動車）",
+   "span": "long",
+   "members": [
+    "TSLA",
+    "NIO",
+    "RIVN",
+    "LCID"
+   ],
+   "news": "EV stocks"
+  },
+  {
+   "id": "us_china_net",
+   "market": "US",
+   "name": "中国ネット",
+   "span": "short",
+   "members": [
+    "BABA",
+    "JD",
+    "PDD",
+    "BIDU",
+    "KWEB"
+   ],
+   "news": "China tech stocks"
+  },
+  {
+   "id": "us_cannabis",
+   "market": "US",
+   "name": "大麻",
+   "span": "short",
+   "members": [
+    "TLRY",
+    "CGC",
+    "ACB",
+    "CRON"
+   ],
+   "news": "cannabis stocks"
+  },
+  {
+   "id": "us_innovation",
+   "market": "US",
+   "name": "破壊的イノベーション（ARKK）",
+   "span": "short",
+   "members": [
+    "ARKK"
+   ],
+   "news": "ARK Innovation"
+  },
+  {
+   "id": "jp_semi",
+   "market": "JP",
+   "name": "日本 半導体（AI）",
+   "span": "long",
+   "members": [
+    "8035.T",
+    "6857.T",
+    "6920.T",
+    "6146.T",
+    "7735.T",
+    "4063.T",
+    "6526.T",
+    "285A.T"
+   ],
+   "news": "半導体株"
+  },
+  {
+   "id": "jp_power_cable",
+   "market": "JP",
+   "name": "日本 電線・電力設備",
+   "span": "long",
+   "members": [
+    "5803.T",
+    "5801.T",
+    "5802.T",
+    "6501.T",
+    "6503.T",
+    "6504.T"
+   ],
+   "news": "電線株"
+  },
+  {
+   "id": "jp_defense",
+   "market": "JP",
+   "name": "日本 防衛・重工",
+   "span": "long",
+   "members": [
+    "7011.T",
+    "7012.T",
+    "7013.T"
+   ],
+   "news": "防衛関連株"
+  },
+  {
+   "id": "jp_megabank",
+   "market": "JP",
+   "name": "日本 金利上昇（メガバンク）",
+   "span": "long",
+   "members": [
+    "8306.T",
+    "8316.T",
+    "8411.T"
+   ],
+   "news": "メガバンク 株"
+  },
+  {
+   "id": "jp_trading",
+   "market": "JP",
+   "name": "総合商社",
+   "span": "long",
+   "members": [
+    "8058.T",
+    "8031.T",
+    "8001.T",
+    "8053.T",
+    "8002.T"
+   ],
+   "news": "商社株"
+  },
+  {
+   "id": "jp_inbound",
+   "market": "JP",
+   "name": "インバウンド",
+   "span": "short",
+   "members": [
+    "3099.T",
+    "8233.T",
+    "3086.T",
+    "7532.T",
+    "4661.T"
+   ],
+   "news": "インバウンド関連株"
+  },
+  {
+   "id": "jp_auto_yen",
+   "market": "JP",
+   "name": "円安・自動車輸出",
+   "span": "short",
+   "members": [
+    "7203.T",
+    "7267.T",
+    "6902.T",
+    "7269.T"
+   ],
+   "news": "自動車株 円安"
+  },
+  {
+   "id": "jp_game_ip",
+   "market": "JP",
+   "name": "ゲーム・IP",
+   "span": "long",
+   "members": [
+    "7974.T",
+    "6758.T",
+    "7832.T",
+    "9697.T",
+    "9684.T"
+   ],
+   "news": "任天堂 株"
+  },
+  {
+   "id": "jp_shipping",
+   "market": "JP",
+   "name": "海運",
+   "span": "short",
+   "members": [
+    "9101.T",
+    "9104.T",
+    "9107.T"
+   ],
+   "news": "海運株"
+  },
+  {
+   "id": "jp_growth",
+   "market": "JP",
+   "name": "日本 新興グロース",
+   "span": "short",
+   "members": [
+    "2516.T"
+   ],
+   "news": "グロース市場"
+  }
+ ],
+ "sectors": {
+  "US": {
+   "XLK": "情報技術",
+   "XLC": "通信",
+   "XLY": "一般消費財",
+   "XLF": "金融",
+   "XLI": "資本財",
+   "XLV": "ヘルスケア",
+   "XLE": "エネルギー",
+   "XLB": "素材",
+   "XLP": "生活必需品",
+   "XLU": "公益",
+   "XLRE": "不動産"
+  },
+  "JP": {
+   "1617.T": "食品",
+   "1618.T": "エネルギー資源",
+   "1619.T": "建設・資材",
+   "1620.T": "素材・化学",
+   "1621.T": "医薬品",
+   "1622.T": "自動車・輸送機",
+   "1623.T": "鉄鋼・非鉄",
+   "1624.T": "機械",
+   "1625.T": "電機・精密",
+   "1626.T": "情報通信・サービス",
+   "1627.T": "電力・ガス",
+   "1628.T": "運輸・物流",
+   "1629.T": "商社・卸売",
+   "1630.T": "小売",
+   "1631.T": "銀行",
+   "1632.T": "金融（除く銀行）",
+   "1633.T": "不動産"
+  }
+ },
+ "indices": {
+  "US": {
+   "SPY": "S&P500",
+   "QQQ": "ナスダック100",
+   "IWM": "ラッセル2000",
+   "RSP": "S&P500均等"
+  },
+  "JP": {
+   "1306.T": "TOPIX",
+   "1321.T": "日経平均",
+   "2516.T": "グロース250"
+  }
+ }
 }
