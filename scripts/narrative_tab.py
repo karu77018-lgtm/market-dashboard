@@ -220,6 +220,18 @@ def jev_cols(jev: dict, nid: str) -> str:
     return f'<td>{s * 100:.0f}／{(w or 0) * 100:.0f}<span class="nv-since">{int(r.get("headlines", 0))}本</span></td>'
 
 
+def jev_study_note(study: dict) -> str:
+    j = study.get("jev") or {}
+    t = j.get("by_tone_third") or {}
+    c = j.get("correlations") or {}
+    if not t or "強気" not in t or "弱気" not in t:
+        return ""
+    return ("<br>Jevの見出し判定の過去検証（2024年11月〜2026年11月の月次、29本で"
+            f"{j.get('rows', 0)}件）：強気の月はその後21営業日で市場を上回った割合が{t['強気']['hit21'] * 100:.0f}%、"
+            f"弱気の月は{t['弱気']['hit21'] * 100:.0f}%。順位の相関は{c.get('corr_tone_f21', 0):+.2f}と弱いが、2年とも同じ向きで、"
+            "その月の値動きを差し引いても残った。過熱感の質問は効かなかった。期間が2年と短いので参考値。")
+
+
 def stage_card(snap: dict, bench_name: str, study: dict, jev: dict | None) -> str:
     rows = sorted(snap["narratives"], key=lambda n: (ORDER.get(n["stage"], 9), -(n["rel"].get("1Q") or -9)))
     has_jev = bool(jev and jev.get("narratives"))
@@ -249,7 +261,8 @@ def stage_card(snap: dict, bench_name: str, study: dict, jev: dict | None) -> st
         f"<br>{ev}<br>分かったこと：<b>崩壊</b>の物語はその後も負けやすく下振れも最大（下位10%で−20%）。<b>過熱</b>はすぐ危険ではなく、勢いが続きやすい（ただし2021年以降の米国では平均並み）。"
         "<b>疑い</b>に入った物語の約半分は浸透に戻り、崩壊まで行くのは1割未満。物語の中だけで比べると差は小さく（浸透＞崩壊は29本中17本）、"
         "ステージは<b>目線を固定するための分類</b>で、売買のタイミングではない。構成銘柄は今日の選定で、のちに消えた銘柄は含まない。"
-        + ("<br>ニュース支持／否定＝Jevが各物語の見出しを読み、物語を強める／弱める確率（%）。検証中の参考値（シャドー）で、ステージの判定には使わない。" if has_jev else ""))
+        + ("<br>ニュース支持／否定＝Jevが各物語の見出しを読み、物語を強める／弱める確率（%）。検証中の参考値（シャドー）で、ステージの判定には使わない。" if has_jev else "")
+        + jev_study_note(study))
     return card("物語のステージ（台帳）", now,
                 f'<div class="nv-wrap"><table class="nv-tbl"><thead><tr><th>物語</th><th style="text-align:center">ステージ</th>{head}</tr></thead><tbody>{body}</tbody></table></div>',
                 explain, f"nv-stage-{snap['market'].lower()}")
@@ -421,6 +434,7 @@ def build(root: Path, text: str, close: pd.DataFrame | None = None) -> tuple[str
             stocks.append(s)
     led = update_ledger(root, [s for s in (us, jp) if s])
     study = load_json(root / STUDY, {})
+    study["jev"] = load_json(root / "research/narrative-2026-11/jev-results.json", {})
     jev = load_json(root / "data/jev-narrative.json", {})
     if jev.get("session") and jev["session"] < us["session"]:
         jev["stale"] = True

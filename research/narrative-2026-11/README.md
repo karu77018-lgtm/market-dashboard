@@ -21,8 +21,14 @@ Kept: display only on the Narrative tab, with a live stage log (track-record/nar
 `scripts/jev_narrative.py` asks Jev four yes/no questions (strengthen / weaken / crowded / main topic) about each
 story's headlines (Google News RSS; only counts, a title hash and probabilities are kept).
 - daily: runs in refresh-jev-shadow.yml after the live shadow -> data/jev-narrative.json -> Narrative tab column.
-- backfill (24 monthly windows x 29 stories, local only): `JEV_API_SECRET=... python scripts/jev_narrative.py backfill`
-  -> jev-backfill.json. Not run yet: the 2026-11-29 session had no Jev credential (the Vercel connection lacks AI
-  Gateway access). Cost is small (Jev prompt price $0.042 per 1M tokens; about 2,100 calls x 3 runs).
+- backfill: run once on 2026-11-29 through a one-off GitHub Actions workflow approved by the owner (the key
+  lives only in GitHub Secrets; the workflow was deleted afterwards). 721 of 725 story-months evaluated
+  (2024-11 .. 2026-11). `jev_study.py` -> `jev-results.json`.
+  - Jev reads the month: tone (support - weaken) vs the same month's relative return, rank corr +0.28.
+  - Leads a little: tone vs the next 21 sessions +0.09 (both year blocks +0.09 / +0.10), 63 sessions +0.05.
+    Strong-tone third beat the market over 21 sessions 54% of the time, weak third 47% (medians +1.0% / -0.6%).
+    It survives removing the month's own move (partial +0.08) and comparing stories within the same month (+0.08).
+  - Crowded question: no information (corr about 0). Inside a stage the split is mixed (helps in 浸透, not in 疑い).
+  - Verdict: kept as a shadow column only (weak, two years, stories overlap in time); never sets a stage.
 - Headline coverage check (2026-11-29): with short queries every story returned 6-20 headlines in both test months
   (2025-03, 2026-10); the first long queries left AI power and cyber with no headlines in half the months.
