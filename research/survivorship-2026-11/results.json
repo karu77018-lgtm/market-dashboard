@@ -1,0 +1,53 @@
+{
+ "signals": 287,
+ "first": "2025-10-27",
+ "last": "2026-10-15",
+ "all": {
+  "n": 287,
+  "non_survivors": 54,
+  "survivor_f20": {
+   "n": 233,
+   "mean": 0.0544,
+   "median": 0.0581
+  },
+  "survivor_f60": {
+   "n": 179,
+   "mean": 0.1608,
+   "median": 0.0866
+  },
+  "delisted_or_renamed_f20": {
+   "n": 54,
+   "mean": 0.0952,
+   "median": 0.027
+  },
+  "delisted_or_renamed_f60": {
+   "n": 54,
+   "mean": 0.0447,
+   "median": -0.0334
+  }
+ },
+ "current_rule": {
+  "n": 255,
+  "non_survivors": 41,
+  "survivor_f20": {
+   "n": 214,
+   "mean": 0.055,
+   "median": 0.0638
+  },
+  "survivor_f60": {
+   "n": 171,
+   "mean": 0.154,
+   "median": 0.0866
+  },
+  "delisted_or_renamed_f20": {
+   "n": 41,
+   "mean": 0.1256,
+   "median": 0.0834
+  },
+  "delisted_or_renamed_f60": {
+   "n": 41,
+   "mean": 0.0699,
+   "median": -0.0336
+  }
+ }
+}
