@@ -1,0 +1,7962 @@
+{
+"schema": "jev-doubt.v1",
+"rows": [
+{
+"id": "jp_auto_yen",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7333,
+"DB02_price_only": 0.6733,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.88,
+"DB03_price_reports": 0.2567
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.7733,
+"DB03_price_reports": 0.1967
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.75,
+"DB02_price_only": 0.6,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.31,
+"DB02_price_only": 0.8133,
+"DB03_price_reports": 0.23
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.42,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.23
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7267,
+"DB02_price_only": 0.4433,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.5233,
+"DB02_price_only": 0.7367,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7167,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.36,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.22
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0867,
+"DB02_price_only": 0.8667,
+"DB03_price_reports": 0.2233
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.2433
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3033,
+"DB02_price_only": 0.8167,
+"DB03_price_reports": 0.13
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.3167,
+"DB02_price_only": 0.5767,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.8033,
+"DB02_price_only": 0.3867,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7033,
+"DB02_price_only": 0.4767,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8433,
+"DB02_price_only": 0.35,
+"DB03_price_reports": 0.13
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.85,
+"DB02_price_only": 0.5867,
+"DB03_price_reports": 0.1533
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.2567,
+"DB02_price_only": 0.5233,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7867,
+"DB02_price_only": 0.58,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.52,
+"DB02_price_only": 0.7733,
+"DB03_price_reports": 0.2133
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.6967,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "jp_auto_yen",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0633,
+"DB02_price_only": 0.9,
+"DB03_price_reports": 0.26
+},
+{
+"id": "jp_defense",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3433,
+"DB02_price_only": 0.4967,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_defense",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0267,
+"DB02_price_only": 0.42,
+"DB03_price_reports": 0.3967
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.2767,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 8,
+"DB01_business_damage": 0.45,
+"DB02_price_only": 0.13,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.77,
+"DB03_price_reports": 0.17
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.19,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.4967,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.13,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.3133,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1067,
+"DB02_price_only": 0.6733,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3033,
+"DB02_price_only": 0.56,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_defense",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.1733,
+"DB02_price_only": 0.4733,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3667,
+"DB02_price_only": 0.26,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 12,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.2167,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.4333,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.65,
+"DB03_price_reports": 0.1833
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.31,
+"DB02_price_only": 0.6833,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.2867,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.2933,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.33,
+"DB02_price_only": 0.7067,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "jp_defense",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.91,
+"DB02_price_only": 0.15,
+"DB03_price_reports": 0.14
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.8267,
+"DB02_price_only": 0.1333,
+"DB03_price_reports": 0.0333
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.3,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4,
+"DB02_price_only": 0.48,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8233,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.79,
+"DB03_price_reports": 0.2
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8467,
+"DB02_price_only": 0.5,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.73,
+"DB02_price_only": 0.1467,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.4667,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.5567,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.82,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.5567,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2167,
+"DB02_price_only": 0.44,
+"DB03_price_reports": 0.12
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7333,
+"DB02_price_only": 0.1433,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5067,
+"DB02_price_only": 0.18,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 19,
+"DB01_business_damage": 0.34,
+"DB02_price_only": 0.2933,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.84,
+"DB02_price_only": 0.1233,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.6433,
+"DB02_price_only": 0.33,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.9,
+"DB02_price_only": 0.1667,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.75,
+"DB02_price_only": 0.39,
+"DB03_price_reports": 0.19
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.6233,
+"DB03_price_reports": 0.2333
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.59,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5133,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.2533
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.4967,
+"DB02_price_only": 0.51,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_game_ip",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5767,
+"DB02_price_only": 0.2067,
+"DB03_price_reports": 0.2367
+},
+{
+"id": "jp_growth",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.4267,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_growth",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.7467,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.3333,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.49,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5567,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1433,
+"DB02_price_only": 0.8267,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 18,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.6567,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.36,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5133,
+"DB02_price_only": 0.2833,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5233,
+"DB02_price_only": 0.6533,
+"DB03_price_reports": 0.03
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.6033,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_growth",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.6933,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1867,
+"DB02_price_only": 0.44,
+"DB03_price_reports": 0.0367
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 12,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.75,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3133,
+"DB02_price_only": 0.78,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.7667,
+"DB03_price_reports": 0.1367
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.4133,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0833,
+"DB02_price_only": 0.88,
+"DB03_price_reports": 0.17
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.6867,
+"DB03_price_reports": 0.2133
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.0833,
+"DB02_price_only": 0.9567,
+"DB03_price_reports": 0.3067
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.8833,
+"DB03_price_reports": 0.47
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.3333
+},
+{
+"id": "jp_growth",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.8733,
+"DB03_price_reports": 0.4967
+},
+{
+"id": "jp_inbound",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7067,
+"DB02_price_only": 0.2767,
+"DB03_price_reports": 0.15
+},
+{
+"id": "jp_inbound",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 16,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.44,
+"DB03_price_reports": 0.17
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.4467,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 6,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.3133,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.3967,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.3467,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.6233,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.86,
+"DB02_price_only": 0.25,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.62,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.18,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.3333,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.57,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.9033,
+"DB02_price_only": 0.3633,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_inbound",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.7433,
+"DB02_price_only": 0.1833,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.5433,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.17,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.18
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.5233,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.8533,
+"DB02_price_only": 0.1767,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.6467,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.4667,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.5267,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.7233,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0867,
+"DB02_price_only": 0.6433,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "jp_inbound",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2233,
+"DB02_price_only": 0.7067,
+"DB03_price_reports": 0.1833
+},
+{
+"id": "jp_megabank",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "jp_megabank",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.59,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 7,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.83,
+"DB03_price_reports": 0.14
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.2933,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 18,
+"DB01_business_damage": 0.56,
+"DB02_price_only": 0.83,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.4833,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.5967,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.1767,
+"DB02_price_only": 0.57,
+"DB03_price_reports": 0.03
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.3367,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 6,
+"DB01_business_damage": 0.15,
+"DB02_price_only": 0.4133,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.15,
+"DB02_price_only": 0.28,
+"DB03_price_reports": 0.0333
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0933,
+"DB02_price_only": 0.6067,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "jp_megabank",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.7367,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1133,
+"DB02_price_only": 0.6933,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.8633,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2033,
+"DB02_price_only": 0.8133,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 7,
+"DB01_business_damage": 0.1633,
+"DB02_price_only": 0.66,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.6967,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.7267,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.8567,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1367,
+"DB02_price_only": 0.8933,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2367,
+"DB02_price_only": 0.83,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.2333,
+"DB02_price_only": 0.94,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "jp_megabank",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1733,
+"DB02_price_only": 0.7433,
+"DB03_price_reports": 0.22
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.15,
+"DB02_price_only": 0.33,
+"DB03_price_reports": 0.12
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.2533
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 16,
+"DB01_business_damage": 0.22,
+"DB02_price_only": 0.85,
+"DB03_price_reports": 0.3933
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 6,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.58,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.6733,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 7,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.2467
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.66,
+"DB03_price_reports": 0.2633
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 5,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.5233,
+"DB03_price_reports": 0.27
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.5767,
+"DB03_price_reports": 0.12
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.5033,
+"DB03_price_reports": 0.1533
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.3333,
+"DB02_price_only": 0.47,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.0233,
+"DB02_price_only": 0.4,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.2233,
+"DB03_price_reports": 0.27
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0167,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.11
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.9033,
+"DB03_price_reports": 0.1933
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0633,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.2033
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.2267
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.0833,
+"DB02_price_only": 0.88,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5933,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.1933
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4667,
+"DB02_price_only": 0.7767,
+"DB03_price_reports": 0.2667
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0267,
+"DB02_price_only": 0.78,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "jp_power_cable",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6433,
+"DB02_price_only": 0.59,
+"DB03_price_reports": 0.29
+},
+{
+"id": "jp_semi",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.57,
+"DB02_price_only": 0.5733,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_semi",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4867,
+"DB02_price_only": 0.5133,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.8167,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.39,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.49,
+"DB02_price_only": 0.5567,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6033,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.6767,
+"DB03_price_reports": 0.1967
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8667,
+"DB02_price_only": 0.2233,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3267,
+"DB02_price_only": 0.44,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.22,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.8367,
+"DB03_price_reports": 0.2267
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.65,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "jp_semi",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.3433,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 15,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.7233,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7367,
+"DB02_price_only": 0.49,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.71,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.9033,
+"DB03_price_reports": 0.18
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1333,
+"DB02_price_only": 0.9133,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.8467,
+"DB03_price_reports": 0.3133
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.1867,
+"DB02_price_only": 0.8733,
+"DB03_price_reports": 0.14
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.87,
+"DB03_price_reports": 0.25
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.77,
+"DB02_price_only": 0.6167,
+"DB03_price_reports": 0.2767
+},
+{
+"id": "jp_semi",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.8667,
+"DB03_price_reports": 0.5733
+},
+{
+"id": "jp_shipping",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 4,
+"DB01_business_damage": 0.2167,
+"DB02_price_only": 0.34,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "jp_shipping",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.3933,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.52,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 3,
+"DB01_business_damage": 0.0233,
+"DB02_price_only": 0.5267,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 5,
+"DB01_business_damage": 0.87,
+"DB02_price_only": 0.22,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 7,
+"DB01_business_damage": 0.9133,
+"DB02_price_only": 0.1067,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.6933,
+"DB02_price_only": 0.3533,
+"DB03_price_reports": 0.2
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.41,
+"DB02_price_only": 0.5733,
+"DB03_price_reports": 0.12
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 5,
+"DB01_business_damage": 0.0267,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.0367
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.5667,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.4067,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.3733,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 17,
+"DB01_business_damage": 0.7933,
+"DB02_price_only": 0.22,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_shipping",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.51,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.9067,
+"DB02_price_only": 0.2433,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 8,
+"DB01_business_damage": 0.8067,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.14,
+"DB02_price_only": 0.6333,
+"DB03_price_reports": 0.1
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 7,
+"DB01_business_damage": 0.5433,
+"DB02_price_only": 0.2733,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.67,
+"DB02_price_only": 0.47,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4233,
+"DB02_price_only": 0.5633,
+"DB03_price_reports": 0.12
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.4133,
+"DB02_price_only": 0.3633,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.4133,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.3533,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0867,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "jp_shipping",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.81,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.1667
+},
+{
+"id": "jp_trading",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.4967,
+"DB02_price_only": 0.3633,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "jp_trading",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.6933,
+"DB03_price_reports": 0.04
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.16
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.8,
+"DB03_price_reports": 0.07
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.6667,
+"DB03_price_reports": 0.06
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.57,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2433,
+"DB02_price_only": 0.5167,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.3867,
+"DB03_price_reports": 0.03
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0133,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1533,
+"DB02_price_only": 0.4667,
+"DB03_price_reports": 0.05
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.35,
+"DB03_price_reports": 0.03
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "jp_trading",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.5767,
+"DB02_price_only": 0.6967,
+"DB03_price_reports": 0.13
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.4833,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.33,
+"DB03_price_reports": 0.09
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.6,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.61,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.6933,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3267,
+"DB02_price_only": 0.59,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0733,
+"DB02_price_only": 0.7667,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.09,
+"DB02_price_only": 0.8567,
+"DB03_price_reports": 0.08
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.16
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4533,
+"DB02_price_only": 0.74,
+"DB03_price_reports": 0.26
+},
+{
+"id": "jp_trading",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.22
+},
+{
+"id": "us_ai_power",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.4933,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_ai_power",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.15,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6433,
+"DB02_price_only": 0.19,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.49,
+"DB02_price_only": 0.2167,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.2333,
+"DB02_price_only": 0.2433,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.2733,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.1733,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.25,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0833,
+"DB02_price_only": 0.2667,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.18,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2233,
+"DB02_price_only": 0.5,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.5667,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.34,
+"DB02_price_only": 0.56,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_power",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.41,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 13,
+"DB01_business_damage": 0.0233,
+"DB02_price_only": 0.2467,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.35,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.24,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.09,
+"DB02_price_only": 0.4767,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.2933,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2933,
+"DB02_price_only": 0.2567,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.1133,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.23,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2233,
+"DB02_price_only": 0.7233,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_ai_power",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8067,
+"DB02_price_only": 0.2033,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3667,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2467,
+"DB02_price_only": 0.2433,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 7,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.87,
+"DB02_price_only": 0.3433,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.4267,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.4167,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.5367,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.8733,
+"DB02_price_only": 0.46,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.9,
+"DB02_price_only": 0.6533,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.58,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.5933,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.7033,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.5433,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.6133,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4867,
+"DB02_price_only": 0.4233,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7233,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.8267,
+"DB03_price_reports": 0.14
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.8533,
+"DB03_price_reports": 0.4267
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3133,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.25
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.4033,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3167,
+"DB02_price_only": 0.41,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7567,
+"DB02_price_only": 0.3167,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_ai_semi",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.2967
+},
+{
+"id": "us_banks",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_banks",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.6633,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_banks",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5533,
+"DB02_price_only": 0.5,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_banks",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1533,
+"DB02_price_only": 0.7767,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_banks",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1167,
+"DB02_price_only": 0.5733,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_banks",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2733,
+"DB02_price_only": 0.7633,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_banks",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.4833,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_banks",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.6433,
+"DB03_price_reports": 0.17
+},
+{
+"id": "us_banks",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5667,
+"DB02_price_only": 0.5033,
+"DB03_price_reports": 0.3
+},
+{
+"id": "us_banks",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6267,
+"DB02_price_only": 0.6767,
+"DB03_price_reports": 0.1667
+},
+{
+"id": "us_banks",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.7333,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_banks",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3633,
+"DB02_price_only": 0.16,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_banks",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.32,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_banks",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1367,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.1667
+},
+{
+"id": "us_banks",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.64,
+"DB02_price_only": 0.8467,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_banks",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4467,
+"DB02_price_only": 0.75,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_banks",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.6767,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_banks",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4433,
+"DB02_price_only": 0.63,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_banks",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2067,
+"DB02_price_only": 0.79,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_banks",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2167,
+"DB02_price_only": 0.8467,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_banks",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.7933,
+"DB03_price_reports": 0.19
+},
+{
+"id": "us_banks",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.25,
+"DB02_price_only": 0.65,
+"DB03_price_reports": 0.1833
+},
+{
+"id": "us_banks",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.4033,
+"DB02_price_only": 0.7933,
+"DB03_price_reports": 0.1367
+},
+{
+"id": "us_banks",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4033,
+"DB02_price_only": 0.84,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_banks",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.6067,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_biotech",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.5633,
+"DB02_price_only": 0.1367,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_biotech",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5767,
+"DB02_price_only": 0.31,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5767,
+"DB02_price_only": 0.31,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.27,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.4267,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5467,
+"DB02_price_only": 0.2867,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.63,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.3,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6067,
+"DB02_price_only": 0.2433,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.0333,
+"DB02_price_only": 0.6633,
+"DB03_price_reports": 0.2567
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.3367,
+"DB02_price_only": 0.31,
+"DB03_price_reports": 0.16
+},
+{
+"id": "us_biotech",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4933,
+"DB02_price_only": 0.27,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.17,
+"DB02_price_only": 0.6633,
+"DB03_price_reports": 0.33
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.3833,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.3233,
+"DB03_price_reports": 0.1633
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.55,
+"DB02_price_only": 0.1833,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.26,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.33,
+"DB02_price_only": 0.1467,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5,
+"DB02_price_only": 0.2667,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.25,
+"DB03_price_reports": 0.22
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4867,
+"DB02_price_only": 0.4033,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2267,
+"DB02_price_only": 0.5633,
+"DB03_price_reports": 0.2467
+},
+{
+"id": "us_biotech",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.65,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_cannabis",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.6767,
+"DB02_price_only": 0.49,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_cannabis",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1067,
+"DB02_price_only": 0.3567,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.67,
+"DB02_price_only": 0.2833,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 5,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.3133,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.8067,
+"DB02_price_only": 0.21,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7633,
+"DB02_price_only": 0.3833,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8433,
+"DB02_price_only": 0.1933,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.8933,
+"DB02_price_only": 0.2067,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.75,
+"DB02_price_only": 0.2067,
+"DB03_price_reports": 0.03
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.4533,
+"DB02_price_only": 0.27,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2267,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5833,
+"DB02_price_only": 0.2,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.74,
+"DB02_price_only": 0.3633,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_cannabis",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2233,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.2667,
+"DB02_price_only": 0.35,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.78,
+"DB02_price_only": 0.2667,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.89,
+"DB02_price_only": 0.32,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.7533,
+"DB03_price_reports": 0.1867
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5533,
+"DB02_price_only": 0.54,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6667,
+"DB02_price_only": 0.47,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6567,
+"DB02_price_only": 0.4633,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.4367,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4733,
+"DB02_price_only": 0.2933,
+"DB03_price_reports": 0.1533
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7767,
+"DB02_price_only": 0.45,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_cannabis",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.3167,
+"DB03_price_reports": 0.24
+},
+{
+"id": "us_china_net",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.6933,
+"DB02_price_only": 0.46,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_china_net",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 1
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.35,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 13,
+"DB01_business_damage": 0.2733,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.1533,
+"DB02_price_only": 0.86,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.77,
+"DB02_price_only": 0.4733,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.23,
+"DB02_price_only": 0.79,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.29,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.5067,
+"DB02_price_only": 0.2733,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.8433,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.7233,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1333,
+"DB02_price_only": 0.8267,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.4533,
+"DB02_price_only": 0.5667,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_china_net",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2033,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.3367,
+"DB02_price_only": 0.6433,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 11,
+"DB01_business_damage": 0.35,
+"DB02_price_only": 0.7,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.84,
+"DB02_price_only": 0.5033,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5233,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 16,
+"DB01_business_damage": 0.5667,
+"DB02_price_only": 0.58,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.6467,
+"DB02_price_only": 0.4267,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2633,
+"DB02_price_only": 0.82,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.63,
+"DB02_price_only": 0.46,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5433,
+"DB02_price_only": 0.8233,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8,
+"DB02_price_only": 0.6733,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_china_net",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8767,
+"DB02_price_only": 0.7367,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_clean",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.4567,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_clean",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3933,
+"DB02_price_only": 0.2567,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_clean",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.2433,
+"DB02_price_only": 0.4733,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_clean",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 9,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.2633,
+"DB03_price_reports": 0.0333
+},
+{
+"id": "us_clean",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.8067,
+"DB02_price_only": 0.3,
+"DB03_price_reports": 0.1533
+},
+{
+"id": "us_clean",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.6667,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_clean",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8667,
+"DB02_price_only": 0.23,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_clean",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.8067,
+"DB02_price_only": 0.16,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_clean",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.3933,
+"DB02_price_only": 0.3467,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_clean",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.74,
+"DB02_price_only": 0.38,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_clean",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.15,
+"DB02_price_only": 0.36,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_clean",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.4667,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_clean",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.42,
+"DB02_price_only": 0.1833,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_clean",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_clean",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.31,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_clean",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.3733,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_clean",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2633,
+"DB02_price_only": 0.5667,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_clean",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0833,
+"DB02_price_only": 0.3267,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_clean",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.41,
+"DB02_price_only": 0.4,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_clean",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.5367,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_clean",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5467,
+"DB02_price_only": 0.59,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_clean",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.2633,
+"DB02_price_only": 0.3867,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_clean",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 18,
+"DB01_business_damage": 0.46,
+"DB02_price_only": 0.29,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_clean",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2167,
+"DB02_price_only": 0.6633,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_clean",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3533,
+"DB02_price_only": 0.5233,
+"DB03_price_reports": 0.19
+},
+{
+"id": "us_crypto",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.7633,
+"DB03_price_reports": 0.2467
+},
+{
+"id": "us_crypto",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.84,
+"DB03_price_reports": 0.16
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.9333,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.62,
+"DB02_price_only": 0.7,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.7767,
+"DB03_price_reports": 0.2733
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.8233,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.6833,
+"DB03_price_reports": 0.16
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.4233,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.47,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.8567,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.6733,
+"DB02_price_only": 0.7733,
+"DB03_price_reports": 0.2267
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.29,
+"DB02_price_only": 0.8867,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.41,
+"DB02_price_only": 0.9067,
+"DB03_price_reports": 0.2733
+},
+{
+"id": "us_crypto",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.42,
+"DB02_price_only": 0.8033,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1133,
+"DB02_price_only": 0.8533,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5867,
+"DB02_price_only": 0.8667,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4833,
+"DB02_price_only": 0.83,
+"DB03_price_reports": 0.3
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7033,
+"DB02_price_only": 0.6,
+"DB03_price_reports": 0.2
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.4733,
+"DB02_price_only": 0.6567,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5833,
+"DB02_price_only": 0.86,
+"DB03_price_reports": 0.3567
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.21,
+"DB02_price_only": 0.89,
+"DB03_price_reports": 0.2233
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.3967
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 19,
+"DB01_business_damage": 0.35,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.3633
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.65,
+"DB02_price_only": 0.5067,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_crypto",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2433,
+"DB02_price_only": 0.93,
+"DB03_price_reports": 0.2233
+},
+{
+"id": "us_defense",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4867,
+"DB02_price_only": 0.4567,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_defense",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.5933,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_defense",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1867,
+"DB02_price_only": 0.61,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_defense",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3867,
+"DB02_price_only": 0.6533,
+"DB03_price_reports": 0.1633
+},
+{
+"id": "us_defense",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.75,
+"DB03_price_reports": 0.17
+},
+{
+"id": "us_defense",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7833,
+"DB02_price_only": 0.3967,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_defense",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1433,
+"DB02_price_only": 0.5133,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_defense",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_defense",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.0233,
+"DB02_price_only": 0.7433,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_defense",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.55,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_defense",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.6167,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_defense",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.74,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_defense",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6167,
+"DB02_price_only": 0.67,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_defense",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5867,
+"DB02_price_only": 0.4233,
+"DB03_price_reports": 0.23
+},
+{
+"id": "us_defense",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5733,
+"DB02_price_only": 0.5267,
+"DB03_price_reports": 0.1833
+},
+{
+"id": "us_defense",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 3,
+"DB01_business_damage": 0.29,
+"DB02_price_only": 0.4,
+"DB03_price_reports": 0.0367
+},
+{
+"id": "us_defense",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.8233,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_defense",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.5833,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_defense",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 16,
+"DB01_business_damage": 0.2467,
+"DB02_price_only": 0.7433,
+"DB03_price_reports": 0.1667
+},
+{
+"id": "us_defense",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.77,
+"DB02_price_only": 0.3433,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_defense",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2933,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_defense",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2533,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_defense",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2033,
+"DB02_price_only": 0.7833,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_defense",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3,
+"DB02_price_only": 0.82,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_defense",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3333,
+"DB02_price_only": 0.2733,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_defensive",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 1
+},
+{
+"id": "us_defensive",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 2
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 0
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 8,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.7767,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.8933,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0633,
+"DB02_price_only": 0.9333,
+"DB03_price_reports": 0.1967
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 1
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 5,
+"DB01_business_damage": 0.09,
+"DB02_price_only": 0.8167,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 5,
+"DB01_business_damage": 0.0667,
+"DB02_price_only": 0.78,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 2
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.4767,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.7667,
+"DB03_price_reports": 0.1367
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_defensive",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.8467,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.8867,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 6,
+"DB01_business_damage": 0.1167,
+"DB02_price_only": 0.9067,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.5467,
+"DB02_price_only": 0.8167,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.19,
+"DB02_price_only": 0.86,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.8867,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.04,
+"DB02_price_only": 0.9,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.85,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.8367,
+"DB03_price_reports": 0.3167
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1933,
+"DB02_price_only": 0.8867,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.8367,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_defensive",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_energy",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.6033,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_energy",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.67,
+"DB02_price_only": 0.22,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_energy",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.61,
+"DB02_price_only": 0.4233,
+"DB03_price_reports": 0.1833
+},
+{
+"id": "us_energy",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2733,
+"DB02_price_only": 0.33,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "us_energy",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0867,
+"DB02_price_only": 0.5033,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_energy",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.8367,
+"DB02_price_only": 0.2633,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_energy",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6,
+"DB02_price_only": 0.4533,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_energy",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.2433,
+"DB02_price_only": 0.52,
+"DB03_price_reports": 0.1667
+},
+{
+"id": "us_energy",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3633,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_energy",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.21,
+"DB02_price_only": 0.7067,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_energy",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8867,
+"DB02_price_only": 0.22,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_energy",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7467,
+"DB02_price_only": 0.1967,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_energy",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.76,
+"DB02_price_only": 0.31,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_energy",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 16,
+"DB01_business_damage": 0.5733,
+"DB02_price_only": 0.5667,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_energy",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0867,
+"DB02_price_only": 0.34,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_energy",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.37,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_energy",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_energy",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2367,
+"DB02_price_only": 0.5933,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_energy",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2633,
+"DB02_price_only": 0.6767,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_energy",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 16,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.5933,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_energy",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3,
+"DB02_price_only": 0.6433,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_energy",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2067,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_energy",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5333,
+"DB02_price_only": 0.8233,
+"DB03_price_reports": 0.24
+},
+{
+"id": "us_energy",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0633,
+"DB02_price_only": 0.46,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_energy",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.5333,
+"DB03_price_reports": 0.2133
+},
+{
+"id": "us_ev",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.5133,
+"DB02_price_only": 0.1733,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_ev",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7867,
+"DB02_price_only": 0.2967,
+"DB03_price_reports": 0.2067
+},
+{
+"id": "us_ev",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7967,
+"DB02_price_only": 0.2333,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_ev",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.6367,
+"DB02_price_only": 0.2567,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_ev",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5067,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_ev",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7267,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_ev",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.84,
+"DB02_price_only": 0.1667,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_ev",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5267,
+"DB02_price_only": 0.2967,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_ev",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7233,
+"DB02_price_only": 0.16,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_ev",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.5067,
+"DB03_price_reports": 0.2
+},
+{
+"id": "us_ev",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.8267,
+"DB02_price_only": 0.33,
+"DB03_price_reports": 0.19
+},
+{
+"id": "us_ev",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.7967,
+"DB02_price_only": 0.2067,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "us_ev",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6933,
+"DB02_price_only": 0.21,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_ev",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.5967,
+"DB02_price_only": 0.2733,
+"DB03_price_reports": 0.1867
+},
+{
+"id": "us_ev",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6933,
+"DB02_price_only": 0.2867,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_ev",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8367,
+"DB02_price_only": 0.2667,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_ev",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.54,
+"DB03_price_reports": 0.0667
+},
+{
+"id": "us_ev",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3233,
+"DB02_price_only": 0.3267,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_ev",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.53,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_ev",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.63,
+"DB03_price_reports": 0.1733
+},
+{
+"id": "us_ev",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4467,
+"DB02_price_only": 0.4133,
+"DB03_price_reports": 0.19
+},
+{
+"id": "us_ev",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6867,
+"DB02_price_only": 0.3367,
+"DB03_price_reports": 0.2333
+},
+{
+"id": "us_ev",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 16,
+"DB01_business_damage": 0.7033,
+"DB02_price_only": 0.46,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_ev",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6133,
+"DB02_price_only": 0.3233,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_ev",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4067,
+"DB02_price_only": 0.7867,
+"DB03_price_reports": 0.3433
+},
+{
+"id": "us_glp1",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6533,
+"DB02_price_only": 0.2233,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_glp1",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.5933,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.1767,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5933,
+"DB02_price_only": 0.17,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.6067,
+"DB02_price_only": 0.2133,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.21,
+"DB02_price_only": 0.3867,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8033,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7533,
+"DB02_price_only": 0.1733,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.8667,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.6333,
+"DB02_price_only": 0.15,
+"DB03_price_reports": 0.1633
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1933,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.2033,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.9633,
+"DB02_price_only": 0.0933,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "us_glp1",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.24,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.5967,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 13,
+"DB01_business_damage": 0.8267,
+"DB02_price_only": 0.1633,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.7033,
+"DB02_price_only": 0.3067,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.56,
+"DB02_price_only": 0.2033,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.3467,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5133,
+"DB02_price_only": 0.4833,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4967,
+"DB02_price_only": 0.2267,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4433,
+"DB02_price_only": 0.2333,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 11,
+"DB01_business_damage": 0.3633,
+"DB02_price_only": 0.4733,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5767,
+"DB02_price_only": 0.4467,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_glp1",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.6833,
+"DB02_price_only": 0.4233,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_gold",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.5667,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_gold",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.71,
+"DB02_price_only": 0.3233,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_gold",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_gold",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.41,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_gold",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 12,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.5633,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_gold",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 16,
+"DB01_business_damage": 0.1933,
+"DB02_price_only": 0.8567,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_gold",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 19,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.7633,
+"DB03_price_reports": 0.0533
+},
+{
+"id": "us_gold",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.6,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_gold",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.3433,
+"DB02_price_only": 0.4933,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_gold",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5567,
+"DB02_price_only": 0.3767,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_gold",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0933,
+"DB02_price_only": 0.65,
+"DB03_price_reports": 0.31
+},
+{
+"id": "us_gold",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5233,
+"DB02_price_only": 0.8367,
+"DB03_price_reports": 0.2033
+},
+{
+"id": "us_gold",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1367,
+"DB02_price_only": 0.8433,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_gold",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.3167
+},
+{
+"id": "us_gold",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2067,
+"DB02_price_only": 0.8267,
+"DB03_price_reports": 0.2067
+},
+{
+"id": "us_gold",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.5133,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_gold",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.46,
+"DB02_price_only": 0.8333,
+"DB03_price_reports": 0.1433
+},
+{
+"id": "us_gold",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5367,
+"DB02_price_only": 0.7133,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_gold",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3667,
+"DB02_price_only": 0.6633,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_gold",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.63,
+"DB02_price_only": 0.78,
+"DB03_price_reports": 0.2133
+},
+{
+"id": "us_gold",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3233,
+"DB02_price_only": 0.6467,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_gold",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.7633,
+"DB03_price_reports": 0.2067
+},
+{
+"id": "us_gold",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4267,
+"DB02_price_only": 0.7767,
+"DB03_price_reports": 0.1367
+},
+{
+"id": "us_gold",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7,
+"DB02_price_only": 0.78,
+"DB03_price_reports": 0.3233
+},
+{
+"id": "us_gold",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.92,
+"DB03_price_reports": 0.3633
+},
+{
+"id": "us_innovation",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.0933,
+"DB02_price_only": 0.6367,
+"DB03_price_reports": 0.0433
+},
+{
+"id": "us_innovation",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.6033,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0733,
+"DB02_price_only": 0.6133,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.4133,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1467,
+"DB02_price_only": 0.6033,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 4,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.8233,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 15,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.32,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1767,
+"DB02_price_only": 0.7133,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1067,
+"DB02_price_only": 0.5733,
+"DB03_price_reports": 0.08
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.5933,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.71,
+"DB03_price_reports": 0.0867
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.3067,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2033,
+"DB02_price_only": 0.6567,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_innovation",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.2033,
+"DB02_price_only": 0.7267,
+"DB03_price_reports": 0.16
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.6067,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3233,
+"DB02_price_only": 0.63,
+"DB03_price_reports": 0.2
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 11,
+"DB01_business_damage": 0.2267,
+"DB02_price_only": 0.8367,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 17,
+"DB01_business_damage": 0.19,
+"DB02_price_only": 0.7133,
+"DB03_price_reports": 0.5267
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 8,
+"DB01_business_damage": 0.0933,
+"DB02_price_only": 0.79,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.82,
+"DB03_price_reports": 0.3367
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1733,
+"DB02_price_only": 0.7,
+"DB03_price_reports": 0.2033
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1333,
+"DB02_price_only": 0.7833,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.3833,
+"DB02_price_only": 0.5633,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.32,
+"DB02_price_only": 0.72,
+"DB03_price_reports": 0.1933
+},
+{
+"id": "us_innovation",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.79,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_megacap",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.9,
+"DB03_price_reports": 0.17
+},
+{
+"id": "us_megacap",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.7633,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 9,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.8067,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.86,
+"DB03_price_reports": 0.24
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 13,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.8667,
+"DB03_price_reports": 0.21
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.8567,
+"DB03_price_reports": 0.2367
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 14,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.8533,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.8767,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.91,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.87,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 17,
+"DB01_business_damage": 0.08,
+"DB02_price_only": 0.82,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0733,
+"DB02_price_only": 0.8667,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_megacap",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.19,
+"DB02_price_only": 0.7833,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.14,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.17
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.81,
+"DB03_price_reports": 0.14
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.91,
+"DB03_price_reports": 0.2533
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.7233,
+"DB03_price_reports": 0.2467
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.8633,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 17,
+"DB01_business_damage": 0.1633,
+"DB02_price_only": 0.8333,
+"DB03_price_reports": 0.1633
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.22,
+"DB02_price_only": 0.7267,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1433,
+"DB02_price_only": 0.7133,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.05,
+"DB02_price_only": 0.8733,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1567,
+"DB02_price_only": 0.8267,
+"DB03_price_reports": 0.2067
+},
+{
+"id": "us_megacap",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2667,
+"DB02_price_only": 0.7567,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_nuclear",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.2133,
+"DB02_price_only": 0.4,
+"DB03_price_reports": 0.0633
+},
+{
+"id": "us_nuclear",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2433,
+"DB02_price_only": 0.1067,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.5267,
+"DB02_price_only": 0.43,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1167,
+"DB02_price_only": 0.15,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4933,
+"DB02_price_only": 0.17,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.12,
+"DB02_price_only": 0.2967,
+"DB03_price_reports": 0.04
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.16,
+"DB02_price_only": 0.4467,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 12,
+"DB01_business_damage": 0.17,
+"DB02_price_only": 0.1967,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1433,
+"DB02_price_only": 0.3067,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2733,
+"DB02_price_only": 0.6833,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 14,
+"DB01_business_damage": 0.26,
+"DB02_price_only": 0.45,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3567,
+"DB02_price_only": 0.2233,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_nuclear",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.3,
+"DB02_price_only": 0.62,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.11,
+"DB02_price_only": 0.58,
+"DB03_price_reports": 0.16
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.1967,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.3033,
+"DB03_price_reports": 0.1167
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 18,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.3233,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.22,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 16,
+"DB01_business_damage": 0.2933,
+"DB02_price_only": 0.21,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2,
+"DB02_price_only": 0.7233,
+"DB03_price_reports": 0.13
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1867,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.21
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 15,
+"DB01_business_damage": 0.1967,
+"DB02_price_only": 0.5033,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3167,
+"DB02_price_only": 0.3633,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_nuclear",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.2867,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1033,
+"DB02_price_only": 0.93,
+"DB03_price_reports": 0.1767
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0567,
+"DB02_price_only": 0.7967,
+"DB03_price_reports": 0.22
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.9067,
+"DB03_price_reports": 0.07
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.18,
+"DB02_price_only": 0.8933,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2767,
+"DB02_price_only": 0.8133,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.1833,
+"DB02_price_only": 0.9133,
+"DB03_price_reports": 0.1467
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 7,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.7333,
+"DB03_price_reports": 0.0933
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2533,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3733,
+"DB02_price_only": 0.7267,
+"DB03_price_reports": 0.0967
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0533,
+"DB02_price_only": 0.8967,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.9167,
+"DB03_price_reports": 0.2167
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0967,
+"DB02_price_only": 0.92,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 8,
+"DB01_business_damage": 0.09,
+"DB02_price_only": 0.88,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.0233,
+"DB02_price_only": 0.92,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0433,
+"DB02_price_only": 0.8967,
+"DB03_price_reports": 0.1567
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 10,
+"DB01_business_damage": 0.1533,
+"DB02_price_only": 0.8967,
+"DB03_price_reports": 0.0733
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.27,
+"DB02_price_only": 0.92,
+"DB03_price_reports": 0.1633
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1633,
+"DB02_price_only": 0.8867,
+"DB03_price_reports": 0.1533
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.9033,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1267,
+"DB02_price_only": 0.8933,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.93,
+"DB03_price_reports": 0.0833
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 13,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.87,
+"DB03_price_reports": 0.1
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.48,
+"DB02_price_only": 0.8833,
+"DB03_price_reports": 0.1333
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.33,
+"DB02_price_only": 0.9,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_rate_cut",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4,
+"DB02_price_only": 0.8633,
+"DB03_price_reports": 0.15
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2024-11-01",
+"2024-11-30"
+],
+"headlines": 9,
+"DB01_business_damage": 0.1233,
+"DB02_price_only": 0.51,
+"DB03_price_reports": 0.1133
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2024-12-01",
+"2024-12-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.07,
+"DB02_price_only": 0.5,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-01-01",
+"2025-01-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.0767,
+"DB02_price_only": 0.7467,
+"DB03_price_reports": 0.1067
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-02-01",
+"2025-02-28"
+],
+"headlines": 9,
+"DB01_business_damage": 0.02,
+"DB02_price_only": 0.2633,
+"DB03_price_reports": 0.0467
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-03-01",
+"2025-03-31"
+],
+"headlines": 6,
+"DB01_business_damage": 0.3467,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-04-01",
+"2025-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4233,
+"DB02_price_only": 0.5167,
+"DB03_price_reports": 0.06
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-05-01",
+"2025-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.7967,
+"DB02_price_only": 0.3067,
+"DB03_price_reports": 0.11
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-06-01",
+"2025-06-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.0367,
+"DB02_price_only": 0.5133,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-07-01",
+"2025-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.44,
+"DB03_price_reports": 0.0767
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-08-01",
+"2025-08-31"
+],
+"headlines": 9,
+"DB01_business_damage": 0.5567,
+"DB02_price_only": 0.4067,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-09-01",
+"2025-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.06,
+"DB02_price_only": 0.4467,
+"DB03_price_reports": 0.2633
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-10-01",
+"2025-10-31"
+],
+"headlines": 10,
+"DB01_business_damage": 0.58,
+"DB02_price_only": 0.3967,
+"DB03_price_reports": 0.1033
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-11-01",
+"2025-11-30"
+],
+"headlines": 10,
+"DB01_business_damage": 0.4,
+"DB02_price_only": 0.2167,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2025-12-01",
+"2025-12-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.14,
+"DB02_price_only": 0.2833,
+"DB03_price_reports": 0.05
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-01-01",
+"2026-01-31"
+],
+"headlines": 18,
+"DB01_business_damage": 0.9267,
+"DB02_price_only": 0.2367,
+"DB03_price_reports": 0.1267
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-02-01",
+"2026-02-28"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2967,
+"DB02_price_only": 0.1833,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-03-01",
+"2026-03-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.2867,
+"DB02_price_only": 0.1567,
+"DB03_price_reports": 0.1233
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-04-01",
+"2026-04-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1667,
+"DB02_price_only": 0.68,
+"DB03_price_reports": 0.0567
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-05-01",
+"2026-05-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.85,
+"DB02_price_only": 0.21,
+"DB03_price_reports": 0.12
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-06-01",
+"2026-06-30"
+],
+"headlines": 7,
+"DB01_business_damage": 0.03,
+"DB02_price_only": 0.5467,
+"DB03_price_reports": 0.17
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-07-01",
+"2026-07-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.1,
+"DB02_price_only": 0.4467,
+"DB03_price_reports": 0.09
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-08-01",
+"2026-08-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.3933,
+"DB02_price_only": 0.53,
+"DB03_price_reports": 0.1867
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-09-01",
+"2026-09-30"
+],
+"headlines": 20,
+"DB01_business_damage": 0.0467,
+"DB02_price_only": 0.76,
+"DB03_price_reports": 0.18
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-10-01",
+"2026-10-31"
+],
+"headlines": 20,
+"DB01_business_damage": 0.4767,
+"DB02_price_only": 0.6467,
+"DB03_price_reports": 0.1367
+},
+{
+"id": "us_soft_cyber",
+"window": [
+"2026-11-01",
+"2026-11-29"
+],
+"headlines": 20,
+"DB01_business_damage": 0.13,
+"DB02_price_only": 0.7833,
+"DB03_price_reports": 0.1267
+}
+]
+}
