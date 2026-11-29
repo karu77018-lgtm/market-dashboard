@@ -32,3 +32,12 @@ story's headlines (Google News RSS; only counts, a title hash and probabilities 
   - Verdict: kept as a shadow column only (weak, two years, stories overlap in time); never sets a stage.
 - Headline coverage check (2026-11-29): with short queries every story returned 6-20 headlines in both test months
   (2025-03, 2026-10); the first long queries left AI power and cyber with no headlines in half the months.
+
+## Weinstein stages on the story baskets (`weinstein.py` -> `weinstein-results.json`, 2016-2026)
+30-week average of the basket's weekly close, slope over 4 weeks, flat within +-0.5%; applied from the next week.
+- Mostly the same picture: 浸透 sits in Weinstein 2 92% of the time, 過熱 100%, 崩壊 in 4 79%.
+- Alone: Stage 4 is the weakest (2021-26 median -2.3%, 44% above the market, 10th pct -25%); Stage 2 and 3 above average.
+- Crossed: 疑い with Stage 2 is not better than 疑い with Stage 3/4 (better inside only 11 of 26 stories).
+  浸透 with Stage 3 (relative winner while the 30-week line flattens) was strong in both halves (72% / 63%) but only
+  ~1,100 days. 崩壊 with Stage 4 lagged clearly only after 2021.
+- Not kept as a rule (adds little to the narrative stage); possible display column only.
