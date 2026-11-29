@@ -20,3 +20,18 @@ today's liquid list. Run in a local folder with w_*.pkl and honmei.pkl (see dtc_
   kept; the next step is to measure the give-back and test a few pre-set exit variants in both halves.
 - The engine's baseline is below the Rules tab (universe, entry at the signal close, no profit protection);
   only the comparisons matter.
+
+## Exit study (`exits.py`, `exits_sens.py`, `exits_nextopen.py`)
+Diagnostic (V0p = engine exit + the site's 15% profit protection, 247 trades 2015-2026): 72% of trades never got
+above +10% (median final -4.2%); the 49 trades that reached +20% kept 59% of their peak gain, giving back a median
+14.2% from the peak (75th pct 16.6%) — the protection line itself. The exit gap is mostly the price of staying in
+the few +100% runs.
+Variants fixed in advance (adopt only if better in both halves without a deeper max DD), same-day-close exits:
+V1 (after the 2nd add, protection 10%) passed (stocks 24.9% -> 25.8%, DD -35.7% -> -32.7%); V2 (10-EMA after the
+2nd add) and V3 (sell a third at +40%) lost in 2021-26.
+Sensitivity: 8% collapses (2021-26 43% -> 27%), 10-12% similar, so 12% after the first add is the safer point.
+With next-open exits (as the live rule): 12% after the first add: stocks 24.9% -> 26.9% (2015-20 7.6% -> 10.8%,
+2021-26 46.7% -> 46.8%) but max DD -33.2% -> -34.2% (2015-20 DD a little deeper); QQQ switch 36.9% -> 39.1%,
+DD -26.1% -> -25.5%. 10% loses in 2021-26.
+Verdict: not adopted. A small gain that comes almost all from 2015-20, a cliff two points away, and the stocks-only
+DD fails the bar. Worth one check on the site's own engine (with the TQQQ sleeve) before any change.
