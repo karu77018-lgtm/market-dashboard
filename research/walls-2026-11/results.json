@@ -1,0 +1,272 @@
+{
+ "looks": 359,
+ "levels": 1805,
+ "by_kind": {
+  "AVWAP安値起点|上値": {
+   "levels": 1.0,
+   "touched": 1.0,
+   "held_wall": 0.0,
+   "held_placebo": null,
+   "diff": null,
+   "diff_2se": null
+  },
+  "AVWAP安値起点|下値": {
+   "levels": 242.0,
+   "touched": 137.0,
+   "held_wall": 0.2628,
+   "held_placebo": 0.2593,
+   "diff": 0.0035,
+   "diff_2se": 0.1065
+  },
+  "AVWAP決算起点|上値": {
+   "levels": 36.0,
+   "touched": 32.0,
+   "held_wall": 0.125,
+   "held_placebo": 0.2,
+   "diff": -0.075,
+   "diff_2se": 0.1871
+  },
+  "AVWAP決算起点|下値": {
+   "levels": 227.0,
+   "touched": 146.0,
+   "held_wall": 0.2671,
+   "held_placebo": 0.2877,
+   "diff": -0.0205,
+   "diff_2se": 0.1048
+  },
+  "AVWAP高値起点|上値": {
+   "levels": 54.0,
+   "touched": 41.0,
+   "held_wall": 0.1707,
+   "held_placebo": 0.2955,
+   "diff": -0.1247,
+   "diff_2se": 0.1809
+  },
+  "AVWAP高値起点|下値": {
+   "levels": 112.0,
+   "touched": 89.0,
+   "held_wall": 0.1236,
+   "held_placebo": 0.2333,
+   "diff": -0.1097,
+   "diff_2se": 0.1132
+  },
+  "OPガンマ境目|上値": {
+   "levels": 38.0,
+   "touched": 26.0,
+   "held_wall": 0.3846,
+   "held_placebo": 0.2727,
+   "diff": 0.1119,
+   "diff_2se": 0.2692
+  },
+  "OPガンマ境目|下値": {
+   "levels": 205.0,
+   "touched": 147.0,
+   "held_wall": 0.1088,
+   "held_placebo": 0.106,
+   "diff": 0.0029,
+   "diff_2se": 0.0718
+  },
+  "OP上値の壁|上値": {
+   "levels": 295.0,
+   "touched": 130.0,
+   "held_wall": 0.3692,
+   "held_placebo": 0.2963,
+   "diff": 0.0729,
+   "diff_2se": 0.1155
+  },
+  "OP下値の支え|上値": {
+   "levels": 5.0,
+   "touched": 5.0,
+   "held_wall": 0.0,
+   "held_placebo": null,
+   "diff": null,
+   "diff_2se": null
+  },
+  "OP下値の支え|下値": {
+   "levels": 281.0,
+   "touched": 224.0,
+   "held_wall": 0.1205,
+   "held_placebo": 0.1295,
+   "diff": -0.0089,
+   "diff_2se": 0.0625
+  },
+  "POC|上値": {
+   "levels": 1.0,
+   "touched": 1.0,
+   "held_wall": 0.0,
+   "held_placebo": null,
+   "diff": null,
+   "diff_2se": null
+  },
+  "POC|下値": {
+   "levels": 70.0,
+   "touched": 44.0,
+   "held_wall": 0.1591,
+   "held_placebo": 0.1429,
+   "diff": 0.0162,
+   "diff_2se": 0.1543
+  },
+  "出来高の山|上値": {
+   "levels": 32.0,
+   "touched": 28.0,
+   "held_wall": 0.25,
+   "held_placebo": 0.2083,
+   "diff": 0.0417,
+   "diff_2se": 0.233
+  },
+  "出来高の山|下値": {
+   "levels": 206.0,
+   "touched": 126.0,
+   "held_wall": 0.1746,
+   "held_placebo": 0.2748,
+   "diff": -0.1002,
+   "diff_2se": 0.1032
+  }
+ },
+ "by_half": {
+  "AVWAP安値起点|上値|前半": {
+   "levels": 1.0,
+   "touched": 1.0,
+   "held_wall": 0.0,
+   "held_placebo": null,
+   "diff": null,
+   "diff_2se": null
+  },
+  "AVWAP安値起点|下値|前半": {
+   "levels": 131.0,
+   "touched": 62.0,
+   "held_wall": 0.3226,
+   "held_placebo": 0.2321,
+   "diff": 0.0904,
+   "diff_2se": 0.1638
+  },
+  "AVWAP安値起点|下値|後半": {
+   "levels": 111.0,
+   "touched": 75.0,
+   "held_wall": 0.2133,
+   "held_placebo": 0.2785,
+   "diff": -0.0651,
+   "diff_2se": 0.1383
+  },
+  "AVWAP決算起点|上値|前半": {
+   "levels": 18.0,
+   "touched": 17.0,
+   "held_wall": 0.1176,
+   "held_placebo": 0.25,
+   "diff": -0.1324,
+   "diff_2se": 0.267
+  },
+  "AVWAP決算起点|上値|後半": {
+   "levels": 18.0,
+   "touched": 15.0,
+   "held_wall": 0.1333,
+   "held_placebo": 0.1429,
+   "diff": -0.0095,
+   "diff_2se": 0.2565
+  },
+  "AVWAP決算起点|下値|前半": {
+   "levels": 114.0,
+   "touched": 61.0,
+   "held_wall": 0.3279,
+   "held_placebo": 0.2459,
+   "diff": 0.082,
+   "diff_2se": 0.1631
+  },
+  "AVWAP決算起点|下値|後半": {
+   "levels": 113.0,
+   "touched": 85.0,
+   "held_wall": 0.2235,
+   "held_placebo": 0.3176,
+   "diff": -0.0941,
+   "diff_2se": 0.1355
+  },
+  "AVWAP高値起点|上値|前半": {
+   "levels": 29.0,
+   "touched": 25.0,
+   "held_wall": 0.12,
+   "held_placebo": 0.28,
+   "diff": -0.16,
+   "diff_2se": 0.2217
+  },
+  "AVWAP高値起点|上値|後半": {
+   "levels": 25.0,
+   "touched": 16.0,
+   "held_wall": 0.25,
+   "held_placebo": 0.3158,
+   "diff": -0.0658,
+   "diff_2se": 0.3039
+  },
+  "AVWAP高値起点|下値|前半": {
+   "levels": 55.0,
+   "touched": 41.0,
+   "held_wall": 0.2683,
+   "held_placebo": 0.1795,
+   "diff": 0.0888,
+   "diff_2se": 0.1851
+  },
+  "AVWAP高値起点|下値|後半": {
+   "levels": 57.0,
+   "touched": 48.0,
+   "held_wall": 0.0,
+   "held_placebo": 0.2745,
+   "diff": -0.2745,
+   "diff_2se": 0.125
+  },
+  "POC|上値|後半": {
+   "levels": 1.0,
+   "touched": 1.0,
+   "held_wall": 0.0,
+   "held_placebo": null,
+   "diff": null,
+   "diff_2se": null
+  },
+  "POC|下値|前半": {
+   "levels": 32.0,
+   "touched": 16.0,
+   "held_wall": 0.25,
+   "held_placebo": 0.0714,
+   "diff": 0.1786,
+   "diff_2se": 0.2566
+  },
+  "POC|下値|後半": {
+   "levels": 38.0,
+   "touched": 28.0,
+   "held_wall": 0.1071,
+   "held_placebo": 0.1786,
+   "diff": -0.0714,
+   "diff_2se": 0.1861
+  },
+  "出来高の山|上値|前半": {
+   "levels": 17.0,
+   "touched": 17.0,
+   "held_wall": 0.2353,
+   "held_placebo": 0.1429,
+   "diff": 0.0924,
+   "diff_2se": 0.2781
+  },
+  "出来高の山|上値|後半": {
+   "levels": 15.0,
+   "touched": 11.0,
+   "held_wall": 0.2727,
+   "held_placebo": 0.3,
+   "diff": -0.0273,
+   "diff_2se": 0.3951
+  },
+  "出来高の山|下値|前半": {
+   "levels": 109.0,
+   "touched": 62.0,
+   "held_wall": 0.2258,
+   "held_placebo": 0.2712,
+   "diff": -0.0454,
+   "diff_2se": 0.1571
+  },
+  "出来高の山|下値|後半": {
+   "levels": 97.0,
+   "touched": 64.0,
+   "held_wall": 0.125,
+   "held_placebo": 0.2778,
+   "diff": -0.1528,
+   "diff_2se": 0.1341
+  }
+ }
+}
