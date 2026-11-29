@@ -13,6 +13,12 @@
 4. Short interest (`short_interest.py`, FINRA consolidated API, 2020-01 .. 2026-11, 1,716 names): in trend-template
    stocks, the top fifth by days to cover did worse over 63 sessions in both halves (2020-22 -1.6% vs -0.8% for the
    bottom fifth; 2023-26 -2.6% vs -1.1%; above SPY 43-46% vs 47%). No squeeze bonus. Change in the short position:
-   nothing. Candidate: test "high days to cover" on the real 本命 trades before showing it.
+   nothing.
+   On the real 本命 (`dtc_on_honmei.py`: research engine adds-2026-10 with today's UD < 1.4 and 2x-52-week-low
+   conditions, 2020-02 .. 2026-08, run in a local folder with w_*.pkl from Yahoo): 本命 are among the most traded
+   names, so their days to cover are low (median 1.5). Against liquid trend-template names, only 42 of 1,204 本命
+   (3.5%) were in the top fifth. Dropping them: stocks only 42.9% -> 40.0% a year (QQQ switch 55.8% -> 52.8%),
+   worse than 17 of 20 random 3% drops. Not kept. (The engine's baseline differs from the Rules tab because the
+   universe is today's liquid list; only the comparison matters.)
 5. Margin debt: already on the site (Market tab, 過熱チェック: year-on-year +37% and CAPE 40.6 today; both together
    in 10 past cases, 6 fell a further 10%+), from decline-anatomy-2026-11.
