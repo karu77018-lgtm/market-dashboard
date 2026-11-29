@@ -17,6 +17,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `jev-checks-2026-11` | (none) | Jev news/no-news on big moves (feed covers 27% of moves; news-explained up moves lagged, the opposite of the idea); doubt split by business damage vs price-only (90 cases, transitions and returns disagree) |
 | `supply-news-2026-11` | (none yet; candidates: filing label on theme-slot gaps, no-filing moves as reversal-prone) | market-level news-reaction gauge vs QQQ (no relation); good news sold as a warning (2-year result did not hold over 10 years) |
 | `walls-2026-11` | (none) | volume nodes, POC, anchored VWAPs (52-week high / 60-day low / earnings) and option walls as levels on Positions-type stocks: none held better than placebo levels |
+| `forced-flows-2026-11` | (none new; margin debt already shown) candidate: days to cover on 本命 | leveraged ETF rebalancing (no late push, no stable overnight reversal), S&P 500 additions (weak), quarter-end rebalancing, short position change |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at

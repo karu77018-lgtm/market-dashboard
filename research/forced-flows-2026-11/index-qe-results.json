@@ -1,0 +1,77 @@
+{
+ "additions": {
+  "all": {
+   "n": 169,
+   "pre5": {
+    "median": 0.0,
+    "mean": 0.0132,
+    "above_spy": 0.5
+   },
+   "post20": {
+    "median": -0.007,
+    "mean": -0.0059,
+    "above_spy": 0.488
+   },
+   "post60": {
+    "median": -0.0136,
+    "mean": 0.0126,
+    "above_spy": 0.47
+   }
+  },
+  "2016-20": {
+   "n": 86,
+   "pre5": {
+    "median": -0.0132,
+    "mean": -0.0005,
+    "above_spy": 0.427
+   },
+   "post20": {
+    "median": -0.0023,
+    "mean": -0.0025,
+    "above_spy": 0.5
+   },
+   "post60": {
+    "median": -0.0113,
+    "mean": 0.0014,
+    "above_spy": 0.476
+   }
+  },
+  "2021-26": {
+   "n": 83,
+   "pre5": {
+    "median": 0.0165,
+    "mean": 0.0275,
+    "above_spy": 0.577
+   },
+   "post20": {
+    "median": -0.0085,
+    "mean": -0.0093,
+    "above_spy": 0.476
+   },
+   "post60": {
+    "median": -0.0273,
+    "mean": 0.0241,
+    "above_spy": 0.463
+   }
+  }
+ },
+ "quarter_end": {
+  "quarters": 91,
+  "corr_spread_last5": -0.009,
+  "corr_spread_first5": -0.124,
+  "stocks_strong_last5_mean": 0.0016,
+  "stocks_weak_last5_mean": 0.0031,
+  "stocks_strong_first5_mean": 0.0041,
+  "stocks_weak_first5_mean": 0.003,
+  "2004-14": {
+   "n": 44,
+   "corr_spread_last5": 0.01,
+   "corr_spread_first5": -0.186
+  },
+  "2015-26": {
+   "n": 47,
+   "corr_spread_last5": -0.06,
+   "corr_spread_first5": -0.036
+  }
+ }
+}
