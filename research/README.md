@@ -19,6 +19,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `walls-2026-11` | (none) | volume nodes, POC, anchored VWAPs (52-week high / 60-day low / earnings) and option walls as levels on Positions-type stocks: none held better than placebo levels |
 | `forced-flows-2026-11` | (none new; margin debt already shown) | leveraged ETF rebalancing (no late push, no stable overnight reversal), S&P 500 additions (weak), quarter-end rebalancing, short position change, high days to cover on 本命 (only 3.5% of 本命; dropping them cut 42.9% -> 40.0%) |
 | `ceiling-2026-11` | (diagnostic) ranking has no room, entry at most ~8 points with hindsight, exits the largest gap | |
+| `survivorship-2026-11` | (diagnostic) 1 in 6 本命 signals (last year) are names missing from today's list; 60-day median -3.4% vs +8.7%, so backtests are somewhat flattered | — |
 | `allocation-2026-11` | (diagnostic) today's split is the highest return; after tax and costs 63.7% -> about 51% | cash control on early warnings (earlier by ~20 sessions but QQQ did better while they were on); NFCI cash rule (unstable across settings) |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
