@@ -20,7 +20,9 @@ async function verify(page,width){
   const narrowAxes=await sparks.evaluateAll(items=>items.filter(e=>{const r=e.getBoundingClientRect(),a=e.nextElementSibling?.getBoundingClientRect();return r.width>0&&(!a||a.width<r.width*.8);}).length);
   assert.equal(narrowAxes,0,'date axes span their graph including grid rate cards');
   const tabs=page.locator('nav a.tabx');
-  assert.equal(await tabs.count(),13,'all tabs including Jev, Themes, track record and archive');
+  const hasNarr=await page.locator('nav a[href="#t-narr"]').count();
+  assert.equal(await tabs.count(),13+hasNarr,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
+  if(hasNarr) assert.equal(await page.locator('#t-narr #nv-stage-us').count(),1,'narrative ledger card on the Narrative tab');
   assert.match(await page.locator('#rules-card').textContent(), /最大6銘柄/);
   assert.match(await page.locator('#rules-card').textContent(), /総資産の1\/6/);
   assert.match(await page.locator('#mc57-swing-screener').textContent(), /通常スイング最大6銘柄/);

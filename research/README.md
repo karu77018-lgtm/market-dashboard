@@ -13,6 +13,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 
 | `scripts-2026-11` | UD ratio < 1.4 on 本命; TQQQ sleeve rises at most 25% a session (both from 2026-11-24) | GreenStar HUD, Stage 4 trendline, Squeeze, Vix Fix, Chandelier / UT Bot / Supertrend exits, faster entry gates (50-day, 21EMA, distribution days, VIX term, SPHB/SPLV, stop clusters), weak-market sleeve brakes |
 | `minervini-2026-11` | close >= 2x the 52-week low on 本命 (from 2026-11-27); net liquidity 13-week change and QQQ distribution days as market gauges (results page only) | VCP rules as entry conditions, 200-day up 3 months, new high within 6 months, more slots, structure / S/R / volume profile / AVWAP / pocket pivots as stock signals |
+| `narrative-2026-11` | fixed story ledger with price-only stages (Narrative tab): 浸透・過熱 beat the market and 崩壊 lags, in both halves and both markets (63-session median / hit rate); 疑い mostly returns to 浸透; 3-session confirmation cuts stage flips from ~27 to ~10 a year | 過熱 as a warning (momentum continues on average); stages as timing inside one story (浸透 > 崩壊 in only 17 of 29 stories) |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at

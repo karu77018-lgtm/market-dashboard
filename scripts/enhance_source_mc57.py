@@ -403,6 +403,11 @@ def main() -> int:
         text = post_cards.run(text, html_path.resolve().parent, args.session, health)
     except Exception as exc:
         print(f"post cards skipped: {exc!r}", flush=True)
+    try:  # Narrative tab: fixed story ledger, price-only stages, Positions x stories (display + ledger only)
+        import narrative_tab
+        text = narrative_tab.run(text, html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"narrative tab skipped: {exc!r}", flush=True)
     try:  # notice when an added card missed this close
         import display_health
         text = display_health.apply(text, html_path.resolve().parent)

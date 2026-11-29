@@ -1,0 +1,175 @@
+{
+ "schema": "narrative-stage-log.v1",
+ "started": "2026-11-27",
+ "current": {
+  "us_ai_semi": {
+   "stage": "疑い",
+   "since": "2026-10-19",
+   "seen": "2026-11-27"
+  },
+  "us_ai_power": {
+   "stage": "崩壊",
+   "since": "2026-11-27",
+   "seen": "2026-11-27"
+  },
+  "us_soft_cyber": {
+   "stage": "疑い",
+   "since": "2026-11-02",
+   "seen": "2026-11-27"
+  },
+  "us_megacap": {
+   "stage": "疑い",
+   "since": "2026-11-09",
+   "seen": "2026-11-27"
+  },
+  "us_glp1": {
+   "stage": "浸透",
+   "since": "2026-11-27",
+   "seen": "2026-11-27"
+  },
+  "us_defense": {
+   "stage": "芽生え",
+   "since": "2026-11-23",
+   "seen": "2026-11-27"
+  },
+  "us_nuclear": {
+   "stage": "崩壊",
+   "since": "2026-07-23",
+   "seen": "2026-11-27"
+  },
+  "us_crypto": {
+   "stage": "崩壊",
+   "since": "2026-10-27",
+   "seen": "2026-11-27"
+  },
+  "us_gold": {
+   "stage": "崩壊",
+   "since": "2026-11-04",
+   "seen": "2026-11-27"
+  },
+  "us_energy": {
+   "stage": "疑い",
+   "since": "2026-11-19",
+   "seen": "2026-11-27"
+  },
+  "us_rate_cut": {
+   "stage": "休眠",
+   "since": "2026-11-19",
+   "seen": "2026-11-27"
+  },
+  "us_biotech": {
+   "stage": "浸透",
+   "since": "2026-10-30",
+   "seen": "2026-11-27"
+  },
+  "us_banks": {
+   "stage": "休眠",
+   "since": "2026-11-06",
+   "seen": "2026-11-27"
+  },
+  "us_defensive": {
+   "stage": "浸透",
+   "since": "2026-11-17",
+   "seen": "2026-11-27"
+  },
+  "us_clean": {
+   "stage": "崩壊",
+   "since": "2026-08-13",
+   "seen": "2026-11-27"
+  },
+  "us_ev": {
+   "stage": "崩壊",
+   "since": "2026-05-12",
+   "seen": "2026-11-27"
+  },
+  "us_china_net": {
+   "stage": "崩壊",
+   "since": "2026-06-16",
+   "seen": "2026-11-27"
+  },
+  "us_cannabis": {
+   "stage": "崩壊",
+   "since": "2026-06-03",
+   "seen": "2026-11-27"
+  },
+  "us_innovation": {
+   "stage": "崩壊",
+   "since": "2026-11-17",
+   "seen": "2026-11-27"
+  },
+  "jp_semi": {
+   "stage": "疑い",
+   "since": "2026-10-26",
+   "seen": "2026-11-27"
+  },
+  "jp_power_cable": {
+   "stage": "休眠",
+   "since": "2026-11-18",
+   "seen": "2026-11-27"
+  },
+  "jp_defense": {
+   "stage": "崩壊",
+   "since": "2026-10-26",
+   "seen": "2026-11-27"
+  },
+  "jp_megabank": {
+   "stage": "浸透",
+   "since": "2026-11-12",
+   "seen": "2026-11-27"
+  },
+  "jp_trading": {
+   "stage": "休眠",
+   "since": "2026-10-20",
+   "seen": "2026-11-27"
+  },
+  "jp_inbound": {
+   "stage": "浸透",
+   "since": "2026-11-16",
+   "seen": "2026-11-27"
+  },
+  "jp_auto_yen": {
+   "stage": "芽生え",
+   "since": "2026-10-15",
+   "seen": "2026-11-27"
+  },
+  "jp_game_ip": {
+   "stage": "芽生え",
+   "since": "2026-07-31",
+   "seen": "2026-11-27"
+  },
+  "jp_shipping": {
+   "stage": "疑い",
+   "since": "2026-11-12",
+   "seen": "2026-11-27"
+  },
+  "jp_growth": {
+   "stage": "休眠",
+   "since": "2026-10-19",
+   "seen": "2026-11-27"
+  }
+ },
+ "log": [
+  {
+   "session": "2026-11-27",
+   "id": "us_ai_power",
+   "market": "US",
+   "name": "AI電力・データセンター設備",
+   "from": "休眠",
+   "to": "崩壊",
+   "rel_at": 0.011123,
+   "expect": -1,
+   "after": {}
+  },
+  {
+   "session": "2026-11-27",
+   "id": "us_glp1",
+   "market": "US",
+   "name": "肥満治療（GLP-1）",
+   "from": "休眠",
+   "to": "浸透",
+   "rel_at": 0.005278,
+   "expect": 1,
+   "after": {}
+  }
+ ]
+}

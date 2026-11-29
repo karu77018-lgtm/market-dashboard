@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish-display-fixes.yml', 'scripts/dashboard_fixes.py', 'scripts/decline_anatomy.py', 'scripts/refresh_help.py', 'scripts/ftd_check.py', 'scripts/regime_history.py', 'seed/reg-history-weekly.json', 'scripts/phase_check.py', 'scripts/fold.py', 'scripts/prediction_log.py', 'scripts/display_health.py', 'scripts/sector_heat.py', 'scripts/post_cards.py', 'scripts/lead_alerts.py', 'seed/lead-alerts.json', 'scripts/explain_fold.py', 'seed/post-cards-state.json', 'seed/honmei-counts.json', 'seed/sector-map.json', 'seed/prediction-log.json', 'seed/phase-check-state.json', 'seed/ftd-check-state.json', 'scripts/decline_reference.py', 'scripts/state_reference.json', 'seed/decline-anatomy-state.json', 'scripts/archive_tab.py', 'scripts/rotation_split.py', 'scripts/trend_leaders.py', 'scripts/track_record.py', 'scripts/track_portfolio.py', 'scripts/rule_refresh.py', 'scripts/audit_display.py', 'scripts/rules_tab.py', 'scripts/swing_screener.py', 'scripts/pickup_watch.py', 'scripts/breakout_health.py', 'scripts/render_jev_ranking.py', 'scripts/design_system.py', 'scripts/naming.py', 'scripts/setups_curate.py', 'scripts/breadth_refresh.py', 'scripts/candle_refresh.py', 'scripts/enhance_source_mc57.py', 'scripts/ipo_base.py', 'scripts/rsline_lead.py', 'scripts/bagger_watch.py', 'scripts/option_layout.py', 'scripts/tqqq_rule.py', 'scripts/bottom_alert.py', 'track-record/bottom-alert.json', 'scripts/legacy_archive.py', 'scripts/backtest_summary.py', 'scripts/swing_allocation.py', 'assets/market-history.js', 'assets/jev-ranking.js']
+    paths: ['.github/workflows/publish-display-fixes.yml', 'scripts/dashboard_fixes.py', 'scripts/decline_anatomy.py', 'scripts/refresh_help.py', 'scripts/ftd_check.py', 'scripts/regime_history.py', 'seed/reg-history-weekly.json', 'scripts/phase_check.py', 'scripts/fold.py', 'scripts/prediction_log.py', 'scripts/display_health.py', 'scripts/sector_heat.py', 'scripts/post_cards.py', 'scripts/lead_alerts.py', 'seed/lead-alerts.json', 'scripts/explain_fold.py', 'seed/post-cards-state.json', 'seed/honmei-counts.json', 'seed/sector-map.json', 'seed/prediction-log.json', 'seed/phase-check-state.json', 'seed/ftd-check-state.json', 'scripts/decline_reference.py', 'scripts/state_reference.json', 'seed/decline-anatomy-state.json', 'scripts/archive_tab.py', 'scripts/rotation_split.py', 'scripts/trend_leaders.py', 'scripts/track_record.py', 'scripts/track_portfolio.py', 'scripts/rule_refresh.py', 'scripts/audit_display.py', 'scripts/rules_tab.py', 'scripts/swing_screener.py', 'scripts/pickup_watch.py', 'scripts/breakout_health.py', 'scripts/render_jev_ranking.py', 'scripts/design_system.py', 'scripts/naming.py', 'scripts/setups_curate.py', 'scripts/breadth_refresh.py', 'scripts/candle_refresh.py', 'scripts/enhance_source_mc57.py', 'scripts/ipo_base.py', 'scripts/rsline_lead.py', 'scripts/bagger_watch.py', 'scripts/option_layout.py', 'scripts/tqqq_rule.py', 'scripts/bottom_alert.py', 'track-record/bottom-alert.json', 'scripts/legacy_archive.py', 'scripts/backtest_summary.py', 'scripts/swing_allocation.py', 'assets/market-history.js', 'assets/jev-ranking.js', 'scripts/narrative_tab.py', 'scripts/narrative_stage.py', 'seed/narratives.json']
 permissions:
   contents: write
 concurrency:
@@ -65,6 +65,7 @@ jobs:
           python scripts/legacy_archive.py
           python scripts/audit_display.py
           python scripts/naming.py
+          python scripts/narrative_tab.py --html source-mc57.html || echo 'narrative tab skipped'
           python scripts/render_jev_ranking.py
           python - <<'PY'
           import json, sys
@@ -106,6 +107,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- source-mc57.html
           git add -f -- data/jev-ranking.json
+          if test -f track-record/narrative-stages.json; then git add -- track-record/narrative-stages.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Apply verified dashboard display fixes [skip refresh]'
           git push origin HEAD:main
