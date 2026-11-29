@@ -11,7 +11,7 @@ show the ones whose option positioning leaves room above and support below:
 * the price is above 性質の境目 (dealer gamma flip): the calmer side
 * open interest is not thin (options_walls conf == "OK")
 
-There is no history of open interest (Cboe publishes today's only), so this is
+There is no free history of open interest (only today's chain is published), so this is
 validated forward: every candidate judged each day is stored in
 track-record/option-layout.json with its walls and the pass/fail result, and once
 20 sessions have passed the card compares the 20-session return of the ones that
@@ -88,6 +88,8 @@ def _f(v: Any) -> float | None:
 
 def judge(opt: dict | None) -> tuple[bool, list[str]]:
     """(passes, reasons it does not) for one candidate's walls."""
+    if opt and opt.get("_failed"):
+        return False, ["取得失敗"]
     if not opt:
         return False, ["オプションなし"]
     why = []
@@ -320,6 +322,13 @@ def run(text: str, frame: pd.DataFrame, session: str, root: Path,
                 opts.update(found)
         except Exception as exc:  # display-only
             print(f"option layout walls skipped: {exc!r}", flush=True)
+    try:  # a chain that could not be fetched is labelled 取得失敗, not オプションなし
+        from options_walls import FAILED
+        for c in cands:
+            if c["t"] not in opts and c["t"] in FAILED:
+                opts[c["t"]] = {"_failed": True}
+    except Exception:
+        pass
     rows = evaluate(cands, opts)
     led = forward(record(load_ledger(root), session, rows), frame)
     save_ledger(led, root)

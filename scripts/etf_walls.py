@@ -2,14 +2,14 @@
 
 Reference only, never a trading gate.  The swing candidates' walls come from
 options_walls.py; these ETFs are not in the stock universe (no DET row, no OHLCV
-in the frame), so the underlying price comes from the same Cboe payload.
+in the frame), so the underlying price comes from Yahoo daily bars (Cboe until 2026-11-18).
 
 QQQ is included because the TQQQ rule judges on QQQ and QQQ's option book is far
 deeper than TQQQ's.
 
 Each session stores, per ticker: close/high/low, the walls (cw/pw/gf, same
 definitions as options_walls.walls), conf and iv30.  Open interest has no
-history at Cboe, so this is validated forward: once 5 and 20 later sessions are
+free history, so this is validated forward: once 5 and 20 later sessions are
 recorded, each day gets the realised outcome (return, whether the high reached
 the call wall, whether the low reached the put wall, how far the price ranged).
 The weekly study compares those outcomes with a plain volatility baseline.
@@ -20,11 +20,10 @@ from __future__ import annotations
 
 import json
 import math
-import urllib.request
 from pathlib import Path
 from typing import Any
 
-from options_walls import CBOE_URL, quote_age, walls
+from options_walls import fetch_chain_with_time, quote_age, walls
 
 TICKERS = ("SOXL", "TQQQ", "QQQ")
 LEDGER = Path("track-record/etf-walls.json")
@@ -33,14 +32,19 @@ HORIZONS = (5, 20)
 
 
 def fetch_payload(ticker: str, *, timeout: float = 30.0) -> dict[str, Any] | None:
-    req = urllib.request.Request(CBOE_URL.format(ticker),
-                                 headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+    """{"timestamp", "data": {close, high, low, iv30, options}} — the shape snapshot() reads."""
+    import yfinance as yf
+    got = fetch_chain_with_time(ticker)
+    if got is None:
+        return None
+    options, stamp = got
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        bars = yf.Ticker(ticker).history(period="5d", auto_adjust=False)
+        last = bars.iloc[-1]
     except Exception:
         return None
-    return payload if isinstance(payload, dict) and isinstance(payload.get("data"), dict) else None
+    return {"timestamp": stamp, "data": {"close": float(last["Close"]), "high": float(last["High"]),
+                                         "low": float(last["Low"]), "iv30": None, "options": options}}
 
 
 def _num(v: Any) -> float | None:

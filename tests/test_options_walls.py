@@ -56,3 +56,20 @@ def test_exact_three_percent_previous_day_is_allowed():
     import pandas as pd
     c = pd.Series([100.0, 103.0])
     assert ((c / c.shift(1) - 1).round(9)).iloc[-1] <= 0.03
+
+
+def test_fetch_failure_is_recorded_separately_from_no_options(monkeypatch):
+    import options_walls as ow
+    calls = {"BAD": None, "NONE": ([], "2026-11-27 23:00:00")}
+    monkeypatch.setattr(ow, "fetch_chain_with_time", lambda t, **k: calls[t])
+    monkeypatch.setattr(ow.time, "sleep", lambda s: None)
+    out = ow.fetch_walls({"BAD": 10.0, "NONE": 20.0}, "2026-11-27")
+    assert out == {}
+    assert ow.FAILED == {"BAD"}          # never fetched -> 取得失敗
+    assert "NONE" not in ow.FAILED       # fetched, simply no listed options -> オプションなし
+
+
+def test_failed_chain_is_labelled():
+    import option_layout
+    assert option_layout.judge({"_failed": True}) == (False, ["取得失敗"])
+    assert option_layout.judge(None) == (False, ["オプションなし"])

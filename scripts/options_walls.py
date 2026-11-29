@@ -5,9 +5,11 @@ RS63 top 30, RS21 top 30) for the weekly study of whether walls relate to later
 returns.  Those go only into the ticker detail (DET, tagged with "grp"), not onto
 the swing card.
 
-Source: Cboe delayed quotes (one JSON per underlying with open interest, IV and
-greeks for every listed option).  Open interest is published by OCC once a day,
-so the walls describe positioning as of the previous session.
+Source: Yahoo Finance option chains through yfinance (open interest and implied volatility
+per contract, the same library the refresh already uses for prices).  Until 2026-11-18 the
+source was the Cboe delayed-quotes JSON; Cboe moved it behind a website-only check, so it is
+no longer fetched.  Open interest is published by OCC once a day, so the walls describe
+positioning as of the previous session.
 
 Per underlying, over expiries after the session date and within 45 days:
   cw  上値の壁   strike >= spot with the largest call open interest
@@ -29,7 +31,7 @@ from typing import Any, Iterable
 
 import numpy as np
 
-CBOE_URL = "https://cdn.cboe.com/api/global/delayed_quotes/options/{}.json"
+SOURCE = "Yahoo Finance option chains (OI as of prior session)"
 HORIZON_DAYS = 45
 RATE = 0.04
 LOW_TOTAL_OI = 5000
@@ -42,20 +44,37 @@ def fetch_chain(ticker: str, *, timeout: float = 20.0) -> list[dict[str, Any]] |
     return got[0] if got else None
 
 
-def fetch_chain_with_time(ticker: str, *, timeout: float = 20.0) -> tuple[list[dict[str, Any]], str | None] | None:
-    """(options, Cboe quote timestamp) — the timestamp is kept so freshness is real."""
-    req = urllib.request.Request(CBOE_URL.format(ticker.replace(".", "")),
-                                 headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+def fetch_chain_with_time(ticker: str, *, timeout: float = 20.0,
+                          horizon_days: int = HORIZON_DAYS) -> tuple[list[dict[str, Any]], str | None] | None:
+    """(options, fetch timestamp) from Yahoo option chains, in the shape walls() reads.
+
+    Only expiries within the horizon are requested.  Each contract becomes
+    {"option": OCC symbol, "open_interest": OI, "iv": implied volatility}.
+    Returns None when the chain cannot be fetched (not the same as "no options").
+    """
+    import yfinance as yf
+    from datetime import datetime, timedelta, timezone
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        tk = yf.Ticker(ticker.replace(".", "-"))
+        expiries = list(tk.options or [])
     except Exception:
         return None
-    options = (payload.get("data") or {}).get("options") if isinstance(payload, dict) else None
-    if not isinstance(options, list):
-        return None
-    stamp = payload.get("timestamp") if isinstance(payload, dict) else None
-    return options, (str(stamp) if stamp else None)
+    if not expiries:
+        return [], datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    today = date.today()
+    keep = [e for e in expiries if 0 < (date.fromisoformat(e) - today).days <= horizon_days + 3]
+    options: list[dict[str, Any]] = []
+    for e in keep:
+        try:
+            chain = tk.option_chain(e)
+        except Exception:
+            return None
+        for frame in (chain.calls, chain.puts):
+            for sym, oi, iv in zip(frame["contractSymbol"], frame["openInterest"], frame["impliedVolatility"]):
+                oi = float(oi) if oi == oi else 0.0
+                options.append({"option": str(sym), "open_interest": oi, "iv": float(iv) if iv == iv else 0.0})
+        time.sleep(0.15)
+    return options, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def quote_age(stamp: str | None, session: str) -> int | None:
@@ -138,30 +157,23 @@ def walls(options: list[dict[str, Any]], *, ticker: str, spot: float, session: s
         "pw": pw, "pwp": (pw / spot - 1) if pw else None,
         "gf": round(gf, 2) if gf else None, "gfp": (gf / spot - 1) if gf else None,
         "cwoi": int(call_oi[cw]) if cw else None, "pwoi": int(put_oi[pw]) if pw else None,
-        "total_oi": int(total), "age": None, "source": "Cboe delayed quotes (OI as of prior session)",
+        "total_oi": int(total), "age": None, "source": SOURCE,
         "conf": "LOW" if total < LOW_TOTAL_OI or wall_oi < LOW_WALL_OI else "OK",
     }
     return out if cw or pw or gf else None
+
+
+FAILED: set[str] = set()   # tickers whose chain could not be fetched in the last fetch_walls call
 
 
 def fetch_walls(targets: dict[str, float], session: str,
                 *, pause: float = 0.25, max_failures: int = 6) -> dict[str, dict[str, Any]]:
     """targets: ticker -> session close."""
     out: dict[str, dict[str, Any]] = {}
+    fetched: set[str] = set()   # chain received (with or without usable walls)
     failures = 0
     retry: list[str] = []
-    for ticker, spot in list(targets.items()) + [(None, None)]:
-        if ticker is None:  # one more try for transient misses (Cboe drops some requests)
-            if not retry or failures >= max_failures:
-                break
-            time.sleep(1.0)
-            items, retry = [(t, targets[t]) for t in retry], []
-            for t, s in items:
-                got = fetch_chain_with_time(t)
-                if got is not None:
-                    _store(out, t, s, session, got)
-                time.sleep(pause)
-            break
+    for ticker, spot in targets.items():
         if failures >= max_failures:
             break
         got = fetch_chain_with_time(ticker)
@@ -170,9 +182,20 @@ def fetch_walls(targets: dict[str, float], session: str,
             retry.append(ticker)
             continue
         failures = 0
+        fetched.add(ticker)
         _store(out, ticker, spot, session, got)
         time.sleep(pause)
-    print(f"option walls: {len(out)}/{len(targets)} tickers", flush=True)
+    if retry and failures < max_failures:  # one more try for transient misses
+        time.sleep(1.0)
+        for t in retry:
+            got = fetch_chain_with_time(t)
+            if got is not None:
+                fetched.add(t)
+                _store(out, t, targets[t], session, got)
+            time.sleep(pause)
+    FAILED.clear()
+    FAILED.update(t for t in targets if t not in fetched)
+    print(f"option walls: {len(out)}/{len(targets)} tickers, fetch failed {len(FAILED)}", flush=True)
     return out
 
 
