@@ -1,0 +1,224 @@
+//@version=6
+indicator("SOXL buy-factor study", overlay = false, max_bars_back = 5000)
+// ---- data ----
+[xC, xMA200, xMA50, xRSI, xL, xV, xH252] = request.security("NASDAQ:SOXX", "D", [close, ta.sma(close, 200), ta.sma(close, 50), ta.rsi(close, 14), low, volume, ta.highest(close, 252)])
+[vC, vH, vW5, vW10] = request.security("CBOE:VIX", "D", [close, high, ta.wma(high, 5), ta.wma(high, 10)])
+[cs, csMA] = request.security("FRED:BAA10Y", "D", [close, ta.sma(close, 40)])
+[hy, hyMA] = request.security("FRED:BAMLH0A0HYM2", "D", [close, ta.sma(close, 40)])
+
+// 1 VWAP189 奪回（20日以上割れの後）
+vw = math.sum(hlc3 * volume, 189) / math.sum(volume, 189)
+below = close < vw
+var int bDays = 0
+bDays := below ? bDays + 1 : 0
+s1 = not na(vw) and not below and below[1] and bDays[1] >= 20
+
+// 2 SOXX 強いFTD（200日線割れ調整 → 反発5日目以降 +2.5% 出来高増）
+var bool corr = false
+var float cLow = na
+var int rDay = 0
+s2 = false
+if not corr
+    if xC < xMA200
+        corr := true
+        cLow := xL
+        rDay := 0
+else
+    if xL < cLow
+        cLow := xL
+        rDay := 0
+    else if rDay == 0
+        rDay := xC > xC[1] ? 1 : 0
+    else
+        rDay += 1
+    if rDay >= 5 and rDay <= 25 and xC >= xC[1] * 1.025 and xV > xV[1]
+        s2 := true
+    if s2 or rDay > 25
+        corr := false
+
+// 3 VIX 大底（高値48以上 → 高値LWMA5<LWMA10）
+vCross = ta.crossunder(vW5, vW10)
+var bool ev48 = false
+s3 = false
+if vH >= 48
+    ev48 := true
+if ev48 and vCross
+    s3 := true
+    ev48 := false
+// 4 VIX コツン（高値30以上 → 同上）
+var bool ev30 = false
+s4 = false
+if vH >= 30
+    ev30 := true
+if ev30 and vCross
+    s4 := true
+    ev30 := false
+
+// 5 SOXX RSI14 が30を上抜け
+s5 = ta.crossover(xRSI, 30)
+// 6 SOXX 200日線奪回（20日以上下にいた後）
+var int xb = 0
+xb := xC < xMA200 ? xb + 1 : 0
+s6 = xC > xMA200 and xb[1] >= 20
+// 7 SOXX 50日線奪回（200日線の下で）
+s7 = ta.crossover(xC, xMA50) and xC < xMA200
+// 8 投げ売り→底確認（SOXL Low ショック z<=-2 → Low LWMA5 が LWMA10 上抜け）
+shock = math.log(low / close[1])
+z = (shock - ta.sma(shock, 252)[1]) / ta.stdev(shock, 252)[1]
+var bool capEv = false
+lwX = ta.crossover(ta.wma(low, 5), ta.wma(low, 10))
+s8 = false
+if z <= -2
+    capEv := true
+if capEv and lwX
+    s8 := true
+    capEv := false
+// 9 信用スプレッド沈静化（Baa-10y が40日平均を下抜け、直近20日に平均×1.05超あり）
+wideF = not na(cs) and cs > csMA * 1.05 ? 1.0 : 0.0
+s9 = ta.highest(wideF, 20) > 0 and ta.crossunder(cs, csMA)
+csOK = na(cs) or cs <= csMA * 1.05
+// 組み合わせ
+dd = xC / xH252 - 1
+s10 = s4 and dd <= -0.30
+s11 = s2 and csOK
+s12 = s1 and vC < 25
+
+// ---- event store (20日クールダウン、翌日寄り約定) ----
+addEv(array<int> arr, bool sig) =>
+    if sig and (arr.size() == 0 or bar_index + 1 - arr.last() > 20)
+        arr.push(bar_index + 1)
+var a1 = array.new<int>()
+var a2 = array.new<int>()
+var a3 = array.new<int>()
+var a4 = array.new<int>()
+var a5 = array.new<int>()
+var a6 = array.new<int>()
+var a7 = array.new<int>()
+var a8 = array.new<int>()
+var a9 = array.new<int>()
+var a10 = array.new<int>()
+var a11 = array.new<int>()
+var a12 = array.new<int>()
+addEv(a1, s1)
+addEv(a2, s2)
+addEv(a3, s3)
+addEv(a4, s4)
+addEv(a5, s5)
+addEv(a6, s6)
+addEv(a7, s7)
+addEv(a8, s8)
+addEv(a9, s9)
+addEv(a10, s10)
+addEv(a11, s11)
+addEv(a12, s12)
+
+calc(array<int> ev) =>
+    r120 = array.new<float>()
+    r250 = array.new<float>()
+    dds = array.new<float>()
+    if barstate.islast and ev.size() > 0
+        for i = 0 to ev.size() - 1
+            eb = ev.get(i)
+            if eb < bar_index
+                fill = open[bar_index - eb]
+                if eb + 120 <= bar_index
+                    r120.push(close[bar_index - eb - 120] / fill - 1)
+                if eb + 250 <= bar_index
+                    r250.push(close[bar_index - eb - 250] / fill - 1)
+                if eb + 60 <= bar_index
+                    lo = fill
+                    for k = 0 to 59
+                        lo := math.min(lo, low[bar_index - eb - k])
+                    dds.push(lo / fill - 1)
+    w = 0
+    for r in r120
+        w += r > 0 ? 1 : 0
+    m120 = r120.size() > 0 ? r120.median() * 100 : na
+    w120 = r120.size() > 0 ? float(w) / r120.size() * 100 : na
+    m250 = r250.size() > 0 ? r250.median() * 100 : na
+    mdd = dds.size() > 0 ? dds.median() * 100 : na
+    [float(ev.size()), m120, w120, m250, mdd]
+
+recent(array<int> ev, int bit) =>
+    ev.size() > 0 and bar_index + 1 - ev.last() <= 20 ? math.pow(2, bit) : 0.0
+
+var float hyDays = 0
+hyDays += na(hy) ? 0 : 1
+
+[n1, m1, w1, y1, d1] = calc(a1)
+[n2, m2, w2, y2, d2] = calc(a2)
+[n3, m3, w3, y3, d3] = calc(a3)
+[n4, m4, w4, y4, d4] = calc(a4)
+[n5, m5, w5, y5, d5] = calc(a5)
+[n6, m6, w6, y6, d6] = calc(a6)
+[n7, m7, w7, y7, d7] = calc(a7)
+[n8, m8, w8, y8, d8] = calc(a8)
+[n9, m9, w9, y9, d9] = calc(a9)
+[n10, m10, w10, y10, d10] = calc(a10)
+[n11, m11, w11, y11, d11] = calc(a11)
+[n12, m12, w12, y12, d12] = calc(a12)
+mask = recent(a1, 0) + recent(a2, 1) + recent(a3, 2) + recent(a4, 3) + recent(a5, 4) + recent(a6, 5) + recent(a7, 6) + recent(a8, 7) + recent(a9, 8) + recent(a10, 9) + recent(a11, 10) + recent(a12, 11)
+
+plot(barstate.islast ? n1 : na, "1n")
+plot(barstate.islast ? m1 : na, "1m120")
+plot(barstate.islast ? w1 : na, "1w120")
+plot(barstate.islast ? y1 : na, "1m250")
+plot(barstate.islast ? d1 : na, "1dd")
+plot(barstate.islast ? n2 : na, "2n")
+plot(barstate.islast ? m2 : na, "2m120")
+plot(barstate.islast ? w2 : na, "2w120")
+plot(barstate.islast ? y2 : na, "2m250")
+plot(barstate.islast ? d2 : na, "2dd")
+plot(barstate.islast ? n3 : na, "3n")
+plot(barstate.islast ? m3 : na, "3m120")
+plot(barstate.islast ? w3 : na, "3w120")
+plot(barstate.islast ? y3 : na, "3m250")
+plot(barstate.islast ? d3 : na, "3dd")
+plot(barstate.islast ? n4 : na, "4n")
+plot(barstate.islast ? m4 : na, "4m120")
+plot(barstate.islast ? w4 : na, "4w120")
+plot(barstate.islast ? y4 : na, "4m250")
+plot(barstate.islast ? d4 : na, "4dd")
+plot(barstate.islast ? n5 : na, "5n")
+plot(barstate.islast ? m5 : na, "5m120")
+plot(barstate.islast ? w5 : na, "5w120")
+plot(barstate.islast ? y5 : na, "5m250")
+plot(barstate.islast ? d5 : na, "5dd")
+plot(barstate.islast ? n6 : na, "6n")
+plot(barstate.islast ? m6 : na, "6m120")
+plot(barstate.islast ? w6 : na, "6w120")
+plot(barstate.islast ? y6 : na, "6m250")
+plot(barstate.islast ? d6 : na, "6dd")
+plot(barstate.islast ? n7 : na, "7n")
+plot(barstate.islast ? m7 : na, "7m120")
+plot(barstate.islast ? w7 : na, "7w120")
+plot(barstate.islast ? y7 : na, "7m250")
+plot(barstate.islast ? d7 : na, "7dd")
+plot(barstate.islast ? n8 : na, "8n")
+plot(barstate.islast ? m8 : na, "8m120")
+plot(barstate.islast ? w8 : na, "8w120")
+plot(barstate.islast ? y8 : na, "8m250")
+plot(barstate.islast ? d8 : na, "8dd")
+plot(barstate.islast ? n9 : na, "9n")
+plot(barstate.islast ? m9 : na, "9m120")
+plot(barstate.islast ? w9 : na, "9w120")
+plot(barstate.islast ? y9 : na, "9m250")
+plot(barstate.islast ? d9 : na, "9dd")
+plot(barstate.islast ? n10 : na, "10n")
+plot(barstate.islast ? m10 : na, "10m120")
+plot(barstate.islast ? w10 : na, "10w120")
+plot(barstate.islast ? y10 : na, "10m250")
+plot(barstate.islast ? d10 : na, "10dd")
+plot(barstate.islast ? n11 : na, "11n")
+plot(barstate.islast ? m11 : na, "11m120")
+plot(barstate.islast ? w11 : na, "11w120")
+plot(barstate.islast ? y11 : na, "11m250")
+plot(barstate.islast ? d11 : na, "11dd")
+plot(barstate.islast ? n12 : na, "12n")
+plot(barstate.islast ? m12 : na, "12m120")
+plot(barstate.islast ? w12 : na, "12w120")
+plot(barstate.islast ? y12 : na, "12m250")
+plot(barstate.islast ? d12 : na, "12dd")
+plot(mask, "recent mask")
+plot(hyDays, "HY有効日数")
+plot(dd * 100, "SOXX 52週高値から%")

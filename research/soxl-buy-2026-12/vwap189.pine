@@ -1,0 +1,201 @@
+//@version=6
+indicator("SOXL VWAP189 study", overlay = false, max_bars_back = 5000)
+len = 189
+vw = math.sum(hlc3 * volume, len) / math.sum(volume, len)
+dist = close / vw - 1
+below = close < vw
+var int bDays = 0
+bDays := below ? bDays + 1 : 0
+var bool hit15 = false
+var bool hit30 = false
+if not below
+    hit15 := false
+    hit30 := false
+r1 = not na(vw) and below and not below[1]
+r2 = not na(vw) and dist <= -0.15 and not hit15
+r3 = not na(vw) and dist <= -0.30 and not hit30
+r4 = not na(vw) and not below and below[1] and bDays[1] >= 20
+if r2
+    hit15 := true
+if r3
+    hit30 := true
+var array<int> e1 = array.new<int>()
+var array<int> e2 = array.new<int>()
+var array<int> e3 = array.new<int>()
+var array<int> e4 = array.new<int>()
+var array<int> e0 = array.new<int>()
+if r1
+    e1.push(bar_index + 1)
+if r2
+    e2.push(bar_index + 1)
+if r3
+    e3.push(bar_index + 1)
+if r4
+    e4.push(bar_index + 1)
+if not na(vw)
+    e0.push(bar_index + 1)
+
+stat(array<int> ev, int h) =>
+    rets = array.new<float>()
+    for i = 0 to math.max(ev.size() - 1, 0)
+        if ev.size() == 0
+            break
+        eb = ev.get(i)
+        if eb + h <= bar_index
+            fill = open[bar_index - eb]
+            rets.push(close[bar_index - eb - h] / fill - 1)
+    n = rets.size()
+    med = n > 0 ? rets.median() * 100 : na
+    pos = 0
+    if n > 0
+        for r in rets
+            pos += r > 0 ? 1 : 0
+    [n, med, n > 0 ? float(pos) / n * 100.0 : na]
+
+mdd(array<int> ev, int h) =>
+    dds = array.new<float>()
+    for i = 0 to math.max(ev.size() - 1, 0)
+        if ev.size() == 0
+            break
+        eb = ev.get(i)
+        if eb + h <= bar_index
+            fill = open[bar_index - eb]
+            lo = fill
+            for k = 0 to h - 1
+                lo := math.min(lo, low[bar_index - eb - k])
+            dds.push(lo / fill - 1)
+    dds.size() > 0 ? dds.median() * 100 : na
+
+var float n1 = na
+var float m1a = na
+var float p1a = na
+var float m1b = na
+var float p1b = na
+var float m1c = na
+var float p1c = na
+var float d1 = na
+var float n2 = na
+var float m2a = na
+var float p2a = na
+var float m2b = na
+var float p2b = na
+var float m2c = na
+var float p2c = na
+var float d2 = na
+var float n3 = na
+var float m3a = na
+var float p3a = na
+var float m3b = na
+var float p3b = na
+var float m3c = na
+var float p3c = na
+var float d3 = na
+var float n4 = na
+var float m4a = na
+var float p4a = na
+var float m4b = na
+var float p4b = na
+var float m4c = na
+var float p4c = na
+var float d4 = na
+var float m0a = na
+var float p0a = na
+var float m0b = na
+var float p0b = na
+var float m0c = na
+var float p0c = na
+if barstate.islast
+    [a1, b1, c1] = stat(e1, 60)
+    [a2, b2, c2] = stat(e1, 120)
+    [a3, b3, c3] = stat(e1, 250)
+    n1 := e1.size()
+    m1a := b1
+    p1a := c1
+    m1b := b2
+    p1b := c2
+    m1c := b3
+    p1c := c3
+    d1 := mdd(e1, 60)
+    [f1, g1, h1] = stat(e2, 60)
+    [f2, g2, h2] = stat(e2, 120)
+    [f3, g3, h3] = stat(e2, 250)
+    n2 := e2.size()
+    m2a := g1
+    p2a := h1
+    m2b := g2
+    p2b := h2
+    m2c := g3
+    p2c := h3
+    d2 := mdd(e2, 60)
+    [i1, j1, k1] = stat(e3, 60)
+    [i2, j2, k2] = stat(e3, 120)
+    [i3, j3, k3] = stat(e3, 250)
+    n3 := e3.size()
+    m3a := j1
+    p3a := k1
+    m3b := j2
+    p3b := k2
+    m3c := j3
+    p3c := k3
+    d3 := mdd(e3, 60)
+    [q1, s1, t1] = stat(e4, 60)
+    [q2, s2, t2] = stat(e4, 120)
+    [q3, s3, t3] = stat(e4, 250)
+    n4 := e4.size()
+    m4a := s1
+    p4a := t1
+    m4b := s2
+    p4b := t2
+    m4c := s3
+    p4c := t3
+    d4 := mdd(e4, 60)
+    [u1, v1, w1] = stat(e0, 60)
+    [u2, v2, w2] = stat(e0, 120)
+    [u3, v3, w3] = stat(e0, 250)
+    m0a := v1
+    p0a := w1
+    m0b := v2
+    p0b := w2
+    m0c := v3
+    p0c := w3
+
+plot(dist * 100, "今の乖離%")
+plot(bDays, "割れ日数")
+plot(m0a, "全日 60日中央値")
+plot(p0a, "全日 60日勝率")
+plot(m0b, "全日 120日中央値")
+plot(p0b, "全日 120日勝率")
+plot(m0c, "全日 250日中央値")
+plot(p0c, "全日 250日勝率")
+plot(n1, "割れ初日 n")
+plot(m1a, "割れ初日 60中央")
+plot(p1a, "割れ初日 60勝率")
+plot(m1b, "割れ初日 120中央")
+plot(p1b, "割れ初日 120勝率")
+plot(m1c, "割れ初日 250中央")
+plot(p1c, "割れ初日 250勝率")
+plot(d1, "割れ初日 60日内最大下落中央")
+plot(n2, "-15% n")
+plot(m2a, "-15% 60中央")
+plot(p2a, "-15% 60勝率")
+plot(m2b, "-15% 120中央")
+plot(p2b, "-15% 120勝率")
+plot(m2c, "-15% 250中央")
+plot(p2c, "-15% 250勝率")
+plot(d2, "-15% 60日内最大下落中央")
+plot(n3, "-30% n")
+plot(m3a, "-30% 60中央")
+plot(p3a, "-30% 60勝率")
+plot(m3b, "-30% 120中央")
+plot(p3b, "-30% 120勝率")
+plot(m3c, "-30% 250中央")
+plot(p3c, "-30% 250勝率")
+plot(d3, "-30% 60日内最大下落中央")
+plot(n4, "奪回 n")
+plot(m4a, "奪回 60中央")
+plot(p4a, "奪回 60勝率")
+plot(m4b, "奪回 120中央")
+plot(p4b, "奪回 120勝率")
+plot(m4c, "奪回 250中央")
+plot(p4c, "奪回 250勝率")
+plot(d4, "奪回 60日内最大下落中央")

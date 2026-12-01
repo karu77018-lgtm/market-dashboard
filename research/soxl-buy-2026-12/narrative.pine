@@ -1,0 +1,234 @@
+//@version=6
+indicator("SOXL narrative x signal study", overlay = false, max_bars_back = 5000)
+[xC, xMA200, xL, xV, xH252] = request.security("NASDAQ:SOXX", "D", [close, ta.sma(close, 200), low, volume, ta.highest(close, 252)])
+[vH, vW5, vW10] = request.security("CBOE:VIX", "D", [high, ta.wma(high, 5), ta.wma(high, 10)])
+[y10, y10MA] = request.security("TVC:US10Y", "D", [close, ta.sma(close, 60)], ignore_invalid_symbol = true)
+pmi = request.economic("US", "MPMI", ignore_invalid_symbol = true)
+
+// ---- ナラティブ（業績・AI設備投資）----
+rv1 = request.financial("NASDAQ:NVDA", "TOTAL_REVENUE", "FQ", ignore_invalid_symbol = true)
+rv2 = request.financial("NASDAQ:AVGO", "TOTAL_REVENUE", "FQ", ignore_invalid_symbol = true)
+rv3 = request.financial("NASDAQ:AMAT", "TOTAL_REVENUE", "FQ", ignore_invalid_symbol = true)
+rv4 = request.financial("NASDAQ:MU", "TOTAL_REVENUE", "FQ", ignore_invalid_symbol = true)
+cx1 = request.financial("NASDAQ:MSFT", "CAPITAL_EXPENDITURES", "FQ", ignore_invalid_symbol = true)
+cx2 = request.financial("NASDAQ:GOOGL", "CAPITAL_EXPENDITURES", "FQ", ignore_invalid_symbol = true)
+cx3 = request.financial("NASDAQ:AMZN", "CAPITAL_EXPENDITURES", "FQ", ignore_invalid_symbol = true)
+cx4 = request.financial("NASDAQ:META", "CAPITAL_EXPENDITURES", "FQ", ignore_invalid_symbol = true)
+yy(float x) =>
+    a = math.abs(x)
+    b = math.abs(x[252])
+    na(a) or na(b) or b == 0 ? na : a / b - 1
+avg4(float a, float b, float c, float d) =>
+    s = 0.0
+    n = 0
+    if not na(a)
+        s += a
+        n += 1
+    if not na(b)
+        s += b
+        n += 1
+    if not na(c)
+        s += c
+        n += 1
+    if not na(d)
+        s += d
+        n += 1
+    n > 0 ? s / n : na
+revY = avg4(yy(rv1), yy(rv2), yy(rv3), yy(rv4))
+capY = avg4(yy(cx1), yy(cx2), yy(cx3), yy(cx4))
+revUp  = not na(revY) and revY > 0.10
+revDn  = not na(revY) and revY < 0
+capUp  = not na(capY) and capY > 0.20
+pmiUp  = not na(pmi) and not na(pmi[63]) and pmi > pmi[63]
+rateDn = not na(y10) and y10 < y10MA
+
+// ---- 価格シグナル ----
+var bool corr = false
+var float cLow = na
+var int rDay = 0
+sFTD = false
+if not corr
+    if xC < xMA200
+        corr := true
+        cLow := xL
+        rDay := 0
+else
+    if xL < cLow
+        cLow := xL
+        rDay := 0
+    else if rDay == 0
+        rDay := xC > xC[1] ? 1 : 0
+    else
+        rDay += 1
+    if rDay >= 5 and rDay <= 25 and xC >= xC[1] * 1.025 and xV > xV[1]
+        sFTD := true
+    if sFTD or rDay > 25
+        corr := false
+vCross = ta.crossunder(vW5, vW10)
+var bool ev30 = false
+sVIX = false
+if vH >= 30
+    ev30 := true
+if ev30 and vCross
+    sVIX := true
+    ev30 := false
+var int xb = 0
+xb := xC < xMA200 ? xb + 1 : 0
+s200 = xC > xMA200 and xb[1] >= 20
+shock = math.log(low / close[1])
+z = (shock - ta.sma(shock, 252)[1]) / ta.stdev(shock, 252)[1]
+var bool capEv = false
+lwX = ta.crossover(ta.wma(low, 5), ta.wma(low, 10))
+sCAP = false
+if z <= -2
+    capEv := true
+if capEv and lwX
+    sCAP := true
+    capEv := false
+dd = xC / xH252 - 1
+deep = dd <= -0.30
+
+// ---- 組み合わせ ----
+c1 = sVIX and deep and revUp
+c2 = sVIX and deep and capUp
+c3 = sVIX and revUp
+c4 = sVIX and revDn
+c5 = sVIX and capUp
+c6 = sVIX and pmiUp
+c7 = sVIX and rateDn
+c8 = s200 and revUp
+c9 = s200 and pmiUp
+c10 = s200 and capUp
+c11 = sFTD and revUp
+c12 = sCAP and deep and revUp
+
+addEv(array<int> arr, bool sig) =>
+    if sig and (arr.size() == 0 or bar_index + 1 - arr.last() > 20)
+        arr.push(bar_index + 1)
+var a1 = array.new<int>()
+var a2 = array.new<int>()
+var a3 = array.new<int>()
+var a4 = array.new<int>()
+var a5 = array.new<int>()
+var a6 = array.new<int>()
+var a7 = array.new<int>()
+var a8 = array.new<int>()
+var a9 = array.new<int>()
+var a10 = array.new<int>()
+var a11 = array.new<int>()
+var a12 = array.new<int>()
+addEv(a1, c1)
+addEv(a2, c2)
+addEv(a3, c3)
+addEv(a4, c4)
+addEv(a5, c5)
+addEv(a6, c6)
+addEv(a7, c7)
+addEv(a8, c8)
+addEv(a9, c9)
+addEv(a10, c10)
+addEv(a11, c11)
+addEv(a12, c12)
+
+calc(array<int> ev) =>
+    r120 = array.new<float>()
+    r250 = array.new<float>()
+    dds = array.new<float>()
+    if barstate.islast and ev.size() > 0
+        for i = 0 to ev.size() - 1
+            eb = ev.get(i)
+            if eb < bar_index
+                fill = open[bar_index - eb]
+                if eb + 120 <= bar_index
+                    r120.push(close[bar_index - eb - 120] / fill - 1)
+                if eb + 250 <= bar_index
+                    r250.push(close[bar_index - eb - 250] / fill - 1)
+                if eb + 60 <= bar_index
+                    lo = fill
+                    for k = 0 to 59
+                        lo := math.min(lo, low[bar_index - eb - k])
+                    dds.push(lo / fill - 1)
+    w = 0
+    for r in r120
+        w += r > 0 ? 1 : 0
+    m120 = r120.size() > 0 ? r120.median() * 100 : na
+    w120 = r120.size() > 0 ? float(w) / r120.size() * 100 : na
+    m250 = r250.size() > 0 ? r250.median() * 100 : na
+    mdd = dds.size() > 0 ? dds.median() * 100 : na
+    [float(ev.size()), m120, w120, m250, mdd]
+
+[n1, m1, w1, y1, d1] = calc(a1)
+[n2, m2, w2, y2, d2] = calc(a2)
+[n3, m3, w3, y3, d3] = calc(a3)
+[n4, m4, w4, y4, d4] = calc(a4)
+[n5, m5, w5, y5, d5] = calc(a5)
+[n6, m6, w6, y6, d6] = calc(a6)
+[n7, m7, w7, y7, d7] = calc(a7)
+[n8, m8, w8, y8, d8] = calc(a8)
+[n9, m9, w9, y9, d9] = calc(a9)
+[n10, m10, w10, y10b, d10] = calc(a10)
+[n11, m11, w11, y11, d11] = calc(a11)
+[n12, m12, w12, y12, d12] = calc(a12)
+plot(barstate.islast ? n1 : na, "1n")
+plot(barstate.islast ? m1 : na, "1m120")
+plot(barstate.islast ? w1 : na, "1w120")
+plot(barstate.islast ? y1 : na, "1m250")
+plot(barstate.islast ? d1 : na, "1dd")
+plot(barstate.islast ? n2 : na, "2n")
+plot(barstate.islast ? m2 : na, "2m120")
+plot(barstate.islast ? w2 : na, "2w120")
+plot(barstate.islast ? y2 : na, "2m250")
+plot(barstate.islast ? d2 : na, "2dd")
+plot(barstate.islast ? n3 : na, "3n")
+plot(barstate.islast ? m3 : na, "3m120")
+plot(barstate.islast ? w3 : na, "3w120")
+plot(barstate.islast ? y3 : na, "3m250")
+plot(barstate.islast ? d3 : na, "3dd")
+plot(barstate.islast ? n4 : na, "4n")
+plot(barstate.islast ? m4 : na, "4m120")
+plot(barstate.islast ? w4 : na, "4w120")
+plot(barstate.islast ? y4 : na, "4m250")
+plot(barstate.islast ? d4 : na, "4dd")
+plot(barstate.islast ? n5 : na, "5n")
+plot(barstate.islast ? m5 : na, "5m120")
+plot(barstate.islast ? w5 : na, "5w120")
+plot(barstate.islast ? y5 : na, "5m250")
+plot(barstate.islast ? d5 : na, "5dd")
+plot(barstate.islast ? n6 : na, "6n")
+plot(barstate.islast ? m6 : na, "6m120")
+plot(barstate.islast ? w6 : na, "6w120")
+plot(barstate.islast ? y6 : na, "6m250")
+plot(barstate.islast ? d6 : na, "6dd")
+plot(barstate.islast ? n7 : na, "7n")
+plot(barstate.islast ? m7 : na, "7m120")
+plot(barstate.islast ? w7 : na, "7w120")
+plot(barstate.islast ? y7 : na, "7m250")
+plot(barstate.islast ? d7 : na, "7dd")
+plot(barstate.islast ? n8 : na, "8n")
+plot(barstate.islast ? m8 : na, "8m120")
+plot(barstate.islast ? w8 : na, "8w120")
+plot(barstate.islast ? y8 : na, "8m250")
+plot(barstate.islast ? d8 : na, "8dd")
+plot(barstate.islast ? n9 : na, "9n")
+plot(barstate.islast ? m9 : na, "9m120")
+plot(barstate.islast ? w9 : na, "9w120")
+plot(barstate.islast ? y9 : na, "9m250")
+plot(barstate.islast ? d9 : na, "9dd")
+plot(barstate.islast ? n10 : na, "10n")
+plot(barstate.islast ? m10 : na, "10m120")
+plot(barstate.islast ? w10 : na, "10w120")
+plot(barstate.islast ? y10b : na, "10m250")
+plot(barstate.islast ? d10 : na, "10dd")
+plot(barstate.islast ? n11 : na, "11n")
+plot(barstate.islast ? m11 : na, "11m120")
+plot(barstate.islast ? w11 : na, "11w120")
+plot(barstate.islast ? y11 : na, "11m250")
+plot(barstate.islast ? d11 : na, "11dd")
+plot(barstate.islast ? n12 : na, "12n")
+plot(barstate.islast ? m12 : na, "12m120")
+plot(barstate.islast ? w12 : na, "12w120")
+plot(barstate.islast ? y12 : na, "12m250")
+plot(barstate.islast ? d12 : na, "12dd")
+plot(revY * 100, "今 売上YoY%")
+plot(capY * 100, "今 設備投資YoY%")
+plot(pmi, "今 ISM PMI")
