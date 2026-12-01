@@ -304,6 +304,11 @@ def main() -> int:
         bottom_alert.update_ledger(html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"bottom alert skipped: {exc!r}", flush=True)
+    try:  # 底値チェック ledger (display only; MRI rows from the MRI site)
+        import bottom_check
+        bottom_check.update_ledger(html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"bottom check skipped: {exc!r}", flush=True)
     # after the ledgers: the 守りモード check reads today's 大底フル from the TQQQ ledger
     regime = regime_from_market(html_path.resolve().parent / "data" / "market_inputs.json", args.session)
     import breakout_health

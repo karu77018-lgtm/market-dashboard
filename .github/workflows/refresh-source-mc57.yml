@@ -462,6 +462,7 @@ jobs:
           if test -f track-record/etf-walls.json; then git add -- track-record/etf-walls.json; fi
           if test -f track-record/tqqq-rule.json; then git add -- track-record/tqqq-rule.json; fi
           if test -f track-record/bottom-alert.json; then git add -- track-record/bottom-alert.json; fi
+          if test -f track-record/bottom-check.json; then git add -- track-record/bottom-check.json; fi
           if test -f track-record/trend-template.json; then git add -- track-record/trend-template.json; fi
           if test -f track-record/narrative-stages.json; then git add -- track-record/narrative-stages.json; fi
           if test -f seed/decline-slow.json; then git add -- seed/decline-slow.json; fi

@@ -811,6 +811,11 @@ def render_only(text: str, root: Path, sleeve_pct: int | None, session: str | No
         text = bottom_alert.apply(text, bottom_alert.load(root / bottom_alert.LEDGER), full=full_bottom_active(root))
     except Exception as exc:
         print(f"bottom alert card skipped: {exc!r}", flush=True)
+    try:  # 底値チェック card right under the 底アラート card (display only)
+        import bottom_check
+        text = bottom_check.apply(text, bottom_check.load(root / bottom_check.LEDGER))
+    except Exception as exc:
+        print(f"bottom check card skipped: {exc!r}", flush=True)
     return text
 
 
