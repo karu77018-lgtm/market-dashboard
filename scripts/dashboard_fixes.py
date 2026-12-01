@@ -138,6 +138,11 @@ def apply(text: str, root: Path) -> str:
         text = explain_fold.apply(text)
     except Exception as exc:
         print(f"explain fold skipped: {exc!r}", flush=True)
+    try:  # ⛶ full-screen button on every card (SNS screenshots)
+        import card_share
+        text = card_share.apply(text)
+    except Exception as exc:
+        print(f"card share skipped: {exc!r}", flush=True)
     return text
 
 

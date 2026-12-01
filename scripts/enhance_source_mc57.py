@@ -423,6 +423,11 @@ def main() -> int:
         text = explain_fold.apply(text)
     except Exception as exc:
         print(f"explain fold skipped: {exc!r}", flush=True)
+    try:  # ⛶ full-screen button on every card (SNS screenshots)
+        import card_share
+        text = card_share.apply(text)
+    except Exception as exc:
+        print(f"card share skipped: {exc!r}", flush=True)
     try:  # phone notices for changes in the cards above (the workflow's market_alert job posts them)
         import market_alerts
         market_alerts.run(text, html_path.resolve().parent, args.session)
