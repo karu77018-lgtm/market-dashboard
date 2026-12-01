@@ -1,0 +1,14 @@
+{
+  "code_sha": "3f64151fe1b6ea6faa0b32c4ba224b2b44643267",
+  "copy_status": "success",
+  "github_run_attempt": 1,
+  "github_run_id": "46764310703",
+  "manifest_sha256": "a2ce8a12735f44222dcd04946fe62de39c9272c23cee6872c4eb793dea9b2ad0",
+  "month": "2026-12",
+  "preservation_reference": "1b5ePiezOpUM_s4OjNLBF3aAMMPJLJLo2",
+  "preservation_source": "google_drive_live",
+  "schema_version": "phase-a0-monthly-full-v1",
+  "session_date": "2026-12-01",
+  "snapshot_mode": "full",
+  "snapshot_sha256": "7c9de2944c2e70f3206628820ce4eedf8c30173aba7257c45d7b1f9701f0a40f"
+}

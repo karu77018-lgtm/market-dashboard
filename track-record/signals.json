@@ -495,6 +495,15 @@
    "guard": false,
    "rule": "swing-v6-max6-cap80-sleeve60",
    "revisions": 0
+  },
+  "2026-12-01": {
+   "recorded_at": "2026-12-01T23:13:31Z",
+   "best": [],
+   "regime": "off",
+   "qqq_pct": 100,
+   "guard": false,
+   "rule": "swing-v6-max6-cap80-sleeve60",
+   "revisions": 0
   }
  },
  "trades": {
@@ -1261,7 +1270,7 @@
  },
  "modeled_portfolio": {
   "start": "2026-10-05",
-  "last_day": "2026-11-30",
+  "last_day": "2026-12-01",
   "cash": -1.1102230246251565e-16,
   "qqq_sh": 0.5542075109768307,
   "qqq_pct": 100,
@@ -1682,6 +1691,11 @@
     "2026-11-30",
     0.7178580448511939,
     658.1500244140625
+   ],
+   [
+    "2026-12-01",
+    0.7178580448511939,
+    670.010009765625
    ]
   ],
   "reconstruction": {
