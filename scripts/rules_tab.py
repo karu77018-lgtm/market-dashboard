@@ -303,7 +303,8 @@ def _soxl_memo() -> str:
         ["SOXL 189日VWAP割れ初日", "59", "+14%", "58%", "+35%", "−25%"],
         ["強いFTD＋半導体売上YoY+10%超", "12", "−26%", "33%", "+19%", "−48%"],
         ["（比較）いつ買っても", "−", "+25%", "64%", "+59%", "−"],
-    ], num_cols=(1, 2, 3, 4, 5))
+    ], num_cols=(1, 2, 3, 4, 5)).replace('class="rtb"', 'class="rtb rtb-tight"', 1)
+    sig = f'<div style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch">{sig}</div>'
     return ('<div class="rh">10. SOXL買い場メモ（研究・未採用）</div>'
             '<div class="sub">2026年12月2日の検証メモ。<b>ルール・資金配分には入れていない</b>（SOXLのレバ枠は運用停止のまま）。'
             'SOXL日足（2010年末〜2026年12月）、シグナルの翌営業日の寄りで買い、同じシグナルは20営業日空けて数える。'
