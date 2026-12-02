@@ -5,147 +5,147 @@
   "us_ai_semi": {
    "stage": "疑い",
    "since": "2026-10-19",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_ai_power": {
    "stage": "崩壊",
    "since": "2026-11-27",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_soft_cyber": {
-   "stage": "疑い",
-   "since": "2026-11-02",
-   "seen": "2026-12-01"
+   "stage": "浸透",
+   "since": "2026-12-02",
+   "seen": "2026-12-02"
   },
   "us_megacap": {
    "stage": "疑い",
    "since": "2026-11-09",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_glp1": {
    "stage": "浸透",
    "since": "2026-11-27",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_defense": {
    "stage": "休眠",
    "since": "2026-11-30",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_nuclear": {
    "stage": "崩壊",
    "since": "2026-07-23",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_crypto": {
    "stage": "崩壊",
    "since": "2026-10-27",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_gold": {
    "stage": "崩壊",
    "since": "2026-11-04",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_energy": {
    "stage": "疑い",
    "since": "2026-11-19",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_rate_cut": {
-   "stage": "休眠",
-   "since": "2026-11-19",
-   "seen": "2026-12-01"
+   "stage": "芽生え",
+   "since": "2026-12-02",
+   "seen": "2026-12-02"
   },
   "us_biotech": {
    "stage": "浸透",
    "since": "2026-10-30",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_banks": {
    "stage": "崩壊",
    "since": "2026-11-30",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_defensive": {
    "stage": "浸透",
    "since": "2026-11-17",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_clean": {
    "stage": "崩壊",
    "since": "2026-08-13",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_ev": {
    "stage": "崩壊",
    "since": "2026-05-12",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_china_net": {
    "stage": "崩壊",
    "since": "2026-06-16",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_cannabis": {
    "stage": "崩壊",
    "since": "2026-06-03",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "us_innovation": {
    "stage": "崩壊",
    "since": "2026-11-17",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_semi": {
    "stage": "疑い",
    "since": "2026-10-26",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_power_cable": {
-   "stage": "休眠",
-   "since": "2026-11-18",
-   "seen": "2026-12-01"
+   "stage": "疑い",
+   "since": "2026-12-02",
+   "seen": "2026-12-02"
   },
   "jp_defense": {
    "stage": "崩壊",
    "since": "2026-10-26",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_megabank": {
    "stage": "浸透",
    "since": "2026-11-12",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_trading": {
    "stage": "休眠",
    "since": "2026-10-20",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_inbound": {
    "stage": "浸透",
    "since": "2026-11-16",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_auto_yen": {
    "stage": "芽生え",
    "since": "2026-10-15",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_game_ip": {
    "stage": "芽生え",
    "since": "2026-07-31",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_shipping": {
    "stage": "疑い",
    "since": "2026-11-12",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   },
   "jp_growth": {
    "stage": "休眠",
    "since": "2026-10-19",
-   "seen": "2026-12-01"
+   "seen": "2026-12-02"
   }
  },
  "log": [
@@ -191,6 +191,39 @@
    "to": "崩壊",
    "rel_at": 0.004069,
    "expect": -1,
+   "after": {}
+  },
+  {
+   "session": "2026-12-02",
+   "id": "us_soft_cyber",
+   "market": "US",
+   "name": "AIソフト・サイバーセキュリティ",
+   "from": "疑い",
+   "to": "浸透",
+   "rel_at": 0.006831,
+   "expect": 1,
+   "after": {}
+  },
+  {
+   "session": "2026-12-02",
+   "id": "us_rate_cut",
+   "market": "US",
+   "name": "利下げ（小型・住宅・地銀）",
+   "from": "休眠",
+   "to": "芽生え",
+   "rel_at": 0.002288,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-02",
+   "id": "jp_power_cable",
+   "market": "JP",
+   "name": "日本 電線・電力設備",
+   "from": "休眠",
+   "to": "疑い",
+   "rel_at": 0.02267,
+   "expect": 0,
    "after": {}
   }
  ]
