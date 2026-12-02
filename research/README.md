@@ -21,7 +21,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `ceiling-2026-11` | (diagnostic) ranking has no room, entry at most ~8 points with hindsight, exits the largest gap | |
 | `survivorship-2026-11` | (diagnostic) 1 in 6 本命 signals (last year) are names missing from today's list; 60-day median -3.4% vs +8.7%, so backtests are somewhat flattered | — |
 | `allocation-2026-11` | (diagnostic) today's split is the highest return; after tax and costs 63.7% -> about 51% | cash control on early warnings (earlier by ~20 sessions but QQQ did better while they were on); NFCI cash rule (unstable across settings) |
-| `aftertax-2026-12` | (diagnostic, not run yet) after-tax CAGR on the realised trades (moving-average cost, 3-year loss carry, USD/JPY) | |
+| `aftertax-2026-12` | (diagnostic) after tax on the realised trades: 49.5% a year (USD; 53.0% in yen), close to the tax-every-year bound 48.6% (never-realise 56.5%); rebuild 61.2% pre-tax vs the study 63.7% | |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at
