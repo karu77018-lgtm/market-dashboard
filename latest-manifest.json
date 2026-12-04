@@ -1,7 +1,7 @@
 {
   "calculation_version": "v38-live-acquisition-1.3.1",
   "coverage": 1.0,
-  "generated_at": "2026-12-04T06:15:46Z",
+  "generated_at": "2026-12-04T10:50:23Z",
   "mc57": 27.99249758668784,
   "mc57_reason": "FIXED57_AND_GOLDEN_FIXTURE_NOT_AVAILABLE",
   "mc57_status": "READY",
@@ -88,9 +88,7 @@
     "massive_current_covered": 3735,
     "massive_current_missing": 116,
     "massive_grouped": {
-      "fetched_sessions": [
-        "2026-12-03"
-      ],
+      "fetched_sessions": [],
       "latest_eligible_rows": 5519,
       "latest_session": "2026-12-03",
       "requested_sessions": 20,
@@ -137,10 +135,10 @@
     "incremental_cache_used": true,
     "requested": 3851,
     "target_session_coverage": 1.0,
-    "target_session_fresh": 103,
+    "target_session_fresh": 0,
     "target_session_massive_substitute": 0,
     "target_session_received": 3851,
-    "target_session_same_day_cache": 3748,
+    "target_session_same_day_cache": 3851,
     "yahoo_circuit_open": false
   }
 }
