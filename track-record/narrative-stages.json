@@ -98,54 +98,54 @@
    "seen": "2026-12-08"
   },
   "jp_semi": {
-   "stage": "疑い",
-   "since": "2026-10-26",
-   "seen": "2026-12-08"
+   "stage": "休眠",
+   "since": "2026-12-09",
+   "seen": "2026-12-09"
   },
   "jp_power_cable": {
    "stage": "疑い",
    "since": "2026-12-02",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_defense": {
    "stage": "崩壊",
    "since": "2026-10-26",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_megabank": {
-   "stage": "浸透",
-   "since": "2026-11-12",
-   "seen": "2026-12-08"
+   "stage": "疑い",
+   "since": "2026-12-09",
+   "seen": "2026-12-09"
   },
   "jp_trading": {
    "stage": "浸透",
    "since": "2026-12-07",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_inbound": {
    "stage": "浸透",
    "since": "2026-11-16",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_auto_yen": {
    "stage": "芽生え",
    "since": "2026-10-15",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_game_ip": {
    "stage": "芽生え",
    "since": "2026-07-31",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   },
   "jp_shipping": {
-   "stage": "疑い",
-   "since": "2026-11-12",
-   "seen": "2026-12-08"
+   "stage": "浸透",
+   "since": "2026-12-09",
+   "seen": "2026-12-09"
   },
   "jp_growth": {
    "stage": "崩壊",
    "since": "2026-12-03",
-   "seen": "2026-12-08"
+   "seen": "2026-12-09"
   }
  },
  "log": [
@@ -300,6 +300,39 @@
    "from": "疑い",
    "to": "浸透",
    "rel_at": 0.005694,
+   "expect": 1,
+   "after": {}
+  },
+  {
+   "session": "2026-12-09",
+   "id": "jp_semi",
+   "market": "JP",
+   "name": "日本 半導体（AI）",
+   "from": "疑い",
+   "to": "休眠",
+   "rel_at": 0.017908,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-09",
+   "id": "jp_megabank",
+   "market": "JP",
+   "name": "日本 金利上昇（メガバンク）",
+   "from": "浸透",
+   "to": "疑い",
+   "rel_at": 0.019706,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-09",
+   "id": "jp_shipping",
+   "market": "JP",
+   "name": "海運",
+   "from": "疑い",
+   "to": "浸透",
+   "rel_at": 0.037586,
    "expect": 1,
    "after": {}
   }
