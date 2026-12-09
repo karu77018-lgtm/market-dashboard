@@ -24,7 +24,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 23.4,
-   "ret": 0.2289
+   "ret": 0.239
   },
   "2026-10-15:SG": {
    "ticker": "SG",
@@ -35,7 +35,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 14.39,
-   "ret": 0.2736
+   "ret": 0.2566
   },
   "2026-10-20:BRZE": {
    "ticker": "BRZE",
@@ -45,8 +45,8 @@
    "rs": 97,
    "eps_state": "better",
    "status": "保有中",
-   "peak": 46.64,
-   "ret": 0.0235
+   "peak": 46.71,
+   "ret": 0.025
   },
   "2026-10-21:APPN": {
    "ticker": "APPN",
@@ -57,7 +57,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 57.69,
-   "ret": 0.1687
+   "ret": 0.1356
   },
   "2026-10-22:HURN": {
    "ticker": "HURN",
@@ -68,7 +68,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 198.48,
-   "ret": -0.0598
+   "ret": -0.0387
   },
   "2026-10-22:KSS": {
    "ticker": "KSS",
@@ -79,7 +79,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 27.77,
-   "ret": -0.019
+   "ret": -0.0234
   },
   "2026-10-23:INTA": {
    "ticker": "INTA",
@@ -90,7 +90,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 48.49,
-   "ret": 0.0104
+   "ret": -0.0492
   },
   "2026-10-23:NTSK": {
    "ticker": "NTSK",
@@ -101,7 +101,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 37.21,
-   "ret": 0.5325
+   "ret": 0.4139
   },
   "2026-10-28:ABSI": {
    "ticker": "ABSI",
@@ -125,7 +125,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 26.9,
-   "ret": 0.5616
+   "ret": 0.5336
   },
   "2026-11-05:CERT": {
    "ticker": "CERT",
@@ -136,7 +136,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 12.22,
-   "ret": -0.0887
+   "ret": -0.1076
   },
   "2026-11-06:U": {
    "ticker": "U",
@@ -146,8 +146,8 @@
    "rs": 94,
    "eps_state": "turn",
    "status": "保有中",
-   "peak": 53.61,
-   "ret": 0.0159
+   "peak": 54.15,
+   "ret": 0.0517
   },
   "2026-11-09:SDGR": {
    "ticker": "SDGR",
@@ -171,7 +171,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 64.25,
-   "ret": 0.0959
+   "ret": 0.0266
   },
   "2026-11-17:SLS": {
    "ticker": "SLS",
@@ -195,7 +195,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 236.45,
-   "ret": 0.0673
+   "ret": 0.0571
   },
   "2026-11-24:VRDN": {
    "ticker": "VRDN",
@@ -206,7 +206,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 38.99,
-   "ret": 0.0843
+   "ret": 0.0787
   },
   "2026-11-25:VFC": {
    "ticker": "VFC",
@@ -217,7 +217,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 22.25,
-   "ret": -0.1351
+   "ret": -0.1202
   },
   "2026-11-27:RXO": {
    "ticker": "RXO",
@@ -228,7 +228,7 @@
    "eps_state": "turn",
    "status": "保有中",
    "peak": 29.61,
-   "ret": 0.0003
+   "ret": 0.0017
   },
   "2026-12-01:PRAX": {
    "ticker": "PRAX",
@@ -239,7 +239,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 401.71,
-   "ret": -0.0472
+   "ret": -0.0405
   },
   "2026-12-02:ATEX": {
    "ticker": "ATEX",
@@ -250,7 +250,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 115.06,
-   "ret": -0.0023
+   "ret": 0.0083
   },
   "2026-12-02:SMMT": {
    "ticker": "SMMT",
@@ -261,7 +261,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 29.05,
-   "ret": -0.0776
+   "ret": -0.0719
   },
   "2026-12-03:NET": {
    "ticker": "NET",
@@ -272,7 +272,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 384.01,
-   "ret": 0.0063
+   "ret": -0.0644
   },
   "2026-12-03:SRZN": {
    "ticker": "SRZN",
@@ -283,7 +283,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 34.63,
-   "ret": -0.0681
+   "ret": -0.0858
   },
   "2026-12-08:ATEN": {
    "ticker": "ATEN",
@@ -294,6 +294,28 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 40.22,
+   "ret": -0.0649
+  },
+  "2026-12-09:MBX": {
+   "ticker": "MBX",
+   "session": "2026-12-09",
+   "entry": 80.38,
+   "depth": 0.3146,
+   "rs": 98,
+   "eps_state": "worse",
+   "status": "保有中",
+   "peak": 80.38,
+   "ret": 0.0
+  },
+  "2026-12-09:NAVN": {
+   "ticker": "NAVN",
+   "session": "2026-12-09",
+   "entry": 33.84,
+   "depth": 0.3651,
+   "rs": 98,
+   "eps_state": "better",
+   "status": "保有中",
+   "peak": 33.84,
    "ret": 0.0
   }
  }
