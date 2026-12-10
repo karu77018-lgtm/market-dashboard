@@ -2,302 +2,298 @@
  "schema": "jev-narrative.v1",
  "status": "shadow",
  "question_set": "jev-narrative-v1",
- "session": "2026-12-09",
+ "session": "2026-12-10",
  "window": [
-  "2026-12-08",
-  "2026-12-09"
+  "2026-12-09",
+  "2026-12-10"
  ],
- "generated_at": "2026-12-10T09:00:23Z",
+ "generated_at": "2026-12-10T23:32:44Z",
  "narratives": {
   "us_ai_semi": {
    "name": "AIインフラ（半導体・GPU）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "ddd71269b5e19257",
-   "support": 0.7167,
-   "weaken": 0.2567,
-   "crowded": 0.6167,
-   "attention": 0.9533
+   "titles_sha": "c158d826dbda0eec",
+   "support": 0.6567,
+   "weaken": 0.4,
+   "crowded": 0.4967,
+   "attention": 0.94
   },
   "us_ai_power": {
    "name": "AI電力・データセンター設備",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "284318f3a12f0e65",
-   "support": 0.85,
-   "weaken": 0.09,
-   "crowded": 0.36,
+   "titles_sha": "8776bff40d0f8485",
+   "support": 0.2233,
+   "weaken": 0.7667,
+   "crowded": 0.5267,
    "attention": 0.8867
   },
   "us_soft_cyber": {
    "name": "AIソフト・サイバーセキュリティ",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "c9637e13522675eb",
-   "support": 0.69,
-   "weaken": 0.2167,
-   "crowded": 0.7767,
-   "attention": 0.9167
+   "titles_sha": "acd422229a57a47e",
+   "support": 0.8233,
+   "weaken": 0.17,
+   "crowded": 0.7367,
+   "attention": 0.9233
   },
   "us_megacap": {
    "name": "巨大テック（Mag7）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "10062f4e2709ad79",
-   "support": 0.3467,
-   "weaken": 0.41,
-   "crowded": 0.66,
-   "attention": 0.9433
+   "titles_sha": "d48f3d7354fc403d",
+   "support": 0.4067,
+   "weaken": 0.27,
+   "crowded": 0.4267,
+   "attention": 0.9567
   },
   "us_glp1": {
    "name": "肥満治療（GLP-1）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "be33cb2421076614",
-   "support": 0.6067,
-   "weaken": 0.3333,
-   "crowded": 0.4067,
-   "attention": 0.8633
+   "titles_sha": "238d525089226323",
+   "support": 0.8633,
+   "weaken": 0.1133,
+   "crowded": 0.51,
+   "attention": 0.8667
   },
   "us_defense": {
    "name": "防衛",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "d9d993b3d3bdf958",
-   "support": 0.8767,
-   "weaken": 0.1167,
-   "crowded": 0.1067,
-   "attention": 0.9367
+   "titles_sha": "0a35945ab8b2517a",
+   "support": 0.79,
+   "weaken": 0.16,
+   "crowded": 0.17,
+   "attention": 0.9467
   },
   "us_nuclear": {
    "name": "原子力・ウラン",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "2df2b93a3a4634b1",
-   "support": 0.5267,
-   "weaken": 0.34,
-   "crowded": 0.32,
-   "attention": 0.8433
+   "titles_sha": "59687cff913f2d1a",
+   "support": 0.4867,
+   "weaken": 0.7267,
+   "crowded": 0.14,
+   "attention": 0.93
   },
   "us_crypto": {
    "name": "暗号資産",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "01e7244e17f203c1",
-   "support": 0.9033,
-   "weaken": 0.0733,
-   "crowded": 0.31,
-   "attention": 0.9367
+   "titles_sha": "8ad98c385a935c11",
+   "support": 0.1167,
+   "weaken": 0.7667,
+   "crowded": 0.3367,
+   "attention": 0.8633
   },
   "us_gold": {
    "name": "金（ゴールド）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "f99611ddba81447b",
-   "support": 0.5733,
-   "weaken": 0.2,
-   "crowded": 0.1133,
-   "attention": 0.9133
+   "titles_sha": "f19cd1bfd4234d74",
+   "support": 0.2167,
+   "weaken": 0.78,
+   "crowded": 0.18,
+   "attention": 0.8367
   },
   "us_energy": {
    "name": "原油・エネルギー",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "d74c919fb7208cc4",
-   "support": 0.35,
-   "weaken": 0.3967,
-   "crowded": 0.5,
-   "attention": 0.8767
+   "titles_sha": "9c3afcf0f1251c71",
+   "support": 0.77,
+   "weaken": 0.17,
+   "crowded": 0.5233,
+   "attention": 0.9367
   },
   "us_rate_cut": {
    "name": "利下げ（小型・住宅・地銀）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "ac270362de9fca8c",
-   "support": 0.1267,
-   "weaken": 0.8767,
-   "crowded": 0.1333,
-   "attention": 0.5467
+   "titles_sha": "66bcbdb7cf63fb47",
+   "support": 0.1133,
+   "weaken": 0.8967,
+   "crowded": 0.1233,
+   "attention": 0.2633
   },
   "us_biotech": {
    "name": "バイオテック",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "2eebc60597e6ee61",
-   "support": 0.2133,
-   "weaken": 0.5933,
-   "crowded": 0.2033,
-   "attention": 0.8667
+   "titles_sha": "3384ad1ddabf1b24",
+   "support": 0.5867,
+   "weaken": 0.1733,
+   "crowded": 0.4067,
+   "attention": 0.8933
   },
   "us_banks": {
    "name": "大手銀行（規制緩和・金利）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "54489be06d9e7380",
-   "support": 0.2133,
-   "weaken": 0.6767,
-   "crowded": 0.14,
-   "attention": 0.8767
+   "titles_sha": "fe2dc1c6f137c93a",
+   "support": 0.4733,
+   "weaken": 0.4533,
+   "crowded": 0.19,
+   "attention": 0.9133
   },
   "us_defensive": {
    "name": "ディフェンシブ逃避",
    "market": "US",
-   "headlines": 20,
-   "titles_sha": "5c44b2d39190bcdb",
-   "support": 0.72,
-   "weaken": 0.24,
-   "crowded": 0.8067,
-   "attention": 0.8933
+   "headlines": 19,
+   "titles_sha": "c7b37a4ce0e6de71",
+   "support": 0.6167,
+   "weaken": 0.2367,
+   "crowded": 0.4467,
+   "attention": 0.9
   },
   "us_clean": {
    "name": "クリーンエネルギー",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "65ac9cfe026b2816",
-   "support": 0.52,
-   "weaken": 0.2633,
-   "crowded": 0.1033,
-   "attention": 0.86
+   "titles_sha": "dc0c7aeb258117f8",
+   "support": 0.1833,
+   "weaken": 0.5933,
+   "crowded": 0.11,
+   "attention": 0.81
   },
   "us_ev": {
    "name": "EV（電気自動車）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "b839297f538cef1e",
-   "support": 0.2367,
-   "weaken": 0.59,
-   "crowded": 0.21,
-   "attention": 0.8433
+   "titles_sha": "39334cfb44b8ce43",
+   "support": 0.63,
+   "weaken": 0.2133,
+   "crowded": 0.1467,
+   "attention": 0.89
   },
   "us_china_net": {
    "name": "中国ネット",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "b1e8d0e95b8014fe",
-   "support": 0.3467,
-   "weaken": 0.61,
-   "crowded": 0.1533,
-   "attention": 0.8633
+   "titles_sha": "d362f080eadebc3f",
+   "support": 0.59,
+   "weaken": 0.2833,
+   "crowded": 0.3633,
+   "attention": 0.7633
   },
   "us_cannabis": {
    "name": "大麻",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "acd8451f01109816",
-   "support": 0.5967,
-   "weaken": 0.2033,
-   "crowded": 0.1533,
-   "attention": 0.88
+   "titles_sha": "d55916c4a6723aab",
+   "support": 0.6267,
+   "weaken": 0.25,
+   "crowded": 0.09,
+   "attention": 0.86
   },
   "us_innovation": {
    "name": "破壊的イノベーション（ARKK）",
    "market": "US",
    "headlines": 20,
-   "titles_sha": "f32d81da366d8477",
-   "support": 0.4267,
-   "weaken": 0.29,
-   "crowded": 0.1467,
-   "attention": 0.8967
+   "titles_sha": "c181b5360e1ff0ac",
+   "support": 0.5267,
+   "weaken": 0.2833,
+   "crowded": 0.1167,
+   "attention": 0.91
   },
   "jp_semi": {
    "name": "日本 半導体（AI）",
    "market": "JP",
    "headlines": 20,
-   "titles_sha": "0c88442acfe8098d",
-   "support": 0.2667,
-   "weaken": 0.66,
-   "crowded": 0.1433,
-   "attention": 0.93
+   "titles_sha": "0af2d2d1bc18a558",
+   "support": 0.4333,
+   "weaken": 0.3333,
+   "crowded": 0.2133,
+   "attention": 0.89
   },
   "jp_power_cable": {
    "name": "日本 電線・電力設備",
    "market": "JP",
-   "headlines": 10,
-   "titles_sha": "cc863ce15ee1176e",
-   "support": 0.2833,
-   "weaken": 0.2,
-   "crowded": 0.0867,
-   "attention": 0.5
+   "headlines": 2,
+   "titles_sha": "c9145abe4cf33d02"
   },
   "jp_defense": {
    "name": "日本 防衛・重工",
    "market": "JP",
    "headlines": 20,
-   "titles_sha": "21e7e664565b8fbc",
-   "support": 0.6333,
-   "weaken": 0.1933,
-   "crowded": 0.15,
-   "attention": 0.4433
+   "titles_sha": "def589151015fd1d",
+   "support": 0.8567,
+   "weaken": 0.0833,
+   "crowded": 0.1567,
+   "attention": 0.8667
   },
   "jp_megabank": {
    "name": "日本 金利上昇（メガバンク）",
    "market": "JP",
    "headlines": 5,
-   "titles_sha": "e79af0f94897b7e2",
-   "support": 0.6,
-   "weaken": 0.09,
-   "crowded": 0.1167,
-   "attention": 0.5
+   "titles_sha": "32aba3ce9e22d081",
+   "support": 0.62,
+   "weaken": 0.07,
+   "crowded": 0.0967,
+   "attention": 0.66
   },
   "jp_trading": {
    "name": "総合商社",
    "market": "JP",
-   "headlines": 17,
-   "titles_sha": "e7f99fc810d8b25b",
-   "support": 0.39,
-   "weaken": 0.2633,
-   "crowded": 0.1367,
-   "attention": 0.8033
+   "headlines": 19,
+   "titles_sha": "6a9df1e814497c9d",
+   "support": 0.5333,
+   "weaken": 0.1567,
+   "crowded": 0.26,
+   "attention": 0.89
   },
   "jp_inbound": {
    "name": "インバウンド",
    "market": "JP",
-   "headlines": 3,
-   "titles_sha": "1de0964aea16929c",
-   "support": 0.6933,
-   "weaken": 0.05,
-   "crowded": 0.0867,
-   "attention": 0.43
+   "headlines": 5,
+   "titles_sha": "05759e58d64ce76b",
+   "support": 0.2867,
+   "weaken": 0.1133,
+   "crowded": 0.0833,
+   "attention": 0.2167
   },
   "jp_auto_yen": {
    "name": "円安・自動車輸出",
    "market": "JP",
    "headlines": 20,
-   "titles_sha": "7070143ea25be85f",
-   "support": 0.24,
-   "weaken": 0.6267,
-   "crowded": 0.1633,
-   "attention": 0.4433
+   "titles_sha": "fd614c388c988ba8",
+   "support": 0.5,
+   "weaken": 0.4533,
+   "crowded": 0.13,
+   "attention": 0.7133
   },
   "jp_game_ip": {
    "name": "ゲーム・IP",
    "market": "JP",
    "headlines": 20,
-   "titles_sha": "ffb503abd5725e6b",
-   "support": 0.8567,
-   "weaken": 0.0367,
-   "crowded": 0.13,
-   "attention": 0.9067
+   "titles_sha": "3e35aa2be9c1a512",
+   "support": 0.47,
+   "weaken": 0.2533,
+   "crowded": 0.1,
+   "attention": 0.7
   },
   "jp_shipping": {
    "name": "海運",
    "market": "JP",
-   "headlines": 8,
-   "titles_sha": "05a00d8cea4f7b17",
-   "support": 0.5867,
-   "weaken": 0.2267,
-   "crowded": 0.0833,
-   "attention": 0.38
+   "headlines": 18,
+   "titles_sha": "90a6513fabc09da0",
+   "support": 0.2533,
+   "weaken": 0.6267,
+   "crowded": 0.0733,
+   "attention": 0.8933
   },
   "jp_growth": {
    "name": "日本 新興グロース",
    "market": "JP",
    "headlines": 20,
-   "titles_sha": "66904c8b33667187",
-   "support": 0.1867,
-   "weaken": 0.62,
-   "crowded": 0.12,
-   "attention": 0.87
+   "titles_sha": "2ee180219ee9cf36",
+   "support": 0.68,
+   "weaken": 0.1733,
+   "crowded": 0.16,
+   "attention": 0.9067
   }
  }
 }
