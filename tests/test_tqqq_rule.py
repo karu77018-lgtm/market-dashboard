@@ -363,3 +363,46 @@ def test_capitulation_chip_states():
     assert tq.capitulation_word({**rec, 'md_switch': True}).endswith('（緊急モード優先）')
     out = tq.card_html('2026-10-19', {'target': .25, 'gold': 0, 'trend': True}, 100, top=True, stock=0.0)
     assert '投げ売り反発' not in out and '改良案' not in out          # retired parts are not shown on the card
+
+
+def test_ensemble_target_from_its_start_and_incremental_equals_one_shot(monkeypatch):
+    monkeypatch.setattr(tq, "ENSEMBLE_FROM", DAYS[280])
+    f = tq.frame_from_market(market())
+    one = tq.update(tq.new_ledger(), f, DAYS[-1])
+    step = tq.update(tq.new_ledger(), f, DAYS[260])
+    for d in DAYS[261:]:
+        step = tq.update(step, f, d)
+    assert json.dumps(step, sort_keys=True) == json.dumps(one, sort_keys=True)
+    before, after = one["days"][DAYS[279]], one["days"][DAYS[280]]
+    assert "ens_avg" not in before and "center_target" not in before        # frozen days keep the old rule
+    assert after["ensemble"] == tq.ENSEMBLE_N and len(one["state"]["ens"]) == tq.ENSEMBLE_N
+    for d in DAYS[280:]:
+        r = one["days"][d]
+        assert r["target"] in (0.0, 0.25, 0.5, 0.75, 1.0)
+        assert abs(r["target"] - round(r["ens_avg"] * 4) / 4) < 1e-9
+    json.dumps(one)                                                          # states serialise
+
+
+def test_ensemble_copies_are_fixed_and_the_centre_copy_is_the_rule():
+    a, b = tq.ensemble_params(), tq.ensemble_params()
+    assert a == b and len(a) == 60 and a[0] != tq.CENTER
+    for k, v in tq.CENTER.items():
+        vals = [p[k] for p in a]
+        if k == "hy_mult":
+            assert all(1 + (v - 1) * 0.74 <= x <= 1 + (v - 1) * 1.26 for x in vals)
+        else:
+            assert all(min(v * 0.74, v * 1.26) - 1 <= x <= max(v * 0.74, v * 1.26) + 1 for x in vals)
+    tq.RAMP_FROM, ramp = "2000-01-01", tq.RAMP_FROM
+    try:
+        f = tq.frame_from_market(market())
+        out, _ = tq.compute_frame(f)
+        big, _ = tq.full_bottom_inputs(f)
+        t, _ = tq.variant_run(tq.variant_indicators(f, tq.CENTER, big), tq.CENTER)
+        assert np.allclose(t, out["target"])
+    finally:
+        tq.RAMP_FROM = ramp
+
+
+def test_card_shows_the_ensemble_average():
+    rec = {"target": 0.5, "ens_avg": 0.4583, "ensemble": 60, "trend": True, "hy": 3.1}
+    assert "ずらし60通りの平均" in tq.card_html("2026-12-15", rec, 100) and "46%→目標50%" in tq.card_html("2026-12-15", rec, 100)

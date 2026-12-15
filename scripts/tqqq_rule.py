@@ -294,6 +294,129 @@ def full_bottom_inputs(f: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return big, age
 
 
+# ---------------------------------------------------------------- ensemble (2026-12-15)
+# From ENSEMBLE_FROM the published target is the average of ENSEMBLE_N copies of the rule above,
+# each with every line / day count / multiplier jittered +-25% at once (fixed seeds 0..59), rounded
+# to the 25% step.  Each copy runs its own state machines (emergency, overheat, 25% step, HY cap,
+# 大底フル, the 25%-a-session ramp).  The centre rule (above) still drives the card's mode words
+# and 大底フル for the sleeve share; only the TQQQ share inside the sleeve comes from the average.
+# Local study 2026-12-15 (TradingView QQQ / TQQQ / VIX / ICE HY OAS, synthetic TQQQ before 2010-02
+# fitted to the real one, next-open fills, cash 0%): centre rule 2000-03..2015 13.8% / -55.2%,
+# 2016-26 52.1% / -40.1%, 2010-02..2026 (real TQQQ) 44.6% / -42.7%; average of 60 -> 17.8% / -48.8%,
+# 51.8% / -39.6%, 44.0% / -41.6%.  The centre ranked 49th of the 60 copies in 2000-15 but 19th in
+# 2016-26 (fitted to the recent years); the average sits at or above the copies' median everywhere.
+ENSEMBLE_FROM = "2026-12-15"
+ENSEMBLE_N = 60
+ENSEMBLE_JITTER = 0.25
+CENTER = dict(vt=1.0, e_vt=0.7, e_dd=-0.15, e_r10=-0.10, e_exit=-0.05, e_scale=EMERG_SCALE, h_dd=-0.25, h_exit=-0.10,
+              al_on=0.35, al_off=0.10, hy_mult=HY_WIDE, hy_n=40, hy_cap=0.25, full_days=FULL_DAYS, fear_max=FEAR_MAX,
+              vix_calm=20.0, ma=200, ema=21, ema_rise=5)
+_INT_KEYS = ("hy_n", "full_days", "fear_max", "ma", "ema", "ema_rise")
+_JITTER_KEYS = ("vt", "e_vt", "e_dd", "e_r10", "e_exit", "e_scale", "h_dd", "h_exit", "al_on", "al_off", "hy_mult",
+                "hy_n", "hy_cap", "full_days", "fear_max", "vix_calm", "ma", "ema", "ema_rise")
+ENS_STATE = ("md_s", "md_h", "alarm", "cur", "full", "last")
+
+
+def ensemble_params(n: int = ENSEMBLE_N, amt: float = ENSEMBLE_JITTER) -> list[dict]:
+    """The fixed copies: seed s draws one uniform factor in [1-amt, 1+amt] per key, in key order."""
+    out = []
+    for s in range(n):
+        rng, q = np.random.default_rng(s), dict(CENTER)
+        for k in _JITTER_KEYS:
+            u = rng.uniform(1 - amt, 1 + amt)
+            if k == "hy_mult":
+                q[k] = 1 + (CENTER[k] - 1) * u
+            elif k in _INT_KEYS:
+                q[k] = max(1, int(round(CENTER[k] * u)))
+            elif k == "hy_cap":
+                q[k] = min(1.0, CENTER[k] * u)
+            else:
+                q[k] = CENTER[k] * u
+        out.append(q)
+    return out
+
+
+def variant_indicators(f: pd.DataFrame, p: dict, big: np.ndarray) -> dict[str, np.ndarray]:
+    qc, tqc = f["qc"].to_numpy(float), f["tc"].to_numpy(float)
+    vix, hy = f["vix"].to_numpy(float), f["hy"].to_numpy(float)
+    s_ma, s50 = _sma(qc, int(p["ma"])), _sma(qc, 50)
+    e = _ema(qc, int(p["ema"]))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rfast = (qc > s_ma) | ((qc > e) & (e > _shift(e, int(p["ema_rise"]))))
+        vol = np.nan_to_num(pd.Series(np.log(tqc)).diff().rolling(20).std().to_numpy() * math.sqrt(252), nan=9.9)
+        dd52 = np.nan_to_num(qc / pd.Series(qc).rolling(252).max().to_numpy() - 1)
+        ret10 = np.nan_to_num(qc / _shift(qc, 10) - 1)
+        hy_wide = hy > _sma(hy, int(p["hy_n"])) * p["hy_mult"]
+        d_ma = qc / s_ma - 1
+    pos = np.arange(len(f), dtype=float)
+    last = pd.Series(np.where(vix < p["vix_calm"], pos, np.nan)).ffill().to_numpy()
+    age = np.where(np.isnan(last), np.inf, pos - last)
+    return {"rfast": rfast, "vol": vol, "dd52": dd52, "ret10": ret10, "golden": s50 > s_ma,
+            "hy_wide": hy_wide, "d200": d_ma, "big": big, "age": age}
+
+
+def variant_run(ind: dict, p: dict, start: int = 0, state: dict | None = None) -> tuple[np.ndarray, dict]:
+    """One jittered copy of the rule (switch half only, ramp on every session). Returns (targets, state)."""
+    st = {"md_s": False, "md_h": False, "alarm": False, "cur": 0.0, "full": 0, "last": None, **(state or {})}
+    n = len(ind["vol"])
+    tgt_out = np.full(n, np.nan)
+    md_s, alarm, cur, full, last = bool(st["md_s"]), bool(st["alarm"]), float(st["cur"]), int(st["full"]), st["last"]
+    md_h = bool(st["md_h"])
+    for i in range(start, n):
+        v, dd, rf = ind["vol"][i], ind["dd52"][i], bool(ind["rfast"][i])
+        vt = min(1.0, p["vt"] / v) if v > 0 else 0.0
+        emerg = (min(1.0, max(0.0, 1 + dd / p["e_scale"])) * min(1.0, p["e_vt"] / v)) if rf and v > 0 else 0.0
+        g = bool(ind["golden"][i])
+        if not md_s and (dd <= p["e_dd"] or ind["ret10"][i] <= p["e_r10"]):
+            md_s = True
+        elif md_s and (g or dd > p["e_exit"]):
+            md_s = False
+        if not md_h and dd <= p["h_dd"]:
+            md_h = True
+        elif md_h and (g or dd > p["h_exit"]):
+            md_h = False
+        raw = emerg if md_s else (vt if rf else 0.0)
+        lv = min((0.0, 0.25, 0.5, 0.75, 1.0), key=lambda l: abs(l - raw))
+        if lv != cur and abs(raw - cur) >= 0.75 * STEP:
+            cur = lv
+        d2 = ind["d200"][i]
+        if not math.isnan(d2):
+            if not alarm and d2 > p["al_on"]:
+                alarm = True
+            elif alarm and d2 < p["al_off"]:
+                alarm = False
+        tgt = 0.0 if alarm else cur
+        if bool(ind["hy_wide"][i]):
+            tgt = min(tgt, p["hy_cap"])
+        if bool(ind["big"][i]) and ind["age"][i] <= p["fear_max"]:
+            full = int(p["full_days"]) + 1
+        isfull = full > 0
+        if isfull:
+            tgt = 1.0
+        elif last is not None and tgt > float(last) + RAMP_STEP + 1e-9:
+            tgt = float(last) + RAMP_STEP
+        last = tgt
+        if isfull:
+            full -= 1
+        tgt_out[i] = tgt
+    return tgt_out, {"md_s": md_s, "md_h": md_h, "alarm": alarm, "cur": cur, "full": full, "last": last}
+
+
+def ensemble_frame(f: pd.DataFrame, start: int = 0, states: list | None = None) -> tuple[np.ndarray, np.ndarray, list]:
+    """(average target, 25%-step target, final states) of the copies over rows start..end.
+    ``states`` = the copies' states at row start-1 (None: cold start from row 0)."""
+    if states is None or len(states) != ENSEMBLE_N:
+        start, states = 0, [None] * ENSEMBLE_N
+    big, _ = full_bottom_inputs(f)
+    w, fin = [], []
+    for p, s in zip(ensemble_params(), states):
+        t, st = variant_run(variant_indicators(f, p, big), p, start, s)
+        w.append(t)
+        fin.append(st)
+    avg = np.mean(np.array(w), axis=0)
+    return avg, np.round(avg * 4) / 4, fin
+
+
 def compute_frame(f: pd.DataFrame, start: int = 0, state: dict | None = None) -> tuple[dict, dict]:
     ind = indicators(f["qo"].to_numpy(), f["qh"].to_numpy(), f["ql"].to_numpy(), f["qc"].to_numpy(),
                      f["qv"].to_numpy(), f["tc"].to_numpy(), f["vix"].to_numpy(), f["hy"].to_numpy(),
@@ -384,8 +507,20 @@ def update(ledger: dict, f: pd.DataFrame, session: str) -> dict:
     if start > end:
         return ledger
     out, st = compute_frame(f.iloc[:end + 1], start, state)
+    ens = None
+    if dates[end] >= ENSEMBLE_FROM:  # copies continue from their saved states, or cold-start on the window
+        saved = (state or {}).get("ens") if start > 0 else None
+        states = [dict(zip(ENS_STATE, s)) for s in saved] if saved else None
+        ens = ensemble_frame(f.iloc[:end + 1], start, states)
+        st["ens"] = [[s[k] for k in ENS_STATE] for s in ens[2]]
     for i in range(max(start, FIRST_RECORD), end + 1):
-        ledger["days"][dates[i]] = day_record(f, out, i, out["states"][i])
+        rec = day_record(f, out, i, out["states"][i])
+        if ens is not None and dates[i] >= ENSEMBLE_FROM:
+            rec["center_target"] = rec["target"]
+            rec["ens_avg"] = _r(ens[0][i], 4)
+            rec["target"] = _r(ens[1][i], 3)
+            rec["ensemble"] = ENSEMBLE_N
+        ledger["days"][dates[i]] = rec
     if not ledger["days"]:
         return ledger
     ledger["state"] = st
@@ -639,6 +774,8 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
         ("HY OAS", f'{rec.get("hy"):.2f}%' + ("（拡大）" if rec.get("hy_wide") else "") if rec.get("hy") is not None else "—"),
         ("過熱", "警報" if rec.get("alarm") else "なし"),
     ]
+    if rec.get("ens_avg") is not None:  # 2026-12-15: target = average of the 60 jittered copies
+        checks.append((f'ずらし{int(rec.get("ensemble") or ENSEMBLE_N)}通りの平均', f'{float(rec["ens_avg"]) * 100:.0f}%→目標{_pct(tgt)}'))
     chk = "".join(f'<span class="tqr-chip"><i>{e(k)}</i>{e(v)}</span>' for k, v in checks)
     surge = surge_html(surge_state(holdings))
     return (f'<div class="tqr-card tqr-{cls}" id="{cid}" data-day="{e(day or "")}">'
