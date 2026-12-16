@@ -1,7 +1,7 @@
 {
   "calculation_version": "v38-live-acquisition-1.3.1",
   "coverage": 0.9747832939322301,
-  "generated_at": "2026-12-16T01:28:39Z",
+  "generated_at": "2026-12-16T09:38:56Z",
   "mc57": 7.711887213994708,
   "mc57_reason": "FIXED57_AND_GOLDEN_FIXTURE_NOT_AVAILABLE",
   "mc57_status": "READY",
@@ -24,6 +24,38 @@
     "universe_shortfall": 85,
     "universe_target": 3892,
     "yahoo_substitute": {
+      "market_inputs": {
+        "massive": [
+          "HYG",
+          "IEF",
+          "IEI",
+          "IWD",
+          "IWF",
+          "IWM",
+          "LQD",
+          "MDY",
+          "QQQE",
+          "RSP",
+          "SMH",
+          "SOXL",
+          "SOXS",
+          "SOXX",
+          "SQQQ",
+          "TLT",
+          "XLB",
+          "XLC",
+          "XLE",
+          "XLF",
+          "XLI",
+          "XLK",
+          "XLP",
+          "XLRE",
+          "XLU",
+          "XLV",
+          "XLY"
+        ],
+        "tradingview": []
+      },
       "mc57_etfs_massive": [
         "AIQ",
         "ARKW",
@@ -82,8 +114,7 @@
         "XOP",
         "XRT",
         "XSD"
-      ],
-      "stock_bars_massive": 4
+      ]
     }
   },
   "publication_scope": "source-mc57 plus derived data/jev-ranking.json only; V38 and vendor-input data JSON are not committed",
@@ -150,9 +181,7 @@
     "massive_current_covered": 3692,
     "massive_current_missing": 115,
     "massive_grouped": {
-      "fetched_sessions": [
-        "2026-12-15"
-      ],
+      "fetched_sessions": [],
       "latest_eligible_rows": 5512,
       "latest_session": "2026-12-15",
       "requested_sessions": 20,
@@ -297,9 +326,9 @@
     "requested": 3807,
     "target_session_coverage": 0.9747832939322301,
     "target_session_fresh": 0,
-    "target_session_massive_substitute": 4,
+    "target_session_massive_substitute": 0,
     "target_session_received": 3711,
-    "target_session_same_day_cache": 3707,
+    "target_session_same_day_cache": 3711,
     "yahoo_circuit_open": false
   }
 }
