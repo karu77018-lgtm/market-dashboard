@@ -24341,7 +24341,8 @@
      "pw": 300.0,
      "pwp": -0.018645770295785846,
      "gf": 294.04,
-     "gfp": -0.03814967412266357
+     "gfp": -0.03814967412266357,
+     "r20": 0.07206
     },
     {
      "t": "SG",
@@ -24356,7 +24357,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.02627
     },
     {
      "t": "XMTR",
@@ -24371,7 +24373,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.04585
     },
     {
      "t": "GKOS",
@@ -24386,7 +24389,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.10101
     },
     {
      "t": "STGW",
@@ -24401,7 +24405,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.07747
     },
     {
      "t": "AGL",
@@ -24419,7 +24424,8 @@
      "pw": 105.0,
      "pwp": -0.08854164252126606,
      "gf": 133.82,
-     "gfp": 0.16164910051805403
+     "gfp": 0.16164910051805403,
+     "r20": -0.10373
     },
     {
      "t": "LION",
@@ -24434,7 +24440,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.08879
     },
     {
      "t": "BTSG",
@@ -24449,7 +24456,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.02936
     },
     {
      "t": "EVER",
@@ -24464,7 +24472,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.0025
     },
     {
      "t": "SLS",
@@ -24480,7 +24489,8 @@
      "pw": 7.0,
      "pwp": -0.6344647446767294,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.44021
     },
     {
      "t": "KOD",
@@ -24496,7 +24506,8 @@
      "pw": 80.0,
      "pwp": -0.17355374506315913,
      "gf": 88.16,
-     "gfp": -0.08920500154639799
+     "gfp": -0.08920500154639799,
+     "r20": 0.37123
     },
     {
      "t": "CDNA",
@@ -24513,7 +24524,8 @@
      "pw": 45.0,
      "pwp": -0.39645920770536125,
      "gf": 77.06,
-     "gfp": 0.03354294725831064
+     "gfp": 0.03354294725831064,
+     "r20": 0.17288
     },
     {
      "t": "ETON",
@@ -24530,7 +24542,8 @@
      "pw": 45.0,
      "pwp": -0.29300865795417397,
      "gf": 47.89,
-     "gfp": -0.24756059786595297
+     "gfp": -0.24756059786595297,
+     "r20": 0.04713
     },
     {
      "t": "XNCR",
@@ -24546,7 +24559,8 @@
      "pw": 25.0,
      "pwp": -0.2753623188405797,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.1171
     },
     {
      "t": "ORKA",
@@ -24562,7 +24576,8 @@
      "pw": 90.0,
      "pwp": -0.06561461497973642,
      "gf": 70.76,
-     "gfp": -0.26533152214074784
+     "gfp": -0.26533152214074784,
+     "r20": 0.26402
     },
     {
      "t": "HNGE",
@@ -24578,7 +24593,8 @@
      "pw": 110.0,
      "pwp": -0.03854561245477783,
      "gf": 115.65,
-     "gfp": 0.010870589023901589
+     "gfp": 0.010870589023901589,
+     "r20": 0.06398
     },
     {
      "t": "ANDG",
@@ -24593,7 +24609,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.24096
     },
     {
      "t": "U",
@@ -24608,7 +24625,8 @@
      "pw": 50.0,
      "pwp": -0.0071485426129555,
      "gf": 38.36,
-     "gfp": -0.23828780051291498
+     "gfp": -0.23828780051291498,
+     "r20": -0.07804
     },
     {
      "t": "BRZE",
@@ -24623,7 +24641,8 @@
      "pw": 45.0,
      "pwp": -0.031841642788560165,
      "gf": 45.26,
-     "gfp": -0.02632550281908297
+     "gfp": -0.02632550281908297,
+     "r20": 0.00172
     },
     {
      "t": "VIA",
@@ -24640,7 +24659,8 @@
      "pw": 35.0,
      "pwp": -0.19908468217505482,
      "gf": 35.43,
-     "gfp": -0.18933073894866903
+     "gfp": -0.18933073894866903,
+     "r20": -0.12334
     },
     {
      "t": "SYRE",
@@ -24658,7 +24678,8 @@
      "pw": 85.0,
      "pwp": -0.09391320528594016,
      "gf": 109.66,
-     "gfp": 0.16893360545067382
+     "gfp": 0.16893360545067382,
+     "r20": 0.1293
     },
     {
      "t": "NAVN",
@@ -24674,7 +24695,8 @@
      "pw": 25.0,
      "pwp": -0.002394232530767759,
      "gf": 26.75,
-     "gfp": 0.06753678629650839
+     "gfp": 0.06753678629650839,
+     "r20": 0.2913
     },
     {
      "t": "REPL",
@@ -24691,7 +24713,8 @@
      "pw": 18.0,
      "pwp": -0.0858303955418609,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.16506
     },
     {
      "t": "HUM",
@@ -24706,7 +24729,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.03936
     },
     {
      "t": "XERS",
@@ -24721,7 +24745,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.19524
     },
     {
      "t": "MGNI",
@@ -24736,7 +24761,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.09891
     },
     {
      "t": "AMPL",
@@ -24751,7 +24777,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.07955
     },
     {
      "t": "PRCH",
@@ -24766,7 +24793,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.11117
     },
     {
      "t": "ACHC",
@@ -24781,7 +24809,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.0941
     },
     {
      "t": "GEO",
@@ -24796,7 +24825,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.00335
     },
     {
      "t": "APPN",
@@ -24811,7 +24841,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.03722
     },
     {
      "t": "FROG",
@@ -24826,7 +24857,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.06061
     },
     {
      "t": "FA",
@@ -24841,7 +24873,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.00686
     },
     {
      "t": "CBRL",
@@ -24856,7 +24889,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.11499
     },
     {
      "t": "TGTX",
@@ -24871,7 +24905,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.00319
     },
     {
      "t": "ZETA",
@@ -24886,7 +24921,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.02326
     },
     {
      "t": "CRL",
@@ -24901,7 +24937,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.01987
     },
     {
      "t": "KNSA",
@@ -24916,7 +24953,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.09484
     },
     {
      "t": "ICLR",
@@ -24931,7 +24969,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.07568
     },
     {
      "t": "PAYC",
@@ -24946,7 +24985,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.03082
     },
     {
      "t": "VAC",
@@ -24961,7 +25001,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.02963
     },
     {
      "t": "HAE",
@@ -24976,7 +25017,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.08394
     },
     {
      "t": "LFST",
@@ -24991,7 +25033,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.04587
     },
     {
      "t": "INTA",
@@ -25006,7 +25049,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": -0.0966
     },
     {
      "t": "FIGS",
@@ -25021,7 +25065,8 @@
      "pw": null,
      "pwp": null,
      "gf": null,
-     "gfp": null
+     "gfp": null,
+     "r20": 0.08325
     }
    ]
   },
@@ -38489,6 +38534,685 @@
      "cwp": 0.061893233379620494,
      "pw": 15.0,
      "pwp": -0.08980579996032534,
+     "gf": null,
+     "gfp": null
+    }
+   ]
+  },
+  "2026-12-16": {
+   "rows": [
+    {
+     "t": "PANW",
+     "role": "次の候補",
+     "close": 455.2699890136719,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "BRZE",
+     "role": "好位置",
+     "close": 46.560001373291016,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "SYRE",
+     "role": "好位置",
+     "close": 105.94000244140624,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "AMGN",
+     "role": "好位置",
+     "close": 466.9100036621094,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "PUBM",
+     "role": "拾う枠",
+     "close": 22.549999237060547,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "VRDN",
+     "role": "拾う枠",
+     "close": 39.959999084472656,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ZS",
+     "role": "拾う枠",
+     "close": 262.1499938964844,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "QLYS",
+     "role": "拾う枠",
+     "close": 224.2899932861328,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "KOD",
+     "role": "RS上位",
+     "close": 132.73500061035156,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "CDNA",
+     "role": "RS上位",
+     "close": 87.44999694824219,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "LIFE",
+     "role": "RS上位",
+     "close": 40.90999984741211,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "NTSK",
+     "role": "RS上位",
+     "close": 35.68000030517578,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "XERS",
+     "role": "RS上位",
+     "close": 20.07999992370605,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "NAVN",
+     "role": "RS上位",
+     "close": 32.36000061035156,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ETON",
+     "role": "RS上位",
+     "close": 66.6500015258789,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "REPL",
+     "role": "RS上位",
+     "close": 22.940000534057617,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "XNCR",
+     "role": "RS上位",
+     "close": 38.540000915527344,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "PRCH",
+     "role": "RS上位",
+     "close": 22.790000915527344,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "SLGL",
+     "role": "RS上位",
+     "close": 231.25,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ORKA",
+     "role": "RS上位",
+     "close": 121.75,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "RPD",
+     "role": "RS上位",
+     "close": 18.46999931335449,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "MBX",
+     "role": "RS上位",
+     "close": 83.48999786376953,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "XMTR",
+     "role": "RS上位",
+     "close": 109.68000030517578,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "HNGE",
+     "role": "RS上位",
+     "close": 121.7300033569336,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "OKTA",
+     "role": "RS上位",
+     "close": 209.5399932861328,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ATEX",
+     "role": "RS上位",
+     "close": 99.12999725341795,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "AMPL",
+     "role": "RS上位",
+     "close": 18.31999969482422,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "GKOS",
+     "role": "RS上位",
+     "close": 267.82000732421875,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "TENB",
+     "role": "RS上位",
+     "close": 52.130001068115234,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "FROG",
+     "role": "RS上位",
+     "close": 111.47000122070312,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "HUM",
+     "role": "RS上位",
+     "close": 425.8900146484375,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ALKS",
+     "role": "RS上位",
+     "close": 67.91000366210938,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "AMLX",
+     "role": "RS上位",
+     "close": 34.2400016784668,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "MGNI",
+     "role": "RS上位",
+     "close": 31.21999931335449,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "ADPT",
+     "role": "RS上位",
+     "close": 32.33000183105469,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "RSKD",
+     "role": "RS上位",
+     "close": 10.300000190734863,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "GDYN",
+     "role": "RS上位",
+     "close": 14.329999923706056,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "RLAY",
+     "role": "RS上位",
+     "close": 23.559999465942383,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "SN",
+     "role": "RS上位",
+     "close": 242.6499938964844,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "LFST",
+     "role": "RS上位",
+     "close": 14.81999969482422,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "KNSA",
+     "role": "RS上位",
+     "close": 104.12999725341795,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "LIND",
+     "role": "RS上位",
+     "close": 40.36000061035156,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "AZTA",
+     "role": "RS上位",
+     "close": 48.869998931884766,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "SG",
+     "role": "RS上位",
+     "close": 12.5,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
+     "gf": null,
+     "gfp": null
+    },
+    {
+     "t": "NEO",
+     "role": "RS上位",
+     "close": 17.979999542236328,
+     "ok": false,
+     "why": [
+      "取得失敗"
+     ],
+     "cw": null,
+     "cwp": null,
+     "pw": null,
+     "pwp": null,
      "gf": null,
      "gfp": null
     }

@@ -46,8 +46,20 @@
    "recorded": "2026-12-01",
    "resolved": null,
    "sym": "QQQ"
+  },
+  {
+   "basis": "Day17",
+   "event": "2026-12-16",
+   "id": "ftd-QQQ-2026-12-16",
+   "kind": "ftd",
+   "low": 627.83,
+   "outcome": null,
+   "prob": 66,
+   "recorded": "2026-12-16",
+   "resolved": null,
+   "sym": "QQQ"
   }
  ],
  "schema": "prediction-log.1",
- "updated": "2026-12-15"
+ "updated": "2026-12-16"
 }

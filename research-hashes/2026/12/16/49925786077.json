@@ -1,0 +1,19 @@
+{
+  "available_at": "2026-12-16T23:16:36.276Z",
+  "code_sha": "770ee979b93d9d4815e11f0e72ea0ff1cdb3359c",
+  "copy_status": "success",
+  "drive_created_at": "2026-12-16T23:16:36.276Z",
+  "drive_file_id": "1XlIp_9kgo_joWU6Qi3C_JtOsWFwUbO_a",
+  "drive_file_name": "snapshot-2026-12-16-49925786077-a3a23cd9d1e1.tar.gz",
+  "github_actions_started_at": "2026-12-16T22:54:22Z",
+  "github_run_attempt": 1,
+  "github_run_id": "49925786077",
+  "manifest_sha256": "483ee11ece7c08926932ac41ab8090b4f1d5419ff2c3b4a87ec7777bc321efbe",
+  "recorded_at": "2026-12-16T23:16:14Z",
+  "repository": "karu77018-lgtm/market-dashboard",
+  "session_date": "2026-12-16",
+  "sha256": "a3a23cd9d1e1f592b10def2cc304f68aaf25de14d0d67670c852bef2f1cf5450",
+  "snapshot_mode": "delta",
+  "source": "google_drive_live",
+  "workflow_ref": "karu77018-lgtm/market-dashboard/.github/workflows/refresh-source-mc57.yml@refs/heads/main"
+}
