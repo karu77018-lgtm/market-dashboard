@@ -7,6 +7,10 @@ Ledger (track-record/signals.json, committed with the page and archived):
   whose swing card is missing records an input failure and does NOT freeze an
   empty list; a later good run of the same session becomes the first record.
   Later different lists only update ``latest`` / ``revisions``.
+  ``blocked`` (from 2026-12-17) keeps the 条件OKだが買わない rows of the same first
+  publication with the reason (週足SARベア / HL寄り / 地合い停止); ``regime_only`` marks a
+  name that was a 本命 except for the 新規停止.  Sessions before that were filled once
+  from the published page history (``blocked_source``).
 * trades["day:TICKER"]: the execution state of every frozen 本命, advanced one
   bar at a time on each daily refresh and never recomputed from the chart
   window.  Closed trades are final; a ticker that later leaves the data keeps
@@ -81,6 +85,33 @@ def published_best(text: str) -> tuple[str, list[str]]:
     return "no_section", []
 
 
+WAIT_RE = re.compile(r'<details class="sw-fold"><summary><span>条件OKだが買わない.*?</details>', re.S)
+WAIT_ROW_RE = re.compile(r'<div class="sw-w" data-tkone="([^"]+)">(.*?)(?=<div class="sw-w" |</details>)', re.S)
+
+
+def published_blocked(text: str) -> list[dict]:
+    """The 条件OKだが買わない rows of the swing card, each with why it was not bought.
+
+    why: 週足SARベア / HL寄り (the row's own chips) and 地合い停止 (the card's regime is not on,
+    or the guard is on).  regime_only=True marks a row that is a 本命 in every other respect
+    and was held back only by the 新規停止 (e.g. MRNA on 2026-12-08)."""
+    start = text.find('id="mc57-swing-screener"')
+    if start < 0:
+        return []
+    card = text[start:text.find("</section>", start)]
+    m = WAIT_RE.search(card)
+    if not m:
+        return []
+    stopped = card_regime(text) != "on" or card_guard(text)
+    rows = []
+    for t, body in WAIT_ROW_RE.findall(m.group(0)):
+        chips = re.sub(r"<[^>]+>", " ", body)
+        why = [w for w in ("週足SARベア", "HL寄り") if w in chips]
+        rows.append({"t": t.strip().upper(), "why": why + (["地合い停止"] if stopped else []),
+                     "regime_only": bool(stopped and not why)})
+    return rows
+
+
 def card_guard(text: str) -> bool:
     m = re.search(r'id="mc57-swing-screener"[^>]*data-guard="([a-z]+)"', text)
     return bool(m and m.group(1) == "on")
@@ -137,13 +168,22 @@ def record(ledger: dict, text: str, session: str, closes: dict[str, float], now:
         ledger["failures"] = ledger["failures"][-200:]
         return ledger
     rows = [{"t": t, "close": closes.get(t), "r189": (r189 or {}).get(t)} for t in best]
+    blocked = [{**b, "close": closes.get(b["t"])} for b in published_blocked(text)]
     if entry is None:
         ledger["sessions"][session] = {"recorded_at": now, "best": rows, "regime": card_regime(text),
-                                       "qqq_pct": tp.published_qqq_pct(text), "guard": card_guard(text), "rule": RULE_ID if session >= EFFECTIVE_DATE else (ledger.get("rule") if ledger.get("rule") != RULE_ID else "pre-v4-unversioned"), "revisions": 0}
-    elif [r["t"] for r in entry.get("latest", entry["best"])] != best:
+                                       "qqq_pct": tp.published_qqq_pct(text), "guard": card_guard(text), "rule": RULE_ID if session >= EFFECTIVE_DATE else (ledger.get("rule") if ledger.get("rule") != RULE_ID else "pre-v4-unversioned"), "revisions": 0,
+                                       "blocked": blocked}
+        return _tidy(ledger)
+    if "blocked" not in entry:  # sessions frozen before 2026-12-17 had no 買わない list: add it once
+        entry["blocked"] = blocked
+    if [r["t"] for r in entry.get("latest", entry["best"])] != best:
         entry["latest"] = rows
         entry["revisions"] = int(entry.get("revisions", 0)) + 1
         entry["revised_at"] = now
+    return _tidy(ledger)
+
+
+def _tidy(ledger: dict) -> dict:
     ledger["sessions"] = dict(sorted(ledger["sessions"].items()))
     ledger["start"] = min(ledger["sessions"])
     return ledger

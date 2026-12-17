@@ -57,6 +57,35 @@ def test_record_freezes_first_good_publication(tmp_path: Path):
     assert led["sessions"]["2026-10-06"]["best"] == [] and led["sessions"]["2026-10-06"]["regime"] == "off"
 
 
+def wait_page(regime: str, chips: dict[str, str]) -> str:
+    rows = "".join(f'<div class="sw-w" data-tkone="{t}"><span class="sw-tk">{t}</span><div class="sw-chips">'
+                   f'<span class="sw-c old">{c}</span></div></div>' for t, c in chips.items())
+    card = (f'<div class="card" id="mc57-swing-screener" data-regime="{regime}" data-guard="off">'
+            '<div class="sw-sec"><span>本命<small>n</small></span></div>'
+            '<details class="sw-fold"><summary><span>条件OKだが買わない<small>x</small></span><b>2</b></summary>'
+            f'<div class="sw-hint">h</div>{rows}</details></div>')
+    return f'<section id="t-alloc">{card}</section>'
+
+
+def test_blocked_rows_keep_the_reason(tmp_path: Path):
+    led = tr.new_ledger()
+    pg = wait_page("off", {"MRNA": "ライン直下 位置88%", "ZZZ": "HL寄り 位置16%", "YYY": "週足SARベア"})
+    tr.record(led, pg, "2026-12-08", {"MRNA": 256.68}, now="t0")
+    b = {r["t"]: r for r in led["sessions"]["2026-12-08"]["blocked"]}
+    assert b["MRNA"] == {"t": "MRNA", "why": ["地合い停止"], "regime_only": True, "close": 256.68}
+    assert b["ZZZ"]["why"] == ["HL寄り", "地合い停止"] and not b["ZZZ"]["regime_only"]
+    assert b["YYY"]["why"] == ["週足SARベア", "地合い停止"]
+    on = tr.published_blocked(wait_page("on", {"AAA": "HL寄り 位置30%"}))
+    assert on == [{"t": "AAA", "why": ["HL寄り"], "regime_only": False}]
+    tr.record(led, wait_page("off", {}), "2026-12-08", {}, now="t1")            # frozen: a later run changes nothing
+    assert [r["t"] for r in led["sessions"]["2026-12-08"]["blocked"]] == ["MRNA", "ZZZ", "YYY"]
+    old = tr.new_ledger()
+    old["sessions"]["2026-12-09"] = {"recorded_at": "t", "best": [], "revisions": 0}
+    tr.record(old, pg, "2026-12-09", {}, now="t2")                            # old frozen day gets the list once
+    assert [r["t"] for r in old["sessions"]["2026-12-09"]["blocked"]] == ["MRNA", "ZZZ", "YYY"]
+    assert tr.published_blocked(page("AAA")) == []
+
+
 def test_corrupt_ledger_is_never_overwritten(tmp_path: Path):
     path = tmp_path / tr.LEDGER
     path.parent.mkdir(parents=True)
