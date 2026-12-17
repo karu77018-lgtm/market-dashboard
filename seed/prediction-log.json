@@ -58,8 +58,20 @@
    "recorded": "2026-12-16",
    "resolved": null,
    "sym": "QQQ"
+  },
+  {
+   "basis": "Day18",
+   "event": "2026-12-17",
+   "id": "ftd-SPY-2026-12-17",
+   "kind": "ftd",
+   "low": 704.87,
+   "outcome": null,
+   "prob": 66,
+   "recorded": "2026-12-17",
+   "resolved": null,
+   "sym": "SPY"
   }
  ],
  "schema": "prediction-log.1",
- "updated": "2026-12-16"
+ "updated": "2026-12-17"
 }

@@ -24,7 +24,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 23.4,
-   "ret": 0.2689
+   "ret": 0.2492
   },
   "2026-10-15:SG": {
    "ticker": "SG",
@@ -35,7 +35,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 14.39,
-   "ret": 0.1792
+   "ret": 0.1651
   },
   "2026-10-20:BRZE": {
    "ticker": "BRZE",
@@ -46,7 +46,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 46.71,
-   "ret": 0.0217
+   "ret": 0.0213
   },
   "2026-10-21:APPN": {
    "ticker": "APPN",
@@ -57,7 +57,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 57.69,
-   "ret": 0.1381
+   "ret": 0.1592
   },
   "2026-10-22:HURN": {
    "ticker": "HURN",
@@ -68,7 +68,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 198.48,
-   "ret": -0.0959
+   "ret": -0.0867
   },
   "2026-10-22:KSS": {
    "ticker": "KSS",
@@ -79,7 +79,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 27.6272,
-   "ret": -0.1251
+   "ret": -0.094
   },
   "2026-10-23:INTA": {
    "ticker": "INTA",
@@ -90,7 +90,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 48.49,
-   "ret": -0.1523
+   "ret": -0.1317
   },
   "2026-10-23:NTSK": {
    "ticker": "NTSK",
@@ -101,7 +101,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 37.21,
-   "ret": 0.4695
+   "ret": 0.4843
   },
   "2026-10-28:ABSI": {
    "ticker": "ABSI",
@@ -125,7 +125,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 26.9,
-   "ret": 0.4284
+   "ret": 0.4701
   },
   "2026-11-05:CERT": {
    "ticker": "CERT",
@@ -136,7 +136,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 12.22,
-   "ret": -0.1059
+   "ret": -0.0969
   },
   "2026-11-06:U": {
    "ticker": "U",
@@ -147,7 +147,7 @@
    "eps_state": "turn",
    "status": "保有中",
    "peak": 54.15,
-   "ret": -0.0983
+   "ret": -0.08
   },
   "2026-11-09:SDGR": {
    "ticker": "SDGR",
@@ -171,7 +171,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 65.66,
-   "ret": 0.1199
+   "ret": 0.1112
   },
   "2026-11-17:SLS": {
    "ticker": "SLS",
@@ -195,7 +195,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 236.45,
-   "ret": 0.0156
+   "ret": 0.0401
   },
   "2026-11-24:VRDN": {
    "ticker": "VRDN",
@@ -205,8 +205,8 @@
    "rs": 94,
    "eps_state": "na",
    "status": "保有中",
-   "peak": 40.08,
-   "ret": 0.1193
+   "peak": 40.6,
+   "ret": 0.1373
   },
   "2026-11-25:VFC": {
    "ticker": "VFC",
@@ -217,7 +217,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 22.144,
-   "ret": -0.1863
+   "ret": -0.1612
   },
   "2026-11-27:RXO": {
    "ticker": "RXO",
@@ -227,8 +227,8 @@
    "rs": 96,
    "eps_state": "turn",
    "status": "保有中",
-   "peak": 29.61,
-   "ret": -0.0166
+   "peak": 29.67,
+   "ret": 0.0068
   },
   "2026-12-01:PRAX": {
    "ticker": "PRAX",
@@ -239,7 +239,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 401.71,
-   "ret": -0.0873
+   "ret": -0.0714
   },
   "2026-12-02:ATEX": {
    "ticker": "ATEX",
@@ -250,7 +250,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 115.06,
-   "ret": -0.1073
+   "ret": -0.0164
   },
   "2026-12-02:SMMT": {
    "ticker": "SMMT",
@@ -261,7 +261,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 29.05,
-   "ret": -0.1835
+   "ret": -0.1535
   },
   "2026-12-03:NET": {
    "ticker": "NET",
@@ -272,7 +272,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 384.01,
-   "ret": -0.0673
+   "ret": -0.0203
   },
   "2026-12-03:SRZN": {
    "ticker": "SRZN",
@@ -283,7 +283,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 34.63,
-   "ret": -0.11
+   "ret": -0.0748
   },
   "2026-12-08:ATEN": {
    "ticker": "ATEN",
@@ -293,8 +293,8 @@
    "rs": 96,
    "eps_state": "better",
    "status": "保有中",
-   "peak": 40.22,
-   "ret": -0.0127
+   "peak": 40.51,
+   "ret": 0.0072
   },
   "2026-12-09:MBX": {
    "ticker": "MBX",
@@ -305,7 +305,7 @@
    "eps_state": "worse",
    "status": "保有中",
    "peak": 83.49,
-   "ret": 0.0387
+   "ret": 0.0055
   },
   "2026-12-09:NAVN": {
    "ticker": "NAVN",
@@ -316,7 +316,7 @@
    "eps_state": "better",
    "status": "保有中",
    "peak": 33.84,
-   "ret": -0.0437
+   "ret": -0.0635
   },
   "2026-12-15:LSCC": {
    "ticker": "LSCC",
@@ -326,8 +326,8 @@
    "rs": 95,
    "eps_state": "better",
    "status": "保有中",
-   "peak": 170.5,
-   "ret": 0.0847
+   "peak": 181.36,
+   "ret": 0.1538
   },
   "2026-12-16:ORKA": {
    "ticker": "ORKA",
@@ -338,7 +338,7 @@
    "eps_state": "na",
    "status": "保有中",
    "peak": 121.75,
-   "ret": 0.0
+   "ret": -0.043
   }
  }
 }
