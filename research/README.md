@@ -22,6 +22,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `survivorship-2026-11` | (diagnostic) 1 in 6 本命 signals (last year) are names missing from today's list; 60-day median -3.4% vs +8.7%, so backtests are somewhat flattered | — |
 | `allocation-2026-11` | (diagnostic) today's split is the highest return; after tax and costs 63.7% -> about 51% | cash control on early warnings (earlier by ~20 sessions but QQQ did better while they were on); NFCI cash rule (unstable across settings) |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
+| `dry-adds-2026-12` | (none; +10% / +20% adds stay) | adds on a low-volume pullback after the breakout, instead of or on top of +10% / +20% (12 settings each, with a no-volume control) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at
 the starts: for Nasdaq-100 rally starts breadth not collapsing over 4 weeks 58% / 54% vs 31% / 31% real bottoms,
