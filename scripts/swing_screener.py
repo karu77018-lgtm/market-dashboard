@@ -709,13 +709,14 @@ STYLE = """
 #mc57-swing-screener .sw-rs span{display:block;font-size:9px;color:#6f6c62;margin-top:2px}
 #mc57-swing-screener .sw-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 #mc57-swing-screener .sw-c{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;white-space:nowrap;background:#ecebe6;color:#55524a}
+#mc57-swing-screener .sw-chips .sw-c{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #mc57-swing-screener .sw-c.hl{background:#e3f1e7;color:#1f6b3f;border:1px solid #9fcdb0}
 #mc57-swing-screener .sw-c.old{background:#f6e3dc;color:#9a3f2b}
 #mc57-swing-screener .sw-c.miss{background:#f3ecd6;color:#6b5a1e}
 #mc57-swing-screener .sw-c.ep{background:#e2ebfa;color:#2a5aa8}
 #mc57-swing-screener .sw-lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
 #mc57-swing-screener .sw-lv div{background:#f0efeb;border-radius:6px;padding:4px 5px;min-width:0}
-#mc57-swing-screener .sw-lv i{display:block;font-style:normal;font-size:9.5px;color:#6f6c62;white-space:nowrap}
+#mc57-swing-screener .sw-lv i{display:block;font-style:normal;font-size:9.5px;color:#6f6c62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mc57-swing-screener .sw-lv b{display:block;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mc57-swing-screener .sw-lv .stop b{color:#b42222}
 #mc57-swing-screener .sw-bar{position:relative;height:6px;border-radius:3px;background:#e6e4dd;margin:12px 4px 3px}
@@ -728,7 +729,7 @@ STYLE = """
 #mc57-swing-screener .sw-ogood{margin-top:4px;font-size:10.5px;font-weight:800;color:#17683f;background:#e2f0e6;border-radius:6px;padding:2px 6px;display:inline-block}
 #mc57-swing-screener .sw-opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
 #mc57-swing-screener .sw-opt div{background:#eeebf7;border-radius:6px;padding:4px 5px;min-width:0}
-#mc57-swing-screener .sw-opt i{display:block;font-style:normal;font-size:9.5px;color:#5d5591;white-space:nowrap}
+#mc57-swing-screener .sw-opt i{display:block;font-style:normal;font-size:9.5px;color:#5d5591;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mc57-swing-screener .sw-opt b{display:block;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mc57-swing-screener .sw-opt em{font-style:normal;font-weight:600;font-size:10.5px;color:#55524a}
 #mc57-swing-screener .sw-olow{font-size:10px;color:#9a3f2b;margin-top:2px}
