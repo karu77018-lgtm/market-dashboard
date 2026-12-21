@@ -798,7 +798,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
     surge = surge_html(surge_state(holdings))
     surge_on = 'data-surge="on"' in surge
     explain = (how + ("" if surge_on else surge)
-               + '<div class="tqr-big">自分の個別株比率で読み替え（資産全体の%）</div>' + table
+               + '<div class="tqr-sub"><b>資産全体に対する%</b></div>' + table
                + f'<div class="tqr-sub tqr-mut">計算：TQQQ＝（100%−個別株）×枠{pct}%×目標{_pct(tgt)}。ルールはRulesタブ9。</div>')
     return (f'<div class="tqr-card tqr-{cls}" id="{cid}" data-day="{e(day or "")}" data-noxfold="1">'
             f'<div class="tqr-top"><span class="tqr-h">今日の判定</span><span class="tqr-m">{e(word)}</span>'
