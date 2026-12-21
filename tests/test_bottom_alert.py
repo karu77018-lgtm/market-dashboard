@@ -47,20 +47,20 @@ def test_no_big_without_plus_two_sigma_and_ledger_freezes_days(tmp_path: Path):
     assert again is led and len(again["days"]) == 50
 
 
-def test_card_states_and_placement():
+def test_reading_states():
     led = ba.new_ledger()
     base = {"d52": -0.03, "vix_high": 16.0, "vix_rel10": 1.0, "vmax10": 16.0, "l1": 33.2, "l2": 47.6, "mid": False, "big": False}
     led["days"] = {"2026-10-15": dict(base), "2026-10-16": dict(base)}
-    assert "なし" in ba.card_html(led)
+    r = ba.reading(led)
+    assert r["word"] == "なし" and not r["fired"] and not any(x[3] for x in r["rows"])
     led["days"]["2026-10-16"]["d52"] = -0.09
-    assert "監視中" in ba.card_html(led)
+    r = ba.reading(led)
+    assert r["word"] == "監視中" and not r["fired"] and r["rows"][0][1] == "−9.0%" and r["rows"][0][3]
     led["days"]["2026-10-15"]["mid"] = True
-    h = ba.card_html(led)
-    assert "急落の底候補（10/15）" in h and "−9.0%" in h
+    r = ba.reading(led)
+    assert r["word"] == "急落の底候補（10/15）" and r["fired"]
     led["days"]["2026-10-16"]["big"] = True
-    assert "大型急落の底確認（10/16）" in ba.card_html(led)
-    page = '<html><head></head><body><div id="tqqq-rule-card"><div>x</div></div><nav></nav></body></html>'
-    out = ba.apply(page, led)
-    assert out.index('id="tqqq-rule-card"') < out.index(f'id="{ba.CARD_ID}"') < out.index("<nav")
-    assert ba.apply(out, led) == out and out.count('id="bottom-alert-style"') == 1
-    assert ba.card_html(None) == "" and ba.apply(page, None) == page
+    assert ba.reading(led)["word"] == "大型急落の底確認（10/16）"
+    assert "あと5営業日" in ba.reading(led, full={"day": "2026-10-16", "left": 5})["word"]
+    assert ba.reading(None) is None and ba.reading(ba.new_ledger()) is None
+

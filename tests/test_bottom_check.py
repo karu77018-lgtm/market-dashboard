@@ -45,17 +45,16 @@ def test_ftd_after_zone_is_a_big_bottom():
     assert "big_ftd" in set(st["verdict"].iloc[318:330])
 
 
-def test_card_texts_and_placement():
-    page = ('<html><head></head><body><div id="tqqq-rule-card"><div>x</div></div>'
-            '<div id="bottom-alert-card">a</div><nav></nav></body></html>')
-    out = bc.apply(page, _ledger("wait", vix_on=True))
-    assert out.index('id="bottom-alert-card"') < out.index('id="bottom-check-card"') < out.index("<nav>")
-    assert "底値圏・FTD待ち" in out and "FTDなし" in out and "−20.0%" in out and "−row" not in out
-    assert out.count('id="bottom-check-card"') == 1 and bc.apply(out, _ledger("wait")).count(bc.CARD_ID) == 1
+def test_reading_states():
+    r = bc.reading(_ledger("wait", vix_on=True))
+    assert r["word"] == "底値圏・FTD待ち" and r["fired"] and r["rows"][0][1] == "なし"
+    assert [x[3] for x in r["rows"]] == [False, True, False]
     ftd = {"date": "2026-11-25", "age": 3, "broken": False, "low": 600.0}
-    assert "大底候補＋FTD" in bc.card_html(_ledger("big_ftd", ftd=ftd, mri_on=True))
-    assert "FTDあり" in bc.card_html(_ledger("big_ftd", ftd=ftd, mri_on=True))
-    assert bc.apply(page, {"schema": bc.SCHEMA, "days": {}}) == page
+    r = bc.reading(_ledger("big_ftd", ftd=ftd, mri_on=True))
+    assert r["word"] == "大底候補＋FTD" and r["rows"][0][1:] == ("あり 11/25", "終値600.00割れで取消", True)
+    assert "崩れた" in bc.reading(_ledger("none", ftd={**ftd, "broken": True}))["rows"][0][1]
+    assert not bc.reading(_ledger("none"))["fired"]
+    assert bc.reading({"schema": bc.SCHEMA, "days": {}}) is None
 
 
 def test_mri_rows_parse():

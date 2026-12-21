@@ -26,11 +26,9 @@ Small yearly dips (QQQ -8..-12%) are not detected: every tested condition there
 """
 from __future__ import annotations
 
-import html
 import json
 import math
 import os
-import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -40,7 +38,6 @@ import pandas as pd
 
 LEDGER = Path("track-record/bottom-alert.json")
 SCHEMA = "bottom-alert.1"
-CARD_ID = "bottom-alert-card"
 RECENT = 10          # sessions an alert stays on the card
 COOLDOWN = 15        # 中: no repeat within this many sessions
 # log10 of the monthly VIX highs, 1990-01 .. 2026-09 (Yahoo ^VIX): count, sum, sum of squares
@@ -217,11 +214,11 @@ def _md(d: str) -> str:
     return d[5:].replace("-", "/")
 
 
-def card_html(ledger: dict | None, full: dict | None = None) -> str:
-    e = html.escape
+def reading(ledger: dict | None, full: dict | None = None) -> dict | None:
+    """The 底アラート part of the top card's 底のサイン panel: state word, message and rows (now, line that lights it)."""
     days = sorted((ledger or {}).get("days", {}))
     if not days:
-        return ""
+        return None
     recent = days[-RECENT:]
     rec = ledger["days"][days[-1]]
     big = [d for d in recent if ledger["days"][d].get("big")]
@@ -244,61 +241,16 @@ def card_html(ledger: dict | None, full: dict | None = None) -> str:
         watching = (d52 is not None and d52 <= -0.08) or (vh is not None and l1 is not None and vh >= l1)
         cls, word = ("watch", "監視中") if watching else ("", "なし")
         msg = ""
-    reading = (f'QQQ 52週高値から <b>{d52 * 100:+.1f}%</b>（中は−8〜−10%以下）・VIX高値 <b>{vh:.1f}</b>'
-               f'（+1σ {l1:.1f}／+2σ {l2:.1f}）・VIX急騰度 <b>{vr:.2f}倍</b>（中は1.5倍）'
-               if None not in (d52, vh, l1, l2, vr) else "入力がそろっていません")
-    return (f'<div class="bta-card bta-{cls or "none"}" id="{CARD_ID}" data-day="{e(days[-1])}">'
-            f'<div class="bta-top"><span class="bta-h">底アラート</span><span class="bta-m">{e(word)}</span>'
-            f'<span class="bta-d">{_md(days[-1])} 終値</span></div>'
-            + (f'<div class="bta-msg">{msg}</div>' if msg else "")
-            + f'<div class="bta-sub">{reading.replace("+-", "−").replace("-", "−")}</div>'
-            '<details class="bta-more"><summary>判定のしかた</summary><div class="bta-sub">'
-            '<b>大</b>：VIXの日中高値が+2σ（1990年以降の月間高値のlog、前月まで）に届いたあと、VIX高値の5日WMAが10日WMAを下抜けた日。+1σ割れで再待機。<br/>'
-            '<b>中</b>：VIX高値の5日WMAが10日WMAを下抜けた日に、①QQQが52週高値から−10%以下かつ10日内にVIX高値が+1σ、'
-            'または②QQQが−8%以下かつ10日内にVIXが20日平均の1.5倍。15営業日は再表示しない。<br/>'
-            '年ごとの小さな押し（QQQ−8〜−12%）は、投げ売りZ値・RSI・VIX急騰のどれでも普段と差が出ず判定できない。'
-            '表示だけで売買ルールは変えない（底ではTQQQルールの緊急解除・①早期再エントリーが本来の戻り方）。</div></details></div>')
+    minus = lambda t: t.replace("-", "−")
+    rows = []
+    if None not in (d52, vh, l1, l2, vr):
+        rows = [("QQQ 高値から", minus(f"{d52 * 100:+.1f}%"), "−8〜−10%以下", d52 <= -0.08),
+                ("VIXの日中高値", f"{vh:.1f}", f"中{l1:.0f}／大{l2:.0f}以上", vh >= l1),
+                ("VIXの急騰", f"{vr:.2f}倍", "1.5倍以上", vr >= 1.5)]
+    return {"day": days[-1], "cls": cls, "word": word, "msg": msg, "rows": rows, "fired": cls in ("on", "warn")}
 
 
-STYLE = ('<style id="bottom-alert-style">.bta-card{border-radius:12px;padding:8px 14px;margin:8px 0;border:1px solid #d7d3c7;'
-         'background:#f7f6f1}.bta-card.bta-on{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.45)}'
-         '.bta-card.bta-warn,.bta-card.bta-watch{background:#f3ecd6;border-color:#e0cf98}'
-         '.bta-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.bta-h{font-weight:800;font-size:14px;color:#1b1a18}'
-         '.bta-m{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #d7d3c7;color:#565243}'
-         '.bta-d{font-size:11px;color:#8a877c;margin-left:auto}.bta-msg{font-size:12px;color:#3f3d35;line-height:1.6;margin-top:6px}'
-         '.bta-sub{font-size:11.5px;color:#565243;line-height:1.6;margin-top:4px}.bta-more summary{font-size:11.5px;color:#467ed6;cursor:pointer}'
-         '.bta-more{margin-top:4px}</style>')
-
-
-def apply(text: str, ledger: dict | None, after_id: str = "tqqq-rule-card", full: dict | None = None) -> str:
-    """Place the card right after the TQQQ card (replacing an existing one)."""
-    card = card_html(ledger, full)
-    text = _remove(text, CARD_ID)
-    text = re.sub(r'<style id="bottom-alert-style">.*?</style>', "", text, count=1, flags=re.S)
-    if not card:
-        return text
-    m = re.search(rf'<div[^>]*\bid="{after_id}"', text)
-    if not m:
-        return text
-    end = _div_end(text, m.start())
-    if end is None:
-        return text
-    text = text[:end] + card + text[end:]
-    return text.replace("</head>", STYLE + "</head>", 1)
-
-
-def _div_end(text: str, pos: int) -> int | None:
-    depth = 0
-    for tag in re.finditer(r"<(/?)div\b[^>]*>", text[pos:]):
-        depth += -1 if tag.group(1) else 1
-        if depth == 0:
-            return pos + tag.end()
-    return None
-
-
-def _remove(text: str, cid: str) -> str:
-    m = re.search(rf'<div[^>]*\bid="{cid}"', text)
-    if not m:
-        return text
-    end = _div_end(text, m.start())
-    return text if end is None else text[:m.start()] + text[end:]
+HOW = ('<b>底アラート 大</b>：VIXの日中高値が+2σ（1990年以降の月間高値のlog、前月まで）に届いたあと、VIX高値の5日WMAが10日WMAを下抜けた日。+1σ割れで再待機。<br/>'
+       '<b>底アラート 中</b>：VIX高値の5日WMAが10日WMAを下抜けた日に、①QQQが52週高値から−10%以下かつ10日内にVIX高値が+1σ、'
+       'または②QQQが−8%以下かつ10日内にVIXが20日平均の1.5倍。15営業日は再表示しない。<br/>'
+       '年ごとの小さな押し（QQQ−8〜−12%）は、投げ売りZ値・RSI・VIX急騰のどれでも普段と差が出ず判定できない。')

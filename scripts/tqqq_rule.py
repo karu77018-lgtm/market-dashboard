@@ -709,7 +709,9 @@ def capitulation_word(rec: dict) -> str:
 
 def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, top: bool = False,
               stock: float | None = None, session: str | None = None,
-              holdings: dict | None = None, trend: list | None = None) -> str:
+              holdings: dict | None = None, trend: list | None = None, prev: dict | None = None,
+              entry: dict | None = None, bottom: str = "") -> str:
+    import top_panel
     import tqqq_meter
     from swing_allocation import MAX_NAMES, INITIAL_WEIGHT, INITIAL_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK, SLEEVE_SHARES
     cid = CARD_ID if top else CARD_ID + "-mini"
@@ -717,7 +719,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
     if not rec:
         return (f'<div class="tqr-card" id="{cid}"><div class="tqr-top"><span class="tqr-h">{RULE_NAME}</span>'
                 '<span class="tqr-m">判定不可</span></div><div class="tqr-sub">入力（QQQ・TQQQ・VIX・HY OAS）が'
-                'そろわないため今日の目標を出していません。前日の比率のまま。</div></div>')
+                'そろわないため今日の目標を出していません。前日の比率のまま。</div>' + bottom + '</div>')
     word, cls = summary_words(rec)
     pct = sleeve_pct if sleeve_pct in SLEEVE_SHARES else SLEEVE_NORMAL
     pick = (f'ブレイク成功度が好調なら{SLEEVE_NORMAL}%・不調なら{SLEEVE_WEAK}%' if pct in (SLEEVE_NORMAL, SLEEVE_WEAK) else
@@ -782,21 +784,33 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
                   for (k, v), c in zip(checks, lamps))
     # 2026-12-15: target = average of the 60 jittered copies (needle), rounded to the 25% step (gear)
     meter = tqqq_meter.meter_html(rec, trend, day)
-    history = tqqq_meter.trend_html([x for x in trend or [] if not day or x[0] <= day]) if meter else ""
+    past = [x for x in trend or [] if not day or x[0] <= day]
+    history = tqqq_meter.trend_html(past) if meter else ""
+    if meter:
+        two = f'{past[-2][1] * 100:.1f}→{past[-1][1] * 100:.1f}%' if len(past) > 1 else ""
+        history = top_panel.fold("推移（2年）と読み方", two, history + tqqq_meter.how_html(int(rec.get("ensemble") or ENSEMBLE_N)),
+                                 key="trend")
+    if stale:
+        act = top_panel.action_html("hold", "前日の比率のまま", "", "入力がそろうまで動かさない")
+    else:
+        todo = top_panel.action(rec, prev, pct, entry)
+        act = top_panel.action_html(*todo, top_panel.note(rec, todo[0], pct, entry))
     surge = surge_html(surge_state(holdings))
-    return (f'<div class="tqr-card tqr-{cls}" id="{cid}" data-day="{e(day or "")}">'
-            f'<div class="tqr-top"><span class="tqr-h">{RULE_NAME}</span><span class="tqr-m">{e(word)}</span>'
-            f'<span class="tqr-d">{e((day or "")[5:].replace("-", "/"))} 終値で判定→翌営業日に執行</span></div>'
-            + stale + meter + f'<div class="tqr-chips">{chk}</div>' + head + bar + legend + how
-            + f'<details class="tqr-more"{" open" if s_pct is None else ""}><summary>自分の個別株比率で読み替え（資産全体の%）</summary>' + table
-            + f'<div class="tqr-sub tqr-mut">計算：TQQQ＝（100%−個別株）×枠{pct}%×目標{_pct(tgt)}。ルールはRulesタブ9。</div></details>'
-            f'{surge}{history}</div>')
+    surge_on = 'data-surge="on"' in surge
+    explain = (how + ("" if surge_on else surge)
+               + '<div class="tqr-big">自分の個別株比率で読み替え（資産全体の%）</div>' + table
+               + f'<div class="tqr-sub tqr-mut">計算：TQQQ＝（100%−個別株）×枠{pct}%×目標{_pct(tgt)}。ルールはRulesタブ9。</div>')
+    return (f'<div class="tqr-card tqr-{cls}" id="{cid}" data-day="{e(day or "")}" data-noxfold="1">'
+            f'<div class="tqr-top"><span class="tqr-h">今日の判定</span><span class="tqr-m">{e(word)}</span>'
+            f'<span class="tqr-d">{e((day or "")[5:].replace("-", "/"))}終値→翌日の寄り</span></div>'
+            + stale + act + meter + f'<div class="tqr-chips">{chk}</div>' + head + bar + legend + (surge if surge_on else "")
+            + '<div class="tp-folds">' + bottom + history
+            + top_panel.fold("自分の個別株比率で読み替え", "", explain, key="split") + '</div></div>')
 
 
 STYLE = ('<style id="tqqq-rule-style">.tqr-card{border-radius:12px;padding:10px 14px;margin:8px 0;border:1px solid #d7d3c7;'
-         'background:#f7f6f1}.tqr-card.tqr-on{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.45)}'
-         '.tqr-card.tqr-warn{background:#f3ecd6;border-color:#e0cf98}.tqr-card.tqr-off{background:rgba(239,68,68,.08);'
-         'border-color:rgba(239,68,68,.4)}.tqr-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}'
+         'background:#f7f6f1}.tqr-card{padding-bottom:2px}.tp-folds{margin-top:10px}'
+         '.tqr-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}'
          '.tqr-h{font-weight:800;font-size:14px;color:#1b1a18}.tqr-d{font-size:11px;color:#8a877c;margin-left:auto}'
          '.tqr-m{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #d7d3c7;color:#565243}'
          '.tqr-big{font-size:12px;font-weight:700;color:#565243;margin:8px 0 5px}'
@@ -904,13 +918,18 @@ def page_session(root: Path) -> str | None:
 
 
 def apply_top(text: str, ledger: dict | None, sleeve_pct: int | None, stock: float | None = None,
-              session: str | None = None, holdings: dict | None = None, root: Path | None = None) -> str:
+              session: str | None = None, holdings: dict | None = None, root: Path | None = None,
+              bottom: str = "") -> str:
     """Put today's TQQQ-rule card at the top of the page (where the NQ card used to be)."""
     import re
+    import top_panel
     import tqqq_meter
     day, rec = latest(ledger)
+    before = [d for d in (ledger or {}).get("days") or {} if day and d < day]
+    prev = ledger["days"][max(before)] if before else None
     card = card_html(day, rec, sleeve_pct, top=True, stock=stock, session=session, holdings=holdings,
-                     trend=tqqq_meter.history(ledger, root))
+                     trend=tqqq_meter.history(ledger, root), prev=prev,
+                     entry=top_panel.entry_state(root, day) if root else None, bottom=bottom)
     m = re.search(rf'<div[^>]*\bid="{CARD_ID}"', text)
     if m:
         # replace the existing card (balanced divs)
@@ -926,7 +945,7 @@ def apply_top(text: str, ledger: dict | None, sleeve_pct: int | None, stock: flo
             return text
         text = text[:i] + card + text[i:]
     text = re.sub(r'<style id="tqqq-rule-style">.*?</style>', "", text, count=1, flags=re.S)
-    return tqqq_meter.assets(text.replace("</head>", STYLE + "</head>", 1))
+    return top_panel.assets(tqqq_meter.assets(text.replace("</head>", STYLE + "</head>", 1)))
 
 
 def update_ledger(root: Path, session: str) -> dict:
@@ -951,19 +970,18 @@ def render_only(text: str, root: Path, sleeve_pct: int | None, session: str | No
     state = holding_state(root)
     if state is not None:
         state["surge_seed"] = load_surge_seed(root)
-    text = apply_top(text, load(root / LEDGER), sleeve_pct, state["stock"] if state else None,
-                     session or page_session(root), holdings=state, root=root)
-    try:  # 底アラート card right under this card (display only)
+    bottom = ""
+    try:  # 底アラート and 底値チェック share one folded line in the card (display only)
         import bottom_alert
-        text = bottom_alert.apply(text, bottom_alert.load(root / bottom_alert.LEDGER), full=full_bottom_active(root))
-    except Exception as exc:
-        print(f"bottom alert card skipped: {exc!r}", flush=True)
-    try:  # 底値チェック card right under the 底アラート card (display only)
         import bottom_check
-        text = bottom_check.apply(text, bottom_check.load(root / bottom_check.LEDGER))
+        import top_panel
+        bottom = top_panel.bottom_fold(
+            bottom_alert.reading(bottom_alert.load(root / bottom_alert.LEDGER), full=full_bottom_active(root)),
+            bottom_check.reading(bottom_check.load(root / bottom_check.LEDGER)))
     except Exception as exc:
-        print(f"bottom check card skipped: {exc!r}", flush=True)
-    return text
+        print(f"bottom panel skipped: {exc!r}", flush=True)
+    return apply_top(text, load(root / LEDGER), sleeve_pct, state["stock"] if state else None,
+                     session or page_session(root), holdings=state, root=root, bottom=bottom)
 
 
 if __name__ == "__main__":

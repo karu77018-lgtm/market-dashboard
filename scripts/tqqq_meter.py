@@ -146,11 +146,10 @@ def trend_html(rows: list[list]) -> str:
     data = ";".join(f'{x[0][2:4]}{x[0][5:7]}{x[0][8:]},{x[1] * 100:.1f},{x[2] * 100:.0f},{x[3]:.0f}' for x in rows)
     first_live = next((x[0] for x in rows if x[0] >= "2026-12-15"), None)
     note = '' if rows[0][0] >= "2026-12-15" or not first_live else '12/14以前は、今のルールで計算し直した値（当時サイトに出ていた比率ではない）。'
-    return ('<details class="tqm tqm-trend" data-keep="tqm-trend" open><summary>TQQQ買い傾きの推移（2年）</summary>'
-            f'<div class="tqm-read" aria-live="polite">なぞると、その日の値が出ます</div><div class="tqm-w" data-rows="{data}" data-l="{l}" data-r="{r}" data-w="{w}">'
+    return (f'<div class="tqm-read" aria-live="polite">なぞると、その日の値が出ます</div><div class="tqm-w" data-rows="{data}" data-l="{l}" data-r="{r}" data-w="{w}">'
             + "".join(out) + '</div><div class="tqm-k"><span>目標</span>'
             + "".join(f'<span><i style="background:{c}"></i>{k * 25}%</span>' for k, c in enumerate(ZONES) if k)
-            + f'<span><i class="tqm-d"></i>買い始め 12.5%</span></div><div class="tqm-note">{note}</div></details>')
+            + f'<span><i class="tqm-d"></i>買い始め 12.5%</span></div><div class="tqm-note">{note}</div>')
 
 
 def meter_html(rec: dict | None, rows: list[list] | None = None, day: str | None = None) -> str:
@@ -167,20 +166,23 @@ def meter_html(rec: dict | None, rows: list[list] | None = None, day: str | None
     if prev is not None:
         side += f'<div class="tqm-pv">前日 {prev * 100:.1f}%</div>'
     return (f'<div class="tqm" data-avg="{html.escape(f"{avg:.4f}")}"><div class="tqm-top">{gauge_svg(avg, prev, copies)}'
-            f'<div class="tqm-side">{side}</div>{gears_html(tgt)}</div>'
-            '<details class="tqm-more tqm-how"><summary>メーターの読み方</summary><div class="tqm-note">'
+            f'<div class="tqm-side">{side}</div>{gears_html(tgt)}</div></div>')
+
+
+def how_html(copies: int = 60) -> str:
+    return ('<div class="tqm-note"><b>メーターの読み方</b><br/>'
             f'条件を少しずつずらした{copies}通りのルールが「TQQQを何%持つか」を出した平均が針。25%刻みに丸めたものが目標（ギア）で、'
             '赤い線の12.5%を超えると25%を買い始める。薄い針は前日。<br/>'
             '0%から上がり始めた23回（2000年以降・計算し直し）のうち、10営業日以内に12.5%へ届いたのは17回（74%）。'
-            '残りは失速したので、赤い線を超えるまでは買わない。</div></details></div>')
+            '残りは失速したので、赤い線を超えるまでは買わない。</div>')
 
 
 STYLE = (f'<style id="{STYLE_ID}">'
-         '.tqm{margin:8px 0 10px;padding:10px 10px 8px;background:#f7f6f2;border:1px solid #dedbd2;border-radius:12px}'
+         '.tqm{margin:4px 0 6px}'
          '.tqm-top{display:flex;align-items:center;justify-content:center;gap:10px}.tqm-g{flex:1 1 196px;min-width:0;max-width:250px;height:auto;display:block}'
-         '.tqm text{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:#1b1d1c}'
-         '.tqm .tqm-n{font-size:11px;font-weight:700}.tqm .tqm-v{font:800 26px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-1px}'
-         '.tqm .tqm-u{font-size:14px}.tqm .tqm-l{font-size:10.5px;fill:#6b685e;font-weight:700}'
+         '.tqm-g text,.tqm-c text{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:#1b1d1c}'
+         '.tqm-g .tqm-n{font-size:11px;font-weight:700}.tqm-g .tqm-v{font:800 26px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-1px}'
+         '.tqm-g .tqm-u{font-size:14px}.tqm-g .tqm-l{font-size:10.5px;fill:#6b685e;font-weight:700}'
          '.tqm-needle{transform-origin:110px 104px;transform:rotate(var(--to));animation:tqm-ign 1.5s cubic-bezier(.3,.9,.35,1)}'
          f'@keyframes tqm-ign{{0%{{transform:rotate(-{SWEEP:.0f}deg)}}45%{{transform:rotate({SWEEP:.0f}deg)}}100%{{transform:rotate(var(--to))}}}}'
          '@media (prefers-reduced-motion:reduce){.tqm-needle{animation:none}}'
@@ -191,10 +193,8 @@ STYLE = (f'<style id="{STYLE_ID}">'
          '.tqm-gear{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:9px;background:#e6e3db}'
          '.tqm-gear span{display:flex;align-items:baseline;justify-content:space-between;gap:5px;padding:1px 6px;border-radius:6px;font-size:10.5px;color:#6b685e;font-variant-numeric:tabular-nums}'
          '.tqm-gear b{font-size:13px}.tqm-gear .on{background:#1b1d1c;color:#f7f6f2}'
-         '.tqm-more{margin-top:8px;border-top:1px solid #dedbd2;padding-top:6px}.tqm-more summary{font-size:12px;font-weight:700;color:#46443d;cursor:pointer}'
-         '.tqm-trend summary{font-size:12px;font-weight:700;color:#46443d;cursor:pointer}'
          '.tqm-w{max-width:460px;margin:2px auto 0;touch-action:pan-y}.tqm-c{display:block;width:100%;height:auto}'
-         '.tqm .tqm-t{font-size:10px;fill:#6b685e}.tqm .tqm-b{font-weight:700;fill:#46443d}'
+         '.tqm-c .tqm-t{font-size:10px;fill:#6b685e}.tqm-c .tqm-b{font-weight:700;fill:#46443d}'
          '.tqm-read{font-size:11.5px;color:#46443d;margin:4px 0 2px;font-variant-numeric:tabular-nums}'
          '.tqm-k{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:#6b685e;margin-top:2px}.tqm-k i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}'
          '.tqm-k .tqm-d{height:0;width:14px;border-top:2px dashed #b23a2e;border-radius:0;vertical-align:3px}'
@@ -210,10 +210,6 @@ SCRIPT = (f'<script id="{SCRIPT_ID}">(function(){{'
           'c.setAttribute("x1",x);c.setAttribute("x2",x);c.setAttribute("visibility","visible");'
           'w.parentNode.querySelector(".tqm-read").textContent="20"+y.slice(0,2)+"/"+(+y.slice(2,4))+"/"+(+y.slice(4))+"　平均 "+p[1]+"%　目標 "+p[2]+"%　QQQ "+p[3];}'
           'document.addEventListener("pointerdown",show);document.addEventListener("pointermove",show);'
-          # the two-year trend stays closed for a reader who closed it
-          'document.querySelectorAll("details[data-keep]").forEach(function(d){var k="mc57-"+d.dataset.keep;'
-          'try{if(localStorage.getItem(k)==="0")d.open=false;}catch(e){}'
-          'd.addEventListener("toggle",function(){try{localStorage.setItem(k,d.open?"1":"0");}catch(e){}});});'
           '})();</script>')
 
 

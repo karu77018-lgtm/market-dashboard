@@ -1,4 +1,4 @@
-"""底値チェック (display + ledger only), placed under the 底アラート card.
+"""底値チェック (display + ledger only), shown in the top card's 底のサイン panel (top_panel.py).
 
 Never changes an order, MC57, V38, Massive, FRED or publication logic.  Three rows, read top-down:
 
@@ -23,11 +23,9 @@ readings stay on the card with their date.
 """
 from __future__ import annotations
 
-import html
 import json
 import math
 import os
-import re
 import tempfile
 import urllib.request
 from pathlib import Path
@@ -38,8 +36,6 @@ import pandas as pd
 
 LEDGER = Path("track-record/bottom-check.json")
 SCHEMA = "bottom-check.1"
-CARD_ID = "bottom-check-card"
-STYLE_ID = "bottom-check-style"
 MRI_URL = "https://limelightle-debug.github.io/mri-app/data/mri.json"
 WINDOW = 20          # a zone reading stays armed, and an FTD stays fresh, for this many sessions
 # bottom-5% lines of the MRI scores, 2010-02-11 .. 2026-11-25 (0-1 scale)
@@ -203,10 +199,6 @@ def _pt(x: float | None) -> str:
     return "—" if x is None else f"{x * 100:.0f}"
 
 
-def _lamp(on: bool) -> str:
-    return '<span class="bck-l bck-l-on">点灯</span>' if on else '<span class="bck-l">消灯</span>'
-
-
 VERDICT = {
     "big_ftd": ("on", "大底候補＋FTD"),
     "vix_ftd": ("on", "調整の底候補＋FTD"),
@@ -215,21 +207,18 @@ VERDICT = {
 }
 
 
-def card_html(ledger: dict | None) -> str:
-    e = html.escape
+def reading(ledger: dict | None) -> dict | None:
+    """The 底値チェック part of the 底のサイン panel: state word, message and rows (now, line that lights it)."""
     days = sorted((ledger or {}).get("days", {}))
     if not days:
-        return ""
+        return None
     day = days[-1]
     r = ledger["days"][day]
     cls, word = VERDICT.get(r.get("verdict"), VERDICT["none"])
     ftd = r.get("ftd")
-    if ftd and not ftd.get("broken"):
-        ftd_txt = f'FTDあり（{_md(ftd["date"])}・{ftd["age"]}営業日前、安値{ftd["low"]:.2f}を割ったら取り消し）'
-    elif ftd:
-        ftd_txt = f'FTDなし（{_md(ftd["date"])}のFTDは安値割れで崩れた）'
-    else:
-        ftd_txt = "FTDなし"
+    live = bool(ftd) and not ftd.get("broken")
+    now = (f'あり {_md(ftd["date"])}' if live else f'なし（{_md(ftd["date"])}は崩れた）' if ftd else "なし")
+    line = f'終値{ftd["low"]:.2f}割れで取消' if live else "調整の安値から4日目以降"
     msg = {
         "big_ftd": "弱気相場型の大底の点灯後にFTDが出た。2010年以降8回、QQQの1年後は平均+38%で8回とも上昇、"
                    "買った後のさらなる下落は平均−8%（最悪−18%）。",
@@ -239,83 +228,20 @@ def card_html(ledger: dict | None) -> str:
                 "VIXの点灯だけで買うと、その後さらに最大−29%下げたことがある。",
         "none": "",
     }[r.get("verdict") or "none"]
-    vlow = r.get("vix_low")
-    vix_sub = f'（直近20日の最低 {_pt(vlow)}）' if vlow is not None and vlow < (r.get("vix") or 1) - 0.005 else ""
+    vlow = r.get("vix_low") if r.get("vix_low") is not None else r.get("vix")
     mday = r.get("mri_day")
-    stale = f'・MRIは{_md(mday)}の値' if mday and mday != day else ""
-    d52_txt = f'{(r.get("d52") or 0) * 100:+.1f}%'.replace("-", "−")
-    rows = (
-        f'<div class="bck-row"><span class="bck-k">① 値動き<small>判断はここ</small></span><span class="bck-v">'
-        f'QQQ 52週高値から <b>{d52_txt}</b>・{e(ftd_txt)}</span></div>'
-        f'<div class="bck-row"><span class="bck-k">② パニック</span><span class="bck-v">{_lamp(r.get("vix_on"))} '
-        f'VIX点 <b>{_pt(r.get("vix"))}</b>{vix_sub}　底値圏は{TH["vix"] * 100:.1f}以下</span></div>'
-        f'<div class="bck-row"><span class="bck-k">③ 大底の種類</span><span class="bck-v">{_lamp(r.get("mri_on"))} '
-        f'MRI <b>{_pt(r.get("mri"))}</b>（{TH["mri"] * 100:.1f}以下）・CAPE点 <b>{_pt(r.get("cape"))}</b>'
-        f'（{TH["cape"] * 100:.1f}以下）・SKEW点 <b>{_pt(r.get("skew"))}</b>（{TH["skew"] * 100:.1f}以下）</span></div>'
-    )
-    return (f'<div class="bck-card bck-{cls or "none"}" id="{CARD_ID}" data-day="{e(day)}">'
-            f'<div class="bck-top"><span class="bck-h">底値チェック</span><span class="bck-m">{e(word)}</span>'
-            f'<span class="bck-d">{_md(day)} 終値{e(stale)}</span></div>'
-            + (f'<div class="bck-msg">{msg}</div>' if msg else "")
-            + rows
-            + '<div class="bck-note">予想PERなどの割安度は使わない。利益予想は株価より遅れて動くので、天井でも底でも当てにならない。</div>'
-            '<details class="bck-more"><summary>判定のしかた</summary><div class="bck-note">'
-            '点数はMRI（VIX・SKEW・CAPEを過去10年の中での位置にした0〜100、低いほど恐怖・割安）。'
-            '点灯は2010年以降の下位5%に入った日から20営業日。<br/>'
-            '<b>②VIX</b>：2010年以降の大きな安値10回のうち7回で点灯。ただし早く点灯しがちで、単独では買わない。<br/>'
-            '<b>③MRI</b>：弱気相場の大底（2020・2022・2025年）だけで点灯。2015・2016・2018年の調整では点灯しない。CAPE点・SKEW点はその中身。<br/>'
-            '<b>①FTD</b>：フォロースルー・デイのカードと同じ判定。点灯から20営業日以内に出て、FTDの日の安値を割っていない間だけ有効。<br/>'
-            '判定：MRI点灯＋FTD＝大底候補、VIX点灯＋FTD＝調整の底候補、点灯だけ＝FTD待ち。'
-            'TQQQルールに足すと、値動きだけの条件（QQQ−25%＋FTD）と差がなく2018年以降の最大下落が悪化したので、表示だけ。'
-            '信用スプレッドは2010年以降2020年しか反応せず使わない。</div></details></div>')
+    rows = [("FTD 反発の確認", now, line, live),
+            ("VIX点 20日の最低", _pt(vlow), f'{TH["vix"] * 100:.1f}以下', bool(r.get("vix_on"))),
+            ("MRI 20日の最低", _pt(r.get("mri_low") if r.get("mri_low") is not None else r.get("mri")), f'{TH["mri"] * 100:.1f}以下', bool(r.get("mri_on")))]
+    return {"day": day, "cls": cls, "word": word, "msg": msg, "rows": rows, "fired": bool(cls),
+            "stale": f'MRIは{_md(mday)}の値' if mday and mday != day else "",
+            "parts": f'CAPE点 {_pt(r.get("cape"))}（{TH["cape"] * 100:.1f}以下）・SKEW点 {_pt(r.get("skew"))}（{TH["skew"] * 100:.1f}以下）'}
 
 
-STYLE = (f'<style id="{STYLE_ID}">.bck-card{{border-radius:12px;padding:8px 14px;margin:8px 0;border:1px solid #d7d3c7;'
-         'background:#f7f6f1}.bck-card.bck-on{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.45)}'
-         '.bck-card.bck-warn{background:#f3ecd6;border-color:#e0cf98}'
-         '.bck-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.bck-h{font-weight:800;font-size:14px;color:#1b1a18}'
-         '.bck-m{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #d7d3c7;color:#565243}'
-         '.bck-d{font-size:11px;color:#8a877c;margin-left:auto}.bck-msg{font-size:12px;color:#3f3d35;line-height:1.6;margin-top:6px}'
-         '.bck-row{display:flex;gap:8px;font-size:12px;color:#3f3d35;line-height:1.55;margin-top:6px;align-items:baseline}'
-         '.bck-k{flex:0 0 78px;font-weight:700;color:#1b1a18}.bck-k small{display:block;font-weight:400;font-size:10px;color:#8a877c}'
-         '.bck-v{flex:1;min-width:0;overflow-wrap:anywhere}'
-         '.bck-l{display:inline-block;font-size:10px;font-weight:700;padding:0 6px;border-radius:999px;border:1px solid #d7d3c7;color:#8a877c;background:#fff}'
-         '.bck-l-on{color:#8a5a00;border-color:#e0cf98;background:#fbf3dc}'
-         '.bck-note{font-size:11.5px;color:#565243;line-height:1.6;margin-top:6px}.bck-more summary{font-size:11.5px;color:#467ed6;cursor:pointer}'
-         '.bck-more{margin-top:4px}</style>')
-
-
-def _div_end(text: str, pos: int) -> int | None:
-    depth = 0
-    for tag in re.finditer(r"<(/?)div\b[^>]*>", text[pos:]):
-        depth += -1 if tag.group(1) else 1
-        if depth == 0:
-            return pos + tag.end()
-    return None
-
-
-def _remove(text: str, cid: str) -> str:
-    m = re.search(rf'<div[^>]*\bid="{cid}"', text)
-    if not m:
-        return text
-    end = _div_end(text, m.start())
-    return text if end is None else text[:m.start()] + text[end:]
-
-
-def apply(text: str, ledger: dict | None, after_ids: tuple[str, ...] = ("bottom-alert-card", "tqqq-rule-card")) -> str:
-    """Place the card right after the 底アラート card (or the TQQQ card), replacing an existing one."""
-    card = card_html(ledger)
-    text = _remove(text, CARD_ID)
-    text = re.sub(rf'<style id="{STYLE_ID}">.*?</style>', "", text, count=1, flags=re.S)
-    if not card:
-        return text
-    for after_id in after_ids:
-        m = re.search(rf'<div[^>]*\bid="{after_id}"', text)
-        if not m:
-            continue
-        end = _div_end(text, m.start())
-        if end is None:
-            continue
-        text = text[:end] + card + text[end:]
-        return text.replace("</head>", STYLE + "</head>", 1)
-    return text
+HOW = ('<b>底値チェック</b>：点数はMRI（VIX・SKEW・CAPEを過去10年の中での位置にした0〜100、低いほど恐怖・割安）。'
+       '点灯は2010年以降の下位5%に入った日から20営業日。<br/>'
+       '<b>VIX点</b>：2010年以降の大きな安値10回のうち7回で点灯。ただし早く点灯しがちで、単独では買わない。<br/>'
+       '<b>MRI</b>：弱気相場の大底（2020・2022・2025年）だけで点灯。2015・2016・2018年の調整では点灯しない。CAPE点・SKEW点はその中身。<br/>'
+       '<b>FTD</b>：フォロースルー・デイのカードと同じ判定。点灯から20営業日以内に出て、FTDの日の安値を割っていない間だけ有効。<br/>'
+       'MRI点灯＋FTD＝大底候補、VIX点灯＋FTD＝調整の底候補、点灯だけ＝FTD待ち。予想PERなどの割安度は、株価より遅れて動くので使わない。'
+       'TQQQルールに足すと2018年以降の最大下落が悪化したので、表示だけ。')
