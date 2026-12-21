@@ -709,7 +709,8 @@ def capitulation_word(rec: dict) -> str:
 
 def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, top: bool = False,
               stock: float | None = None, session: str | None = None,
-              holdings: dict | None = None) -> str:
+              holdings: dict | None = None, trend: list | None = None) -> str:
+    import tqqq_meter
     from swing_allocation import MAX_NAMES, INITIAL_WEIGHT, INITIAL_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK, SLEEVE_SHARES
     cid = CARD_ID if top else CARD_ID + "-mini"
     e = html.escape
@@ -774,17 +775,22 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
         ("HY OAS", f'{rec.get("hy"):.2f}%' + ("（拡大）" if rec.get("hy_wide") else "") if rec.get("hy") is not None else "—"),
         ("過熱", "警報" if rec.get("alarm") else "なし"),
     ]
-    if rec.get("ens_avg") is not None:  # 2026-12-15: target = average of the 60 jittered copies
-        checks.append((f'ずらし{int(rec.get("ensemble") or ENSEMBLE_N)}通りの平均', f'{float(rec["ens_avg"]) * 100:.0f}%→目標{_pct(tgt)}'))
-    chk = "".join(f'<span class="tqr-chip"><i>{e(k)}</i>{e(v)}</span>' for k, v in checks)
+    # lamps like a car's warning lights: green = drive, amber / red = holding the rule back, grey = off
+    lamps = ("go" if rec.get("trend") else "off", "red" if rec.get("md_switch") else "off",
+             "amber" if rec.get("hy_wide") else "off", "red" if rec.get("alarm") else "off")
+    chk = "".join(f'<span class="tqr-chip"><u class="tqr-lamp tqr-l-{c}"></u><i>{e(k)}</i>{e(v)}</span>'
+                  for (k, v), c in zip(checks, lamps))
+    # 2026-12-15: target = average of the 60 jittered copies (needle), rounded to the 25% step (gear)
+    meter = tqqq_meter.meter_html(rec, trend, day)
+    history = tqqq_meter.trend_html([x for x in trend or [] if not day or x[0] <= day]) if meter else ""
     surge = surge_html(surge_state(holdings))
     return (f'<div class="tqr-card tqr-{cls}" id="{cid}" data-day="{e(day or "")}">'
             f'<div class="tqr-top"><span class="tqr-h">{RULE_NAME}</span><span class="tqr-m">{e(word)}</span>'
             f'<span class="tqr-d">{e((day or "")[5:].replace("-", "/"))} 終値で判定→翌営業日に執行</span></div>'
-            + stale + head + bar + legend + how
+            + stale + meter + f'<div class="tqr-chips">{chk}</div>' + head + bar + legend + how
             + f'<details class="tqr-more"{" open" if s_pct is None else ""}><summary>自分の個別株比率で読み替え（資産全体の%）</summary>' + table
             + f'<div class="tqr-sub tqr-mut">計算：TQQQ＝（100%−個別株）×枠{pct}%×目標{_pct(tgt)}。ルールはRulesタブ9。</div></details>'
-            f'<div class="tqr-chips">{chk}</div>{surge}</div>')
+            f'{surge}{history}</div>')
 
 
 STYLE = ('<style id="tqqq-rule-style">.tqr-card{border-radius:12px;padding:10px 14px;margin:8px 0;border:1px solid #d7d3c7;'
@@ -808,7 +814,9 @@ STYLE = ('<style id="tqqq-rule-style">.tqr-card{border-radius:12px;padding:10px 
          '.tqr-sub{font-size:11.5px;color:#565243;line-height:1.55;margin-top:4px}.tqr-mut{color:#8a877c}'
          '.tqr-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tqr-chip{font-size:10.5px;background:#fff;'
          'border:1px solid #e0ddd5;border-radius:6px;padding:1px 6px;color:#1b1a18}.tqr-chip i{font-style:normal;'
-         'color:#8a877c;margin-right:4px}.tqr-surge{font-size:11.5px;line-height:1.55;margin-top:6px;color:#6b6858}'
+         'color:#8a877c;margin-right:4px}.tqr-lamp{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;'
+         'vertical-align:1px;background:#d2cec3}.tqr-l-go{background:#1e7a4d;box-shadow:0 0 0 2px #dbebdf}.tqr-l-red{background:#b23a2e;'
+         'box-shadow:0 0 0 2px #f1ded9}.tqr-l-amber{background:#b07a16;box-shadow:0 0 0 2px #f0e6cf}.tqr-surge{font-size:11.5px;line-height:1.55;margin-top:6px;color:#6b6858}'
          '.tqr-surge-on{color:#7a4a00;background:#f3ecd6;border:1px solid #e0cf98;border-radius:8px;padding:5px 8px}</style>')
 
 
@@ -896,11 +904,13 @@ def page_session(root: Path) -> str | None:
 
 
 def apply_top(text: str, ledger: dict | None, sleeve_pct: int | None, stock: float | None = None,
-              session: str | None = None, holdings: dict | None = None) -> str:
+              session: str | None = None, holdings: dict | None = None, root: Path | None = None) -> str:
     """Put today's TQQQ-rule card at the top of the page (where the NQ card used to be)."""
     import re
+    import tqqq_meter
     day, rec = latest(ledger)
-    card = card_html(day, rec, sleeve_pct, top=True, stock=stock, session=session, holdings=holdings)
+    card = card_html(day, rec, sleeve_pct, top=True, stock=stock, session=session, holdings=holdings,
+                     trend=tqqq_meter.history(ledger, root))
     m = re.search(rf'<div[^>]*\bid="{CARD_ID}"', text)
     if m:
         # replace the existing card (balanced divs)
@@ -916,7 +926,7 @@ def apply_top(text: str, ledger: dict | None, sleeve_pct: int | None, stock: flo
             return text
         text = text[:i] + card + text[i:]
     text = re.sub(r'<style id="tqqq-rule-style">.*?</style>', "", text, count=1, flags=re.S)
-    return text.replace("</head>", STYLE + "</head>", 1)
+    return tqqq_meter.assets(text.replace("</head>", STYLE + "</head>", 1))
 
 
 def update_ledger(root: Path, session: str) -> dict:
@@ -942,7 +952,7 @@ def render_only(text: str, root: Path, sleeve_pct: int | None, session: str | No
     if state is not None:
         state["surge_seed"] = load_surge_seed(root)
     text = apply_top(text, load(root / LEDGER), sleeve_pct, state["stock"] if state else None,
-                     session or page_session(root), holdings=state)
+                     session or page_session(root), holdings=state, root=root)
     try:  # 底アラート card right under this card (display only)
         import bottom_alert
         text = bottom_alert.apply(text, bottom_alert.load(root / bottom_alert.LEDGER), full=full_bottom_active(root))

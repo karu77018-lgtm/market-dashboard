@@ -403,6 +403,37 @@ def test_ensemble_copies_are_fixed_and_the_centre_copy_is_the_rule():
         tq.RAMP_FROM = ramp
 
 
-def test_card_shows_the_ensemble_average():
+def test_card_shows_the_ensemble_average_on_the_meter():
     rec = {"target": 0.5, "ens_avg": 0.4583, "ensemble": 60, "trend": True, "hy": 3.1}
-    assert "ずらし60通りの平均" in tq.card_html("2026-12-15", rec, 100) and "46%→目標50%" in tq.card_html("2026-12-15", rec, 100)
+    out = tq.card_html("2026-12-15", rec, 100)
+    assert "ずらし60通りの平均" in out and 'aria-label="TQQQの買い傾き。ずらし60通りの平均45.8%"' in out
+    assert "<span class=on><b>2</b>50%</span>" in out                       # gear = the published target
+    assert "75%まで<b>+16.7pt</b>" in out and "25%まで<b>−8.3pt</b>" in out
+    old = tq.card_html("2026-12-14", {k: v for k, v in rec.items() if k != "ens_avg"}, 100)
+    assert "tqm" not in old                                                  # days before the average: no meter
+
+
+def test_meter_needle_and_steps():
+    import tqqq_meter as tm
+    assert (tm._angle(0), tm._angle(0.5), tm._angle(1), tm._angle(1.4)) == (-120, 0, 120, 120)
+    assert tm.next_step(0.0917, 0.0) == "25%まで<b>+3.3pt</b>"
+    assert tm.next_step(1.0, 1.0) == "75%まで<b>−12.5pt</b>"
+
+
+def test_two_year_trend_joins_recomputed_seed_and_published_days(tmp_path):
+    import tqqq_meter as tm
+    root = Path(__file__).resolve().parents[1]
+    seed = json.loads((root / tm.SEED).read_text(encoding="utf-8"))["rows"]
+    assert seed[0][0] < "2024-12-18" and seed[-1][0] < tq.ENSEMBLE_FROM and [r[0] for r in seed] == sorted({r[0] for r in seed})
+    assert all(abs(r[2] - round(r[1] * 4) / 4) < 1e-9 for r in seed)
+    led = tq.new_ledger()
+    led["days"] = {"2026-12-14": {"target": 0.75, "qqq": 1.0},              # before the average: the seed row stays
+                   "2026-12-15": {"target": 0.25, "ens_avg": 0.2, "qqq": 626.53}}
+    rows = tm.history(led, root)
+    assert len(rows) == tm.DAYS and rows[-1] == ["2026-12-15", 0.2, 0.25, 626.53] and rows[-2] == seed[-1]
+    assert tm.history(led, tmp_path) == [rows[-1]] and tm.trend_html([rows[-1]]) == ""
+    page = '<html><head></head><body><div class="wrap"><nav>n</nav></div></body></html>'
+    out = tq.apply_top(page, led, 100, stock=0.0, root=root)
+    assert "計算し直した値" in out and tq.apply_top(out, led, 100, stock=0.0, root=root) == out
+    for part in (tm.STYLE_ID, tm.SCRIPT_ID, tq.CARD_ID):
+        assert out.count(f'id="{part}"') == 1
