@@ -4,8 +4,8 @@
   青 trend template and weekly SAR bull and close >= 21-day EMA of lows / 黄 the same but under that EMA /
   緑 only one of trend template and weekly SAR / 赤 neither.   濃い青 while QQQ is above its 200-day line, 薄い青 below it.
 Counted among liquid names (close >= $10, 50-day average dollar volume >= $20M).
-The weekly SAR is read once the week's last session has closed, as TradingView does; in a week whose Friday is a holiday
-that is Thursday (the swing screener itself waits for the next week there).
+The weekly SAR is read once the week's last session has closed (Thursday when Friday is a holiday), as TradingView and the
+swing screener do.
 The index card is the indicator's index mode (index_color.py).
 
 It never changes MC57, V38, Massive, FRED, the swing rules or publication logic; nothing here is an entry signal.
@@ -53,17 +53,10 @@ def _sg(v, nd: int = 0) -> str:
 
 
 # ---------------------------------------------------------------- compute (daily refresh)
-def week_done(day) -> bool:
-    """True on the last session of its week (Friday, or earlier when the rest of the week is a holiday)."""
-    from datetime import timedelta
-    from market_calendar import is_trading_day
-    d = pd.Timestamp(day).date()
-    return not any(is_trading_day(d + timedelta(days=k)) for k in range(1, 5 - d.weekday()))
-
-
 def states(frame: pd.DataFrame, tickers: list[str], days: int) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
     """1/4/2/3 per session x ticker (NaN = not liquid or not enough history), last ``days`` sessions."""
     from breakout_health import _weekly_up
+    from market_calendar import last_session_of_week
     f = frame[frame["ticker"].isin(tickers)].dropna(subset=["close"]).drop_duplicates(["date", "ticker"], keep="last")
     w = {k: f.pivot(index="date", columns="ticker", values=k).sort_index() for k in ("high", "low", "close", "volume")}
     c, h, l = w["close"], w["high"], w["low"]
@@ -77,7 +70,7 @@ def states(frame: pd.DataFrame, tickers: list[str], days: int) -> tuple[pd.DataF
     el = l.ewm(span=21, adjust=False).mean()
     idx = c.index
     ends = idx.to_period("W-FRI").to_timestamp(how="end").normalize().to_numpy("datetime64[ns]")
-    done = np.asarray([week_done(d) for d in idx])
+    done = np.asarray([last_session_of_week(d) for d in idx])
     wk = np.zeros(c.shape, bool)
     for j, t in enumerate(keep):       # completed weeks only
         r = _weekly_up(h[t], l[t], c[t])

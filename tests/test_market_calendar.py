@@ -49,3 +49,10 @@ def test_probe_reruns_when_published_session_is_behind():
     run, _ = probe.decide({"session_date": "2026-10-05", "provider_status": {}}, utc(2026, 10, 6, 5, 30), "",
                           never)
     assert not run                                         # no key: never calls Massive
+
+
+def test_last_session_of_week_is_thursday_when_friday_is_a_holiday():
+    got = {d: mc.last_session_of_week(date.fromisoformat(d)) for d in
+           ("2026-12-23", "2026-12-24", "2026-12-31", "2026-12-17", "2026-12-18", "2026-11-26", "2026-11-27", "2025-07-03")}
+    assert got == {"2026-12-23": False, "2026-12-24": True, "2026-12-31": True, "2026-12-17": False, "2026-12-18": True,
+                   "2026-11-26": False, "2026-11-27": True, "2025-07-03": True}

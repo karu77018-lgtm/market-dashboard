@@ -75,6 +75,12 @@ def is_trading_day(day: date) -> bool:
     return day.weekday() < 5 and day not in holidays(day.year)
 
 
+def last_session_of_week(day: date) -> bool:
+    """True when no session is left in ``day``'s week: Friday, or Thursday when that Friday is a holiday."""
+    day = date(day.year, day.month, day.day)
+    return not any(is_trading_day(day + timedelta(days=k)) for k in range(1, 5 - day.weekday()))
+
+
 def early_close(day: date) -> bool:
     if day.month == 7 and day.day == 3 and day.weekday() < 5 and date(day.year, 7, 4).weekday() in (1, 2, 3, 4):
         return True

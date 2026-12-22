@@ -87,11 +87,6 @@ def test_drafts_lead_with_the_finding_and_never_name_positions_stocks():
     assert "MC57" not in doc and "21EMA" not in doc and "SAR" not in doc and "本命" not in doc
 
 
-def test_a_week_closes_on_its_last_session_when_friday_is_a_holiday():
-    done = {d: bm.week_done(pd.Timestamp(d)) for d in ("2026-12-23", "2026-12-24", "2026-12-18", "2026-12-17", "2025-07-03")}
-    assert done == {"2026-12-23": False, "2026-12-24": True, "2026-12-18": True, "2026-12-17": False, "2025-07-03": True}
-
-
 def _bars(closes):
     d = pd.bdate_range(end="2026-12-18", periods=len(closes))
     return [[str(x.date()), c * 1.005, c * .995, c] for x, c in zip(d, closes)]

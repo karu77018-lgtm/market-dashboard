@@ -76,9 +76,10 @@ def _sar_up_at(cache: dict, t: str, h, l, c, day: pd.Timestamp) -> bool:
     if w is None:
         return False
     ends, up = w
-    # Completed weeks only (as weekly_sar_state): this week counts only when ``day`` is a Friday.
+    # Completed weeks only (as weekly_sar_state): this week counts only on its last session.
+    from market_calendar import last_session_of_week
     wk_end = np.datetime64(day.to_period("W-FRI").to_timestamp(how="end").normalize(), "ns")
-    k = int(np.searchsorted(ends, wk_end, side="right" if day.weekday() == 4 else "left")) - 1
+    k = int(np.searchsorted(ends, wk_end, side="right" if last_session_of_week(day) else "left")) - 1
     if k < 9:  # weekly_sar_state needs 10 completed weeks
         return False
     return bool(up[k])

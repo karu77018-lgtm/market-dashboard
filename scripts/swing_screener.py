@@ -212,13 +212,16 @@ def psar_flags(h: np.ndarray, l: np.ndarray, c: np.ndarray, a0: float = 0.02, in
 
 
 def weekly_sar_state(high: pd.Series, low: pd.Series, close: pd.Series) -> tuple[bool | None, int | None]:
-    """(bull?, completed weeks since the last bull flip) on completed W-FRI weeks only."""
+    """(bull?, completed weeks since the last bull flip) on completed W-FRI weeks only.
+
+    A week is complete after its last session: Friday, or Thursday when that Friday is a holiday (as TradingView does)."""
+    from market_calendar import last_session_of_week
     df = pd.DataFrame({"h": high, "l": low, "c": close}).dropna()
     if len(df) < 30:
         return None, None
     wk = df.index.to_period("W-FRI")
     agg = df.groupby(wk).agg(h=("h", "max"), l=("l", "min"), c=("c", "last"))
-    if df.index[-1].weekday() != 4:  # the current week is not finished yet
+    if not last_session_of_week(df.index[-1]):  # the current week is not finished yet
         agg = agg.iloc[:-1]
     if len(agg) < 10:
         return None, None

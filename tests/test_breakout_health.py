@@ -29,6 +29,16 @@ def test_weekly_sar_lookup_matches_truncated_state():
         assert bh._sar_up_at(cache, "X", {"X": h}, {"X": l}, {"X": c}, day) == bool(up), day
 
 
+def test_weekly_sar_counts_a_week_that_ends_on_thursday():
+    """2024-03-29 was Good Friday: the week is complete on Thursday 28, for the screener and the breakout health alike."""
+    idx = pd.DatetimeIndex([d for d in pd.bdate_range("2023-06-01", "2024-03-28") if d != pd.Timestamp("2023-07-04")])
+    c = pd.Series(np.r_[np.linspace(150, 100, len(idx) - 4), 140, 150, 160, 170], idx)      # the last week breaks upward
+    h, l = c * 1.01, c * 0.99
+    assert ss.weekly_sar_state(h[:-1], l[:-1], c[:-1])[0] is False                         # Wednesday: still last week's state
+    assert ss.weekly_sar_state(h, l, c)[0] is True
+    assert [bh._sar_up_at({}, "X", {"X": h}, {"X": l}, {"X": c}, d) for d in idx[-2:]] == [False, True]
+
+
 def test_allocation_rule():
     on, off = {"on": True, "value": 0.05}, {"on": False, "value": -0.02}
     # 2026-10-30 rule: 不調 100% whatever the 200-day line, 好調 0% (cash)
