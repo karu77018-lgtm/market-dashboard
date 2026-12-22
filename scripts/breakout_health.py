@@ -43,7 +43,7 @@ RECOVER = 0.015
 CARD_ID = "mc57-breakout-health"
 from rules_tab import RULE_ID  # noqa: E402
 from swing_allocation import EFFECTIVE_DATE, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL  # noqa: E402
-from backtest_summary import CURRENT as BT  # noqa: E402
+from backtest_summary import CURRENT as BT, RECHECK_SHORT  # noqa: E402
 
 # Year-by-year backtest (2015-01 .. 2026-08, 6-position rule): idle cash 50% QQQ vs this switch.
 YEARLY = [
@@ -128,18 +128,28 @@ def compute(frame: pd.DataFrame, history: int = HISTORY) -> dict[str, Any] | Non
         chart.append((str(dates[d].date()), None if val is None else float(val), int(k)))
     hist = chart[-history:]
     value, count = hist[-1][1], hist[-1][2]
-    states = hysteresis([v for _, v, _ in hist])
-    # Days since the current state started.
-    since = None
-    if value is not None:
-        cur = states[-1]
-        for (dt, val, _), s in zip(reversed(hist), reversed(states)):
-            if val is None or s != cur:
-                break
-            since = dt
+    on, held, since = judge(hist)
     return {"session": str(dates[-1].date()), "value": value, "n": count,
-            "on": None if value is None else bool(states[-1]), "since": since, "history": hist, "chart": chart,
+            "on": on, "held": held, "since": since, "history": hist, "chart": chart,
             "recover": RECOVER}
+
+
+def judge(hist: list) -> tuple[bool | None, bool, str | None]:
+    """(好調?, held for lack of signals?, start of the current state) from [(date, value, count), ...].
+
+    Fewer than MIN_SIGNALS outcomes: keep the last judged state (2026-12-22).  Until then the state became "unknown" and
+    the sleeve fell back to the 好調 share (0%) although nothing had improved; the backtests always kept the state.
+    """
+    first = next((i for i, (_, v, _) in enumerate(hist) if v is not None), None)
+    if first is None:
+        return None, False, None
+    states = hysteresis([v for _, v, _ in hist])
+    since = None
+    for i in range(len(hist) - 1, first - 1, -1):
+        if states[i] != states[-1]:
+            break
+        since = hist[i][0]
+    return bool(states[-1]), hist[-1][1] is None, since
 
 
 def hysteresis(values: list) -> list:
@@ -254,12 +264,15 @@ WHY_TEXT = {"好調": "好調なので個別株に任せる（TQQQは持たな�
 def _streak_days(health: dict) -> int:
     """Sessions the current state (好調/不調) has lasted in the shown history."""
     since = health.get("since")
-    return sum(1 for d, v, _ in health.get("history", []) if since and d >= since and v is not None)
+    return sum(1 for d, _, _ in health.get("history", []) if since and d >= since)
 
 
 def _next_switch(health: dict | None, regime: dict | None, pct: int) -> str:
     if not health or health.get("on") is None:
         return "計算できるようになるまで通常の比率のまま。"
+    if health.get("value") is None:
+        word = "好調" if health["on"] else "不調"
+        return f"数えられる本命が{MIN_SIGNALS}件に戻るまで、直前の判定（{word}）を続ける。"
     gap = abs(float(health["value"])) * 100
     from swing_allocation import momentum_rule_v8
     if momentum_rule_v8(health.get("session")):
@@ -290,6 +303,8 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
     cls = "na" if on is None else ("on" if on else "off")
     meaning = ("勢い株は報われている（買った本命が伸びている）" if on else
                "勢い株が報われていない（指数は上がっても本命が伸びない）" if on is False else "判定に必要なシグナルが足りない")
+    if health and health.get("held"):
+        meaning = f"数えられる本命が{MIN_SIGNALS}件より少ないので、直前の判定（{word}）を続けている"
     days = _streak_days(health) if health and since else 0
     hist = health.get("history", []) if health else []
     # a state that began before the shown year is at least that long, not exactly
@@ -308,7 +323,8 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
     explain = (
         '<details class="cxpl"><summary>読み方と根拠</summary><div class="cxpl-b"><ul class="bh-ul">'
         f'<li><b>何を測る？</b> 直近63営業日に出た本命が、10日後に平均何%動いたか。マイナスになったら不調、不調は+{RECOVER * 100:.1f}%を超えるまで続く（2026-10-18から。0%の行き来で戻さない）。'
-        '10日後の結果が出たものだけを使うので先読みはない（その分、切り替わりは数週間遅れる。一度切り替わると平均3か月ほど続き、2015〜2026/10で不調の日は約半分）。</li>'
+        '10日後の結果が出たものだけを使うので先読みはない（その分、切り替わりは数週間遅れる。一度切り替わると平均3か月ほど続き、2015〜2026/10で不調の日は約半分）。'
+        f'数えられる本命が{MIN_SIGNALS}件より少ない間は、直前の判定を続ける（2026-12-22から。それまでは「計算不可」として好調と同じ{SLEEVE_NORMAL}%になる作りだった）。</li>'
         '<li><b>何に使う？</b> 余剰資金の置き場所だけ。<b>不調なら'
         f'{SLEEVE_WEAK}%をTQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。2026-10-30から（それまでは不調かつQQQが200日線より上の日だけ100%、それ以外は50〜60%）。'
         'TQQQルール枠の中身は9のルールで決まるので、下げ相場ではTQQQ比率そのものが小さくなる。大底フル中は100%。個別株の新規・損切り・買い増しは変えない。</li>'
@@ -318,7 +334,7 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
         '<li><b>崩れの警戒とは別物</b>：F1〜F3・MC57は「相場が崩れるか」、これは「買ったシグナルが伸びているか」。</li>'
         '</ul><details class="cxpl"><summary>検証の数字</summary><div class="cxpl-b">'
         f'現行（6銘柄×1/6・株は資産の{STOCK_CAP_LABEL}まで・枠{SLEEVE_NORMAL}%/{SLEEVE_WEAK}%・翌日の寄りで売買）で年率{BT["cagr"]}%・'
-        f'最大DD{str(BT["dd"]).replace("-", "−")}%。'
+        f'最大DD{str(BT["dd"]).replace("-", "−")}%（{RECHECK_SHORT}）。'
         '置き先をQQQにした検証（株の上限なし）では、常に50%の年率35.0%→切替39.0%（最大DD−34.1%のまま）。'
         '平均すると余剰資金の約65%を置く形で、65%固定なら36.9%＝切り替えそのものの上乗せは年+2pt程度（日数・基準を変えた36通り中35通りでプラス＝旧計算）。<br/>'
         '2026-10-30：判定37種類（窓・期間・中央値・勝率・QQQ超過・リーダー株の値動き・テンプレート通過率など）を比べても今の判定が最良。変えたのは使い方で、'
@@ -347,7 +363,8 @@ def positions_line(health: dict | None, regime: dict | None) -> str:
     cls = "on" if health["on"] else "off"
     # crossing 0% changes the share only while QQQ is above its 200-day line
     from swing_allocation import momentum_rule_v8
-    switch = ("0%をまたぐと切り替え。" if momentum_rule_v8(health.get("session"))
+    switch = ((f"0%を下回ると不調に切り替え。" if health["on"] else f"+{RECOVER * 100:.1f}%を超えると好調に戻る。")
+              if momentum_rule_v8(health.get("session"))
               else "地合いが取れないため比率は通常のまま。" if not regime or regime.get("on") is None
               else "0%をまたぐと切り替え。" if regime.get("on") else "QQQが200日線より下の間は0%をまたいでも比率は同じ。")
     return (f'<div class="sw-reg {cls}" style="{"" if health["on"] else "background:#f3ecd6;color:#6b5a1e;border:1px solid #e0cf98"}">'

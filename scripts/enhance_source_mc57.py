@@ -403,6 +403,11 @@ def main() -> int:
         text = sector_heat.run(text, frame, html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"sector heat skipped: {exc!r}", flush=True)
+    try:  # 高値圏の目印 under it (display only; marks come from the public signal ledger)
+        import high_zone
+        text = high_zone.run(text, frame, html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"high zone skipped: {exc!r}", flush=True)
     try:  # SNS用の画像カード on the Publish tab (from the states stored above)
         import post_cards
         text = post_cards.run(text, html_path.resolve().parent, args.session, health)

@@ -103,6 +103,11 @@ def apply(text: str, root: Path) -> str:
         text = sector_heat.rerender(text, root)
     except Exception as exc:
         print(f"sector heat re-render skipped: {exc!r}", flush=True)
+    try:  # 高値圏の目印: re-render from the state stored in the page (display only)
+        import high_zone
+        text = high_zone.rerender(text, root)
+    except Exception as exc:
+        print(f"high zone re-render skipped: {exc!r}", flush=True)
     try:  # 予測の答え合わせ: re-render from the committed log (display only)
         import prediction_log
         text = prediction_log.rerender(text, root)

@@ -46,6 +46,38 @@ def _finite(value: Any) -> float | None:
     return x if math.isfinite(x) else None
 
 
+# 2026-12-22: the A1 split guard dropped real movers (MRNA +177%, KOD +178%, SLS +156% ...) from every RS list for 200
+# days.  An unadjusted reverse split lifts the price and cuts the share count, so dollars traded stay in the same range
+# (GIBO 8.6x, SPWR 5.2x, AVZO 3.2x); real news multiplies them (KOD 153x, MRNA 101x, SLS 39x).  A >150% day with 20x the
+# median dollar volume of the 50 days before is therefore news and does not count as a split.  Prices are unchanged.
+SPLIT_GUARD_HELPER = '''
+
+def _guard_moves(c, v):
+    r = c.pct_change(fill_method=None)
+    d = c * v.reindex(c.index)
+    base = d.rolling(50, min_periods=10).median().shift(1)
+    return r.mask((r > 1.5) & (base > 0) & (d >= 20 * base))
+
+'''
+SPLIT_GUARD_PATCHES = (
+    ("maxabs1d = float(c.pct_change(fill_method=None).iloc[-200:].abs().max())",
+     "maxabs1d = float(_guard_moves(c, v).iloc[-200:].abs().max())"),
+    ("mx = float(c.pct_change(fill_method=None).iloc[-(k + 200):-k].abs().max())",
+     "mx = float(_guard_moves(c, v).iloc[-(k + 200):-k].abs().max())"),
+    ("split_bad = (C.pct_change(fill_method=None).abs() > 1.5)",
+     "split_bad = (_guard_moves(C, V).abs() > 1.5)"),
+)
+
+
+def patch_split_guard(text: str) -> str:
+    anchor = "def _sanitize_price_body("
+    for old, new in ((anchor, SPLIT_GUARD_HELPER.lstrip("\n") + "\n" + anchor), *SPLIT_GUARD_PATCHES):
+        if text.count(old) != 1:
+            raise CloneBuildError(f"split guard patch point found {text.count(old)} times: {old[:60]}")
+        text = text.replace(old, new, 1)
+    return text
+
+
 def reconstruct_source(source_dir: Path, target: Path) -> Path:
     parts = sorted(source_dir.glob(SOURCE_PART_GLOB))
     if not parts:
@@ -160,6 +192,7 @@ def reconstruct_source(source_dir: Path, target: Path) -> Path:
         if text.count(old_text) != 1:
             raise CloneBuildError(f"frozen source text for {label} was not found exactly once")
         text = text.replace(old_text, new_text, 1)
+    text = patch_split_guard(text)
     target.write_text(text, encoding="utf-8")
     return target
 
@@ -280,12 +313,36 @@ def build_w_from_ohlcv(ohlcv_csv: Path, session: str) -> dict[str, pd.DataFrame]
         wide = df.pivot_table(index="date", columns="ticker", values=raw, aggfunc="last").sort_index()
         wide.index = pd.DatetimeIndex(wide.index, name="Date")
         out[key] = wide
+    repaired = repair_price_envelope(out)
+    print(f"price envelope repaired: {repaired} cells", flush=True)
     close = out["Close"]
     if close.empty or close.index[-1].strftime("%Y-%m-%d") != session:
         raise CloneBuildError(
             f"OHLCV latest completed session {close.index[-1].strftime('%Y-%m-%d') if not close.empty else None} != {session}"
         )
     return out
+
+
+CLOSE_ENVELOPE_TOL = 0.02  # a close further outside the day's range is a bad row, left to the generator's guard
+
+
+def repair_price_envelope(w: dict[str, pd.DataFrame]) -> int:
+    """Keep a good close when only the day's range disagrees with it (2026-12-22).
+
+    Yahoo's opening-auction price is often a few cents outside the regular-session high/low.  The frozen generator
+    treats such a row as corrupt and carries the previous day's four prices forward, so the ticker showed yesterday's
+    close and 0.0% (123 names on 2026-12-21: COHR, BA, RDDT ...).  The open is moved to the nearest edge of the day's
+    range; a close up to 2% outside it widens the range.  Everything else is left to the generator's own guard.
+    """
+    o, h, l, c = (w[k] for k in ("Open", "High", "Low", "Close"))
+    ok = (h > 0) & (l > 0) & (c > 0) & (h >= l)
+    up = ok & (c > h) & (c <= h * (1 + CLOSE_ENVELOPE_TOL))
+    dn = ok & (c < l) & (c >= l * (1 - CLOSE_ENVELOPE_TOL))
+    h, l = h.mask(up, c), l.mask(dn, c)
+    ok = ok & (c <= h) & (c >= l) & (o > 0)
+    hi, lo = ok & (o > h), ok & (o < l)
+    w["High"], w["Low"], w["Open"] = h, l, o.mask(hi, h).mask(lo, l)
+    return int((up | dn | hi | lo).to_numpy().sum())
 
 
 def build_macro_from_market_inputs(data_dir: Path, session: str) -> dict[str, pd.DataFrame]:

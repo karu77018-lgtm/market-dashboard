@@ -13,6 +13,10 @@
 * P3: ETF rotation maps explain a 100-centred SPY relative strength (not the
   50-centred RS189 percentile of the theme map); MC57 no longer carries the old
   "credit dropped" renormalisation note; "nan" is shown as 未取得.
+* 2026-12-22: 転換初動リーダーボード printed the 63-day RS under the label RS189 -> the
+  real RS189; 前回からの変化 also reports the TQQQ rule's target, its mode and the
+  breakout-health switch; 構造マクロ no longer concludes "株を後押し" while the pressure
+  card below it is on 警戒.
 """
 from __future__ import annotations
 
@@ -58,7 +62,68 @@ def _regime_word(value: str | None) -> str:
     return {"on": "新規OK", "off": "新規停止", "unknown": "判定不可"}.get(value or "", "不明")
 
 
-def changelog_html(ledger: dict | None, mc57: dict | None, session: str) -> str:
+def fix_reversal_rs(text: str) -> str:
+    """転換初動リーダーボード: the chips carried the 63-day RS under the label RS189."""
+    a = text.find("<h2>転換初動リーダーボード")
+    i = text.find("window.DET=")
+    if a < 0 or i < 0:
+        return text
+    b = text.find("<h2", a + 5)
+    b = len(text) if b < 0 else b
+    try:
+        det = json.JSONDecoder().raw_decode(text, i + len("window.DET="))[0]
+    except ValueError:
+        return text
+
+    def chip(m: re.Match) -> str:
+        v = (det.get(m.group(2)) or {}).get("rs189")
+        return m.group(1) + (f"RS189 {v:.0f}" if isinstance(v, (int, float)) else "RS189 —") + "・"
+
+    block = re.sub(r'(data-tkone="([A-Z0-9.\-]+)">\2 <span class="mut"[^>]*>)RS189 [^・<]*・', chip, text[a:b])
+    return text[:a] + block + text[b:]
+
+
+PRESSURE = (("HY OAS", "信用スプレッド"), ("DTWEXBGS", "ドル高"), ("米10年実質金利", "実質金利"))
+
+
+def fix_macro_verdict(text: str) -> str:
+    """構造マクロ's conclusion only read liquidity, the curve and jobs; name the pressures that are on 警戒."""
+    m = re.search(r'<div class="mbread">.*?</div>', text, re.S)
+    if not m:
+        return text
+    a = text.find("マクロ圧力", m.end())
+    r = text.find("金利レジーム", m.end())
+    if a < 0 or r < 0:
+        return text
+    plain = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s))
+    tail = plain(text[min(a, r):max(a, r) + 9000])
+    hot = [ja for key, ja in PRESSURE if re.search(re.escape(key) + r"[^警平]{0,40}(?<!やや)警戒", tail)]
+    if len(hot) < 2:
+        return text
+    old = m.group(0)
+    new = old.replace('<b class="pos">追い風</b>', '<b>まちまち</b>').replace(
+        "総じて、株を後押しするマクロ環境。", f"ただし{'・'.join(hot)}は警戒域で、株への追い風とは言い切れない。")
+    return text[:m.start()] + new + text[m.end():]
+
+
+def tqqq_changes(tqqq: dict | None, ref: str | None, session: str) -> list[str]:
+    """The TQQQ rule's target and mode against the previous session (its own ledger)."""
+    days = (tqqq or {}).get("days") or {}
+    prior = sorted(d for d in days if d < session)
+    prev = ref if ref in days else (prior[-1] if prior else None)
+    if session not in days or not prev:
+        return []
+    a, b = days[prev], days[session]
+    out = []
+    if a.get("target") is not None and b.get("target") is not None and round(a["target"] * 100) != round(b["target"] * 100):
+        out.append(f"TQQQの目標 <b>{a['target'] * 100:.0f}%→{b['target'] * 100:.0f}%</b>（枠の中の比率・翌営業日に売買）")
+    for key, name in (("full", "大底フル"), ("md_switch", "緊急モード"), ("hy_wide", "信用スプレッドの上限"), ("alarm", "過熱警報")):
+        if bool(a.get(key)) != bool(b.get(key)):
+            out.append(f"{name} <b>{'開始' if b.get(key) else '終了'}</b>")
+    return out
+
+
+def changelog_html(ledger: dict | None, mc57: dict | None, session: str, tqqq: dict | None = None) -> str:
     e = html.escape
     sessions = sorted((ledger or {}).get("sessions", {}))
     lines: list[str] = []
@@ -74,6 +139,9 @@ def changelog_html(ledger: dict | None, mc57: dict | None, session: str) -> str:
             lines.append("前日の本命から外れた: " + e(" ".join(sorted(before - now))))
         if today.get("regime") != prev.get("regime"):
             lines.append(f"地合い <b>{_regime_word(prev.get('regime'))}→{_regime_word(today.get('regime'))}</b>")
+        if today.get("qqq_pct") is not None and prev.get("qqq_pct") is not None and today["qqq_pct"] != prev["qqq_pct"]:
+            lines.append(f"余剰資金のTQQQルール枠 <b>{prev['qqq_pct']}%→{today['qqq_pct']}%</b>")
+    lines += tqqq_changes(tqqq, ref, session)
     hist = [r for r in (mc57 or {}).get("history", []) if isinstance(r, dict) and r.get("date") and r.get("mc57") is not None]
     hist.sort(key=lambda r: r["date"])
     if len(hist) >= 2 and hist[-1]["date"] == session:
@@ -88,7 +156,7 @@ def changelog_html(ledger: dict | None, mc57: dict | None, session: str) -> str:
         body = f'<div class="sub">前回（{e(ref)}）から重要な変化なし。</div>'
     else:
         body = ('<ul class="chlog">' + "".join(f"<li>{x}</li>" for x in lines) + "</ul>"
-                + f'<div class="note">比較基準: {e(ref)}（新ルールの本命・地合い・MC57）</div>')
+                + f'<div class="note">比較基準: {e(ref)}（本命・地合い・TQQQルール・MC57）</div>')
     return (f'<div class="card ch-card" id="{CHLOG_ID}"><h2>前回からの変化<span class="h2en">Change Log</span></h2>'
             f'{body}</div>')
 
@@ -102,7 +170,11 @@ def fix_changelog(text: str, root: Path, session: str) -> str:
         mc57 = json.loads((root / "data" / "mc57.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         mc57 = None
-    card = changelog_html(ledger, mc57, session)
+    try:
+        tqqq = json.loads((root / "track-record" / "tqqq-rule.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        tqqq = None
+    card = changelog_html(ledger, mc57, session, tqqq)
     pattern = re.compile(rf'<div class="card ch-card"(?: id="{CHLOG_ID}")?><h2>前回からの変化.*?</div>(?:</div>)?(?=<div class="msec">)', re.S)
     m = pattern.search(text)
     if not m:
@@ -114,6 +186,8 @@ def apply(text: str, root: Path, session: str) -> str:
     text = fix_weekly(text)
     text = fix_publish_time(text, session)
     text = fix_notes(text)
+    text = fix_reversal_rs(text)
+    text = fix_macro_verdict(text)
     return fix_changelog(text, root, session)
 
 

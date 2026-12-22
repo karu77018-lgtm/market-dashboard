@@ -54,6 +54,15 @@ def panel(ohlcv_csv: Path, session: str | None = None) -> dict[str, pd.DataFrame
     return out
 
 
+def guard_moves(C: pd.DataFrame, V: pd.DataFrame) -> pd.DataFrame:
+    """One-day moves for the split guard; a >150% day with 20x the usual dollar volume is news, not a split
+    (same as SPLIT_GUARD_HELPER in build_exact_source_mc57_clone.py)."""
+    r = C.pct_change(fill_method=None)
+    d = C * V.reindex(C.index)
+    base = d.rolling(50, min_periods=10).median().shift(1)
+    return r.mask((r > 1.5) & (base > 0) & (d >= 20 * base))
+
+
 def series(W: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """F1/F2/F3 per session, as in compute_regime_history."""
     C, H, V = W["Close"], W["High"], W["Volume"]
@@ -61,7 +70,7 @@ def series(W: dict[str, pd.DataFrame]) -> pd.DataFrame:
     ma50 = C.rolling(50, min_periods=45).mean()
     ma200 = C.rolling(200, min_periods=180).mean()
     dv = (C * V).rolling(20, min_periods=15).mean()
-    split_bad = (C.pct_change(fill_method=None).abs() > 1.5).rolling(189).max().fillna(0).astype(bool)
+    split_bad = (guard_moves(C, V).abs() > 1.5).rolling(189).max().fillna(0).astype(bool)
     pool = (ma50 > ma200) & (C >= 5) & (dv >= DVOL_FLOOR) & ~split_bad
     r189 = C.pct_change(189, fill_method=None).where(pool)
     rk = r189.rank(axis=1, ascending=False)

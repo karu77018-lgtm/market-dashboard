@@ -39,7 +39,7 @@ import pandas as pd
 from swing_allocation import GUARD_MA, GUARD_STOCK, GUARD_TS  # noqa: E402
 from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, INITIAL_WEIGHT, MAX_NAMES, RULE_ID,  # noqa: E402
                               SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL)
-from backtest_summary import CURRENT as BT, PERIOD as BT_PERIOD  # noqa: E402
+from backtest_summary import CURRENT as BT, PERIOD as BT_PERIOD, RECHECK_SHORT  # noqa: E402
 
 CARD_ID = "mc57-swing-screener"
 SECTION = '<section id="t-alloc">'
@@ -1098,7 +1098,7 @@ def card_html(result: dict) -> str:
         '<b>利益保護</b>：終値が買ってからの最高値の−15%を下回ったら翌営業日の寄りで手仕舞い。'
         '<b>守りモード</b>は2026-10-29で廃止（条件を動かすと効果が五分五分だったため）。'
         f'余剰資金：ブレイク成功度が不調（マイナスで不調、+1.5%を超えるまで続く）なら{SLEEVE_WEAK}%をTQQQルール枠（Rulesタブ9）、好調なら{SLEEVE_NORMAL}%（現金のまま）。大底フル中は{SLEEVE_WEAK}%。'
-        f'{BT_PERIOD}の検証（翌営業日の寄りで売買・今のルール）で年率{BT["cagr"]}%・最大DD{str(BT["dd"]).replace("-", "−")}%（個別株だけなら{BT["stock_cagr"]}%、余剰資金をQQQにすると{BT["qqq_cagr"]}%）。<br/>'
+        f'{BT_PERIOD}の検証（翌営業日の寄りで売買・今のルール）で年率{BT["cagr"]}%・最大DD{str(BT["dd"]).replace("-", "−")}%（最大DDは{RECHECK_SHORT}。個別株だけなら{BT["stock_cagr"]}%、余剰資金をQQQにすると{BT["qqq_cagr"]}%）。<br/>'
         '<b>外した条件</b>：52週安値+30%・10日線+12%以内・高値+25%で建値へ。前の2つを足しても成績はほぼ同じ（個別株だけ28.7%→29.5%）。建値へ動かすルールは効果なし（旧計算）。<br/>'
         '<b>バー</b>：緑の始まりがHL（切り上げた安値・割れたら構造崩れ）、緑の終わりがピボットライン'
         '（直近のLL→HL間の最高値・期間2〜10本で一番狭い構造）、黒い線が今の株価。濃い緑がHL→ラインの50〜75%（好位置）。<br/>'

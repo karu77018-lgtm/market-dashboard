@@ -61,7 +61,7 @@ def _table(head: list[str], rows: list[list[str]], num_cols: tuple[int, ...] = (
     return f'<table class="rtb"><tr>{th}</tr>{body}</table>'
 
 
-from backtest_summary import ALT, CURRENT as BT, PERIOD as BT_PERIOD, TOTALS, V6, YEARLY  # noqa: E402  (single source, next-open fills)
+from backtest_summary import ALT, CURRENT as BT, PERIOD as BT_PERIOD, RECHECK_NOTE, TOTALS, V6, YEARLY  # noqa: E402  (single source, next-open fills)
 _n = lambda v: f"{v}".replace("-", "−")  # noqa: E731
 
 
@@ -196,7 +196,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         + '<div class="rh">7. 余剰資金の配分（ブレイク成功度）</div>'
         '<div class="sub"><b>ブレイク成功度</b>＝直近63営業日の本命シグナル（地合いは問わない）が10日後に平均何%動いたか。'
         f'マイナスになったら不調、不調は+1.5%を超えるまで続く（0%の行き来では戻さない・2026-10-18から）。<b>不調なら余剰資金を{SLEEVE_WEAK}%TQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。QQQの200日線は問わない（2026-10-30から）。9の大底フル中は{SLEEVE_WEAK}%。'
-        '個別株の売買は変えない。DailyタブとPositionsタブに今日の値を表示。枠の中身（TQQQと現金の比率）は9のルールで決まる。</div>'
+        '数えられる本命が5件より少ない間は、直前の判定（好調・不調）を続ける（2026-12-22から）。個別株の売買は変えない。DailyタブとPositionsタブに今日の値を表示。枠の中身（TQQQと現金の比率）は9のルールで決まる。</div>'
         + li(["指数は上がるのに勢い株が伸びない年（2016・2021・2023年）を不調と判定し、その年を指数側（TQQQルール枠）で埋める",
               "未来のデータは使わない（10日後の結果が出たシグナルだけで計算）。ただし63日平均を10日遅れで見るので、判定の切り替わりは数週間遅れる（戻り線ありで、一度切り替わると平均3か月ほど続く・2015〜2026/10で不調の日は約半分）",
               "切り替えそのものの上乗せは年+2pt程度（置き先をQQQにした翌営業日の寄りの検証で、平均と同じ65%固定の36.9%→切替39.0%。日数・基準を変えた36通り中35通りでプラス＝旧計算）",
@@ -222,12 +222,13 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         f'<div class="rnote">最大{MAX_NAMES}銘柄・初回{INITIAL_LABEL}のルールでの検証。個別株＝個別株だけ、QQQ込＝余剰資金を7のルールでQQQに置いた場合、'
         'TQQQ枠込＝7のルールでTQQQルール枠（9）に置いた場合（現行）。年内DD＝個別株だけの年内最大下落。2026年は1月〜10月28日。10月30日に今のルール（9の見直し後のTQQQルール・好調0%/不調100%・利益保護・成功度の戻り線込み）で手元再計算。</div>'
         + _yearly() + _totals()
+        + f'<div class="rwarn">{RECHECK_NOTE}</div>'
         + f'<div class="rwarn"><b>成績</b>（{BT_PERIOD}、地合い込み・<b>翌営業日の寄りで売買</b>・今のルール）：個別株だけで年率{_n(BT["stock_cagr"])}%・最大DD{_n(BT["stock_dd"])}%。'
         f'余剰資金を7のルールでTQQQルール枠に置くと<b>年率{_n(BT["cagr"])}%・最大DD{_n(BT["dd"])}%（約{_n(BT["mult"])}倍）</b>。QQQなら{_n(BT["qqq_cagr"])}%・{_n(BT["qqq_dd"])}%。'
         f'2015〜20年は年率{_n(BT["h1"])}%（QQQなら{_n(BT["qqq_h1"])}%）、2021〜26年は{_n(BT["h2"])}%（同{_n(BT["qqq_h2"])}%）。負けた年は2022年（{_n(BT["worst_year"][1])}%、QQQなら{_n(BT["qqq_2022"])}%）。<br>'
         '2026年10月12日訂正：以前は本命の日の終値で買える前提で計算していて年率が4〜5pt高く出ていた。HY OASは前営業日までの値（10月9日訂正）。<br>'
         f'年内DD（その年の高値からの最大下落）は平均{_n(BT["dd_mean"])}%・中央値{_n(BT["dd_median"])}%で、ほぼ毎年この程度は下がる。<br>'
-        f'最大DDは{_n(BT["dd"])}%（許容の−30%前後）。−30%に近づけたいなら（10/13時点の計算で）「株は70%まで・枠50%」（年率{ALT["株は70%まで・枠50%/100%（DDを−30%に近づける）"][0]}%・最大DD{_n(ALT["株は70%まで・枠50%/100%（DDを−30%に近づける）"][1])}%）が候補（成績タブの比較）。<br>'
+        f'最大DDは10月30日の計算で{_n(BT["dd"])}%、12月22日の再計算では−39.7%（上の訂正）で、許容の−30%前後を超える。−30%に近づけたいなら（10/13時点の計算で）「株は70%まで・枠50%」（年率{ALT["株は70%まで・枠50%/100%（DDを−30%に近づける）"][0]}%・最大DD{_n(ALT["株は70%まで・枠50%/100%（DDを−30%に近づける）"][1])}%）が候補（成績タブの比較）。<br>'
         '2026年10月13日：個別株の上限80%と枠60%を採用（年率53.4%→55.0%・最大DD−36.3%→−35.9%）。<br>'
         f'2026年10月18日：TQQQ以外を現金に、9に大底フル、4に守りモード・利益保護、7に成功度の戻り線（+1.5%）を追加し、成績を手元で再計算（v6の{V6["cagr"]}%・{_n(V6["dd"])}%→年率{_n(BT["cagr"])}%・最大DD{_n(BT["dd"])}%）。'
         '手元の再計算は10/13のサイト計算より同じv6で年1.6ptほど高く出るので、その分は割り引いて見る。<br>'

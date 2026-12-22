@@ -879,7 +879,8 @@ def backtest_html(ledger: dict | None = None) -> str:
         '<div class="tr-wrap tr-alt"><table><tr><th>余剰資金の置き先</th><th>年率</th><th>最大DD</th><th>倍率</th></tr>'
         f'{totals}</table></div>{chart}'
         f'<div class="tr-note">現行は2015〜20年が年率{_n(cur["h1"])}、2021〜26年が{_n(cur["h2"])}。負けた年は2022年（{_n(cur["worst_year"][1])}）。'
-        f'最大DDは{_n(cur["dd"])}で、許容の−30%を超える。年内DDは平均{_n(cur["dd_mean"])}・中央値{_n(cur["dd_median"])}。年ごとの数字はRulesタブ「成績（単年）」。</div>'
+        f'最大DDは{_n(cur["dd"])}（下の訂正のとおり、実際は−40%前後を見込む）。年内DDは平均{_n(cur["dd_mean"])}・中央値{_n(cur["dd_median"])}。年ごとの数字はRulesタブ「成績（単年）」。</div>'
+        + f'<div class="tr-note">{bt.RECHECK_NOTE}</div>'
         + distribution_html(month_to_date(ledger)) + holding_html()
         + '<div class="tr-note">現行＝v6の株の上限＋枠（好調0%・不調100%）・見直し後のTQQQルール（大底フル30日）・利益保護・成功度の戻り線（10/30に手元で再計算、守りモードなし）。下の設定比較の「10/13時点」は旧計算で、基準はv6の年率55.0%。</div>'
         '<div class="tr-sec">設定の比較（なぜ今の設定か）</div>'

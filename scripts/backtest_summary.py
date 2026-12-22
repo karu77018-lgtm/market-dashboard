@@ -17,8 +17,24 @@ PERIOD = "2015年1月〜2026年10月28日"
 # (year, stocks only %, idle money in QQQ %, current rule %, QQQ %, stocks-only intra-year DD %)
 YEARLY = [(2015, -1.6, 9.6, 31.4, 9.8, -6.0), (2016, -7.9, 18.4, 42.1, 7.1, -6.4), (2017, 3.4, 15.8, 46.6, 32.7, -7.0), (2018, 13.2, 14.7, 42.1, -0.1, -12.0), (2019, 4.9, 29.2, 21.2, 39.0, -6.2), (2020, 94.4, 98.4, 243.8, 48.4, -17.0), (2021, 38.9, 70.2, 140.5, 27.4, -17.6), (2022, -8.7, -27.1, -9.5, -32.6, -10.8), (2023, 10.5, 49.8, 48.2, 54.9, -16.8), (2024, 129.2, 138.8, 191.5, 25.6, -19.3), (2025, 29.5, 34.0, 115.3, 20.8, -21.7), (2026, 81.8, 90.7, 97.2, 18.5, -17.8)]
 # (label, CAGR %, max DD %, multiple)
-TOTALS = [('なし（個別株だけ）', 26.7, -25.5, 16), ('QQQ', 39.4, -33.0, 50), ('TQQQルール枠（現行）', 73.2, -30.0, 647)]
+TOTALS = [('なし（個別株だけ）', 26.7, -25.5, 16), ('QQQ', 39.4, -33.0, 50), ('TQQQ枠（10/30計算）', 73.2, -30.0, 647),
+          ('TQQQルール枠（現行）', 69.5, -39.7, 553)]
 CURRENT = {'cagr': 73.2, 'dd': -30.0, 'mult': 647, 'h1': 59.7, 'h2': 89.3, 'worst_year': (2022, -9.5), 'qqq_cagr': 39.4, 'qqq_dd': -33.0, 'qqq_h1': 28.3, 'qqq_h2': 52.5, 'qqq_2022': -27.1, 'stock_cagr': 26.7, 'stock_dd': -25.5, 'dd_mean': -19.2, 'dd_median': -18.7}
+# 2026-12-22 recheck (research/recheck-2026-12): today's rule (UD ratio, 2x the 52-week low, 25%-a-session ramp, the
+# 60-copy TQQQ average) on fresh prices, 2015-01 .. 2026-12-21, next-open fills, no fees or taxes.  The max DD is
+# March-September 2015, when the sleeve was at 100%; the 10/30 calculation above stood nearly still that summer (CURVE).  "mid" is
+# the median over 60 copies of breakout health with every setting moved +-25%; "within30" is the share of those copies
+# whose max DD stayed inside -30%.
+RECHECK = {"period": "2015年1月〜2026年12月21日", "cagr": 69.5, "dd": -39.7, "mid_cagr": 66.0, "mid_dd": -40.8, "within30": 3}
+assert TOTALS[-1][1:3] == (RECHECK["cagr"], RECHECK["dd"])
+_m = lambda v: f"{v:g}".replace("-", "−")  # noqa: E731
+RECHECK_SHORT = f"2026年12月22日の再計算では{_m(RECHECK['dd'])}%"
+RECHECK_NOTE = (
+    f"<b>最大DDの訂正（2026年12月22日）</b>：今のルールで計算し直すと年率{_m(RECHECK['cagr'])}%・最大DD{_m(RECHECK['dd'])}%"
+    f"（{RECHECK['period']}）。成功度の条件を±25%ずらした60通りの中央値は{_m(RECHECK['mid_cagr'])}%・{_m(RECHECK['mid_dd'])}%で、"
+    f"最大DDが−30%以内に収まったのは{RECHECK['within30']}%だけ。10月30日の計算の−30.0%は、2015年夏の急落を枠がほとんど動かずに過ごした結果で、成功度の判定が少し違うだけで消える。"
+    "<b>これからの目安は年率66%前後・最大DD−40%前後</b>。大きな下げの主因は個別株ではなくTQQQルール枠。"
+)
 # the v6 rule as decided on 10/13 (site engine): base of the older comparisons below
 V6 = {"cagr": 55.0, "dd": -35.9}
 # TQQQ rule alone (100% of the money in the sleeve), 2026-10-29 rule, next-open fills, cash outside

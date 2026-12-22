@@ -102,6 +102,11 @@ def regenerate(text: str, frame: pd.DataFrame, regime: dict | None, root: Path |
     if root is not None:
         import track_record
         text = track_record.render_only(text, root)
+        try:  # 高値圏の目印: also computable from the saved inputs, so a display-only run can add the card
+            import high_zone
+            text = high_zone.run(text, frame, root, frame["date"].max().strftime("%Y-%m-%d"))
+        except Exception as exc:
+            print(f"high zone skipped: {exc!r}", flush=True)
     return text
 
 

@@ -62,7 +62,7 @@ def test_active_allocation_uses_shared_constants_and_keeps_historical_research()
     assert "年率57.0%" not in html
     assert rules_tab.YEARLY[0] == (2015, -1.6, 9.6, 31.4, 9.8, -6.0)
     assert rules_tab.YEARLY[-1] == (2026, 81.8, 90.7, 97.2, 18.5, -17.8)
-    assert [entry[1:] for entry in rules_tab.TOTALS] == [(26.7, -25.5, 16), (39.4, -33.0, 50), (73.2, -30.0, 647)]
+    assert [entry[1:] for entry in rules_tab.TOTALS] == [(26.7, -25.5, 16), (39.4, -33.0, 50), (73.2, -30.0, 647), (69.5, -39.7, 553)]
 
 
 def test_rule_version_rejects_previous_six_name_cards():
@@ -76,7 +76,8 @@ def test_archive_intro_marks_six_name_results_historical():
 
     assert archive_tab.INTRO_MARK in archive_tab.INTRO
     assert "現行の通常スイングは最大6銘柄・初回は総資産の1/6（約16.7%）" in archive_tab.INTRO
-    assert "<b>現行</b>（最大6銘柄×1/6" in archive_tab.INTRO and "年率55.0%" in archive_tab.INTRO
+    assert "<b>今のルール</b>（最大6銘柄×1/6" in archive_tab.INTRO and "不調なら100%をTQQQルール枠" in archive_tab.INTRO
+    assert "<b>10月13〜28日のルール</b>" in archive_tab.INTRO and "年率55.0%" in archive_tab.INTRO
     assert "<b>5銘柄×20%</b>" in archive_tab.INTRO and "年率57.0%" not in archive_tab.INTRO
     assert archive_tab.INTRO_MARK != "年率55.1%"
 

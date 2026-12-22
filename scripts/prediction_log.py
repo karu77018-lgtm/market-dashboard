@@ -181,6 +181,7 @@ def card_html(log: dict) -> str:
     body = (f'<div class="pl-p">{head}</div>'
             + (f'<table class="pl-t"><tr><th>日付</th><th>予測</th><th>確率</th><th>結果</th></tr>{rows}</table>' if rows else "")
             + '<div class="pl-p pl-mut">サイトに出た確率を、初めて表示された日の値のまま記録し、結果が出たら自動で照合します。'
+              'FTDの騙し率は点灯から3日目まで毎日計算し直すので、FTDカードの今の値とは違うことがあります。'
               f'過去の検証とは別の、実際の答え合わせです（記録開始 {html.escape(first)}）。表示のみ。</div>')
     raw = json.dumps(log, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     key = (f'解決{sm["n"]}件・予測平均{sm["pred"]}%→実際{sm["hit"]}%' if sm["n"] else f'記録{len(log["entries"])}件・結果待ち')
