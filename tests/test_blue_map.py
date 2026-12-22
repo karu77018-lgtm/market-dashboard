@@ -107,6 +107,9 @@ def test_index_bars_grow_by_the_new_session_and_follow_a_split(tmp_path):
     assert len(out) == 301 and out[-1] == ["2026-12-21", 131.0, 129.0, 130.0] and ic.extend(out, rows, "2026-12-21") == out
     half = [{**r, **{k: r[k] / 2 for k in ("high", "low", "close")}} for r in rows]
     assert abs(ic.extend(b, half, "2026-12-21")[0][3] - b[0][3] / 2) < .01
+    paid = [{**rows[0], **{k: rows[0][k] * .998 for k in ("high", "low", "close")}}, rows[1]]          # a dividend: earlier prices shrink a little
+    got = ic.extend(b, paid, "2026-12-21")
+    assert abs(got[0][3] / b[0][3] - .998) < 1e-6 and got[-1][3] == 130.0
     assert ic.extend(b, [{"date": "2027-01-05", "high": 1., "low": 1., "close": 1.}], "2027-01-05") == []     # a hole: no guess
 
 
@@ -115,3 +118,10 @@ def test_index_card_is_drawn_from_the_state_and_absent_without_it():
     card = bm.idx_card({"idx": [row]})
     assert "薄い赤" in card and "長期上昇の中の押し" in card and bm.PALE[3] in card and bm.COL[3] in card and "+1.4%" in card
     assert bm.idx_card({}) == ""
+
+
+def test_index_card_and_positions_read_the_same_200_day_line():
+    bars = ic.load(ROOT)["QQQ"]
+    c = [x[3] for x in bars]
+    row = next(r for r in ic.compute(ROOT, bars[-1][0]) if r["s"] == "QQQ")
+    assert row["gap"] == round((c[-1] / (sum(c[-200:]) / 200) - 1) * 100, 1)

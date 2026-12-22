@@ -5,8 +5,9 @@
 The side flips only when the close is beyond both the parabolic SAR and the 21-day EMA +- 0.5 ATR; the long trend only when it
 is 1 ATR beyond the 200-day average.  Not an order: TQQQ is traded by tqqq_rule.py.
 
-TradingView's bars are not dividend adjusted while the refresh's rows are, which moved the colour on 1-4% of days.  So
-seed/index-color-bars.json keeps unadjusted bars and each refresh appends the newest sessions (a new bar carries no adjustment).
+Prices are dividend adjusted, as in the swing rules' QQQ gate and in the indicator.  The refresh keeps 260 sessions, too few for
+a 200-day trend with memory, so seed/index-color-bars.json keeps 700 and each refresh rescales them to the newest adjustment
+(a dividend or a split multiplies all earlier prices by one factor) before appending the new sessions.
 """
 from __future__ import annotations
 
@@ -111,15 +112,15 @@ def load(root: Path) -> dict:
 
 def extend(bars: list[list], rows: list[dict], session: str) -> list[list]:
     """Append the refresh's sessions after the stored ones; the session itself is replaced on a rerun."""
-    new = [[str(r["date"])[:10], *(round(float(r[k]), 4) for k in ("high", "low", "close"))] for r in rows
+    new = [[str(r["date"])[:10], *(round(float(r[k]), 6) for k in ("high", "low", "close"))] for r in rows
            if r.get("close") is not None and r.get("high") is not None and r.get("low") is not None and str(r["date"])[:10] <= session]
     bars = [b for b in bars if b[0] < session]
     if not bars or not new:
         return bars
     same = {b[0]: b[3] for b in new}.get(bars[-1][0])
-    if same and not 0.8 < same / bars[-1][3] < 1.25:        # a split since the last refresh
+    if same and same != bars[-1][3]:                        # a dividend or a split since the last refresh
         k = same / bars[-1][3]
-        bars = [[b[0], *(round(v * k, 4) for v in b[1:])] for b in bars]
+        bars = [[b[0], *(round(v * k, 6) for v in b[1:])] for b in bars]
     if same is None and new[0][0] > bars[-1][0]:            # a hole between the stored and the new sessions
         return []
     return (bars + [b for b in new if b[0] > bars[-1][0]])[-KEEP:]
@@ -143,5 +144,5 @@ def compute(root: Path, session: str, market: dict | None = None) -> list[dict]:
         out.append({"s": sym, "lev": lev, "c": now[0], "d": now[1], "n": k, "gap": round((c[-1] / (sum(c[-200:]) / 200) - 1) * 100, 1),
                     "h": "".join(f"{x[0]}{int(x[1])}" for x in col[-DAYS:])})
     if out and series:
-        (root / SEED).write_text(json.dumps({"note": "high, low, close without dividend adjustment", "bars": store}, separators=(",", ":")), encoding="utf-8")
+        (root / SEED).write_text(json.dumps({"note": "high, low, close, dividend adjusted", "bars": store}, separators=(",", ":")), encoding="utf-8")
     return out

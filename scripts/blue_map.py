@@ -344,7 +344,7 @@ def idx_card(st: dict) -> str:
                 f'<div class="bm-strip">{seg}</div></div>')
     leg = "".join(f'<span><i style="background:{COL[k]}"></i><i style="background:{PALE[k]}"></i>{NAME[k]}（濃い／薄い）</span>' for k in (1, 4, 2, 3))
     return card("bm-idx", "指数・レバの色", out + f'<div class="bm-leg">{leg}</div>',
-                "TradingViewの「Trend Color v3」の指数・レバと同じ判定です。TQQQはQQQ、SOXLはSOXXの色で見ます。帯は過去1年。"
+                "TradingViewの「Trend Color v3」の指数・レバと同じ判定です。TQQQはQQQ、SOXLはSOXXの色で見ます。帯は過去1年。200日線はPositionsの地合いと同じ配当調整あり。"
                 "濃い＝200日線と同じ向き、薄い＝逆向き。濃い赤は長期も下向きの下落、薄い赤（ローズ）は長期上昇の中の押しです。"
                 "2010年以降、20日以内にTQQQが20%超下げた割合は、濃い赤の日で40%、薄い赤の日で18%。ただし濃い赤でも20日後に上がっていた割合は62%あり、"
                 "「必ず下がる」ではなく大きくやられやすい場面という意味です。TQQQの売買はTQQQルール（ページ上部）で決めます。")
