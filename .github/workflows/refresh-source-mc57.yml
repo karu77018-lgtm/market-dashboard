@@ -474,6 +474,7 @@ jobs:
           if test -f seed/blue-map-state.json; then git add -- seed/blue-map-state.json; fi
           if test -f seed/index-color-bars.json; then git add -- seed/index-color-bars.json; fi
           if test -f seed/lead-alerts.json; then git add -- seed/lead-alerts.json; fi
+          if test -f seed/high-zone-rate.json; then git add -- seed/high-zone-rate.json; fi
           git add -f -- data/listing-dates.json
           if test -n "$FULL_MARKER_PATH"; then git add -- "$FULL_MARKER_PATH"; fi
           if git diff --cached --quiet; then echo "No publication change"; exit 0; fi

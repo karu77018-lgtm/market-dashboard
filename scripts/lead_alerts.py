@@ -3,11 +3,14 @@
 Local study research/lead-alerts-2026-11/lead.py (2014-2019 and 2020-2026, gate = QQQ above its 200-day average):
 - risk:  high beta vs low volatility (SPHB/SPLV) down 5%+ over 20 sessions   -> caught 83% / 83% of the gate closings
 - f3:    leader lamp F3 at 警戒 (60%+)                                       -> 83% of the closings in 2020-2026
-- nfci:  financial conditions (NFCI) up more than 0.05 over 4 weeks          -> hit 60% / 75% (any day: 17% / 14%)
+- nfci:  financial conditions (NFCI) up more than 0.05 over 4 weeks          -> hit 17% / 75% (any day: 14% / 14%)
+         counted with the values published at the time (2/12 and 3/4; research/recheck-2026-12b).  The earlier 60% / 75%
+         used today's revised series.  In 2014-2019 it was no better than any day, so it is weak on its own.
 - score: market score under 30                                               -> hit 50% / 57%
-- both:  two or more of them lit within 10 sessions                          -> hit 50% / 33%, caught 83% / 67%
+- both:  two or more of them lit within 10 sessions                          -> hit 33% / 33% (2016-19: 3/9, 2020-26: 4/12), NFCI as known
 Histories live in seed/lead-alerts.json (backfilled locally); the refresh adds F3 from the page, NFCI from the
-decline card's saved series and SPHB/SPLV closes from Yahoo.
+decline card's saved series and SPHB/SPLV closes from Yahoo.  NFCI's past is rewritten every week, so "nfci4" keeps the
+four-week change as it was known on each day and past days are never recomputed.
 """
 from __future__ import annotations
 
@@ -89,6 +92,9 @@ def update(root: Path, page: str, session: str) -> dict:
                 data.setdefault(tk.lower(), {}).update(fresh[tk])
     except Exception as exc:  # display only
         print(f"lead alerts: SPHB/SPLV not updated ({type(exc).__name__})", flush=True)
+    change = nfci_change(data.get("nfci"), session)
+    if change is not None:
+        data.setdefault("nfci4", {})[session] = change
     for k, v in list(data.items()):
         data[k] = {d: x for d, x in sorted(v.items()) if d >= KEEP_FROM}
     data["note"] = __doc__.strip().splitlines()[0]
@@ -97,6 +103,14 @@ def update(root: Path, page: str, session: str) -> dict:
     except OSError as exc:
         print(f"lead alerts: seed not written: {exc!r}", flush=True)
     return data
+
+
+def nfci_change(nfci: dict | None, session: str) -> float | None:
+    """Last weekly value known on ``session`` minus the one four weeks earlier; None when the series is stale."""
+    s = _series(nfci)[:session]
+    if len(s) < 5 or (pd.Timestamp(session) - s.index[-1]).days > 28:
+        return None
+    return round(float(s.iloc[-1] - s.iloc[-5]), 4)
 
 
 def states(data: dict, dates: list[str], pulse: list[float | None]) -> dict[str, list[bool]]:
@@ -112,8 +126,9 @@ def states(data: dict, dates: list[str], pulse: list[float | None]) -> dict[str,
     ratio = (hb / lv.reindex(hb.index).ffill()).dropna()
     out = {"risk": on(ratio / ratio.shift(20) - 1 <= RISK_DROP)}
     out["f3"] = on(_series(data.get("f3")) >= F3_BAD)
+    known = _series(data.get("nfci4"))                       # four-week change as known on each day
     nf = _series(data.get("nfci"))
-    out["nfci"] = on(nf - nf.shift(4) > NFCI_RISE)           # weekly: four weeks
+    out["nfci"] = on((known if len(known) else (nf - nf.shift(4)).dropna()) > NFCI_RISE)
     out["score"] = [v is not None and v < SCORE_CUT for v in pulse]
     lit = pd.DataFrame({k: out[k] for k, _ in ALERTS}, index=idx)
     recent = lit.astype(int).rolling(BOTH_WINDOW, min_periods=1).max()

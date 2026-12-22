@@ -33,6 +33,15 @@ def test_nfci_four_week_rise_and_score_cut():
     assert s["nfci"][0] is False and s["nfci"][1] is True and s["score"][:2] == [True, False]
 
 
+def test_nfci_uses_the_change_as_known_that_day():
+    d = _data(nfci_rise=True)                                        # the revised series says "up" from 01-02
+    d["nfci4"] = {"2025-12-25": 0.01, "2026-01-08": 0.06, "2026-01-15": 0.05}
+    lit = la.states(d, DATES, [50] * 30)["nfci"]
+    assert [i for i, v in enumerate(lit) if v] == list(range(7, 14))
+    assert la.nfci_change(d["nfci"], "2026-01-05") == 0.2 and la.nfci_change(d["nfci"], "2026-03-05") is None
+    assert la.nfci_change(d["nfci"], "2025-12-30") is None
+
+
 def test_empty_data_is_quiet():
     s = la.states({}, DATES, [None] * 30)
     assert not any(any(v) for v in s.values())

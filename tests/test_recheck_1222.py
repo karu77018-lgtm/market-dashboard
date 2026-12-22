@@ -137,16 +137,35 @@ def test_high_zone_marks_and_records():
     d0, d1, d2 = (str(idx[i].date()) for i in (-30, -29, -1))
     ledger = {"sessions": {d0: {"best": [{"t": "AAA"}]}, d1: {"best": []}, d2: {"best": [{"t": "BBB"}]}}}
     frame = pd.DataFrame([{"ticker": t, "date": d, "open": 10.0, "close": 11.0} for t in ("AAA", "BBB") for d in idx])
-    st = hz.build(frame, q, ledger, d2)
+    rate = pd.Series(4.0, index=pd.bdate_range(end=idx[-1], periods=900))
+    rate.iloc[-41:-25] = 4.5                                              # d0 and d1: up half a point in 20 sessions
+    st = hz.build(frame, q, ledger, d2, rate)
     assert st["near"] is False and st["dist"] == -4.8 and st["today"] == ["BBB"] and st["logged"] == 2
-    assert st["summary"]["hot"]["n"] == 1 and st["summary"]["hot"]["r20"] == 10.0 and st["summary"]["cold"]["n20"] == 0
+    g = st["groups"]
+    assert g["near"]["n"] == g["rate"]["n"] == g["any"]["n"] == 1 and g["any"]["r20"] == 10.0 and g["none"] == g["none"] | {"n": 1, "n20": 0}
+    assert st["rate"]["hot"] is False and st["rate"]["y"] == 4.0
     page = '<html><head></head><body><div id="mc57-swing-screener">x</div></body></html>'
     out = hz.apply(page, st)
     assert out.index("mc57-swing-screener") < out.index('id="high-zone"') and hz.embedded_state(out) == st
     assert hz.rerender(out, ROOT) == out
     near = hz.card_html(st | {"near": True, "dist": -0.4})
     assert "新規を見送る日" in near and "ルールどおり買いの対象のまま" in near
+    only_rate = hz.card_html(st | {"rate": {"chg": 0.31, "line": 0.18, "y": 5.1, "hot": True}})
+    assert "金利急上昇に点灯" in only_rate and "新規を見送る日" in only_rate
+    bare = hz.build(frame, q, ledger, d2)                                 # no yields: the first mark still works
+    assert bare["rate"] is None and "未取得" in hz.card_html(bare) and bare["groups"]["near"]["n"] == 1
     assert hz.build(frame, q, ledger, "2030-01-01") is None
+
+
+def test_yield_closes_are_kept_and_extended(tmp_path):
+    (tmp_path / "seed").mkdir()
+    (tmp_path / hz.RATE_SEED).write_text(json.dumps({"closes": {"2026-12-17": 4.0, "2026-12-18": 4.1}}), encoding="utf-8")
+    new = pd.Series([9.9, 4.2, 4.3, 4.4], index=pd.to_datetime(["2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22"]))
+    s = hz.extend_rate(tmp_path, new, "2026-12-21")
+    assert s.to_list() == [4.0, 4.2, 4.3] and hz.load_rate(tmp_path) == {"2026-12-17": 4.0, "2026-12-18": 4.2, "2026-12-21": 4.3}
+    assert hz.rate_marks(s)["hot"].isna().all()
+    stored = hz.load_rate(ROOT)
+    assert min(stored) <= "2023-01-31" and hz.rate_marks(pd.Series({pd.Timestamp(k): v for k, v in stored.items()}))["hot"]["2026-10-05"]
 
 
 def test_the_published_max_dd_carries_the_correction():

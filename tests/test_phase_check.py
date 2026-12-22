@@ -113,13 +113,10 @@ def test_older_page_state_is_upgraded_from_the_same_session_seed(tmp_path):
 
 def test_refined_rate_and_credit_note():
     r = {"score": 2, "signs": [False, True, True], "ease": True, "nfci4": -0.01, "date": "2026-11-11", "days": 4, "maxday": 3.5}
-    assert pc.rate_of(r, "up5") == (18, 12, "○2つ・金融環境○")
+    assert pc.rate_of(r, "up5") == (49, 25, "○2つ")                     # NFCI never refines the number
     assert pc.rate_of({**r, "ease": None}, "up5")[:2] == pc.REF_UP5["1-2"][:2]
-    assert pc.rate_of({**r, "score": 0, "ease": True}, "up5")[:2] == pc.REF_UP5["0"][:2]      # cell too small (3)
-    for kind in ("up5", "up10"):
-        for v in pc.EASE_ALL[kind].values():
-            assert v[2][0] + v[3][0] == v[0] and v[2][1] + v[3][1] == v[1]
     q = {"in_decline": True, "low": "2026-11-05", "low_close": 647.05, "from_low": 2.3, "dd": -12.9, "high": 759.6,
          "close": 661.75, "up5": r, "up10": None, "decline_type": pc.CREDIT_TYPE}
     html = pc.card_html({"session": "x", "qqq": q, "spy": {}})
-    assert "信用不安型" in html and "金融環境が引き締まっていない" in html and "67<small>%" in html
+    assert "信用不安型" in html and "金融環境が引き締まっていない" in html and "51<small>%" in html
+    assert "70%（7/10回）" in html and "44%（12/27回）" in html and "取り下げた" in html

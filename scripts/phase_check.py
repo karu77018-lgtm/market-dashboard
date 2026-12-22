@@ -36,15 +36,13 @@ DOWN_START, VIX_CUT = -0.05, 23.0
 REF_UP5 = {"0": (45, 9, (25, 2), (20, 7)), "1-2": (49, 25, (24, 15), (25, 10)), "3": (11, 10, (7, 6), (4, 4))}
 REF_UP10 = {"0": (20, 6, (13, 2), (7, 4)), "1-2": (13, 8, (6, 4), (7, 4)), "3": (20, 19, (12, 12), (8, 7))}
 BASE_UP5, BASE_UP10 = (105, 44), (53, 33)
-# 4th sign (research/phase-starts-2026-11/ud5.py): financial conditions (Chicago Fed NFCI) not tightening
-# over the 4 weeks before the day (change <= 0; values as known a week earlier).  (events, real bottoms)
-EASE_CELLS = {"up5": {("0", True): (3, 1), ("0", False): (42, 8), ("1-2", True): (18, 12), ("1-2", False): (31, 13),
-                      ("3", True): (4, 4), ("3", False): (7, 6)},
-              "up10": {("1-2", True): (4, 3), ("1-2", False): (9, 5), ("3", True): (14, 14), ("3", False): (6, 5),
-                       ("0", False): (20, 6)}}
-EASE_ALL = {"up5": {True: (25, 17, (18, 12), (7, 5)), False: (80, 27, (38, 11), (42, 16))},
-            "up10": {True: (18, 17, (10, 10), (8, 7)), False: (35, 16, (21, 8), (14, 8))}}
-CELL_MIN = 10
+# Supporting sign: financial conditions (Chicago Fed NFCI) not tightening over the 4 weeks before the day (change <= 0;
+# values as known a week earlier).  NFCI's past is rewritten every week, so only counts with the values published at the
+# time are used (ALFRED vintages, from 2011-06; research/recheck-2026-12b).  (events, real bottoms)
+EASE_KNOWN = {"up5": {True: (10, 7), False: (27, 12)}, "up10": {True: (6, 5), False: (11, 8)}}
+EASE_NOTE = {
+    "up5": "向きは残るが件数が少ないため、大きな数字には入れない。以前の68%・34%は、後から改定された値で数えていたので取り下げた。",
+    "up10": "差は小さく件数も少ないため、大きな数字には入れない。以前の94%・46%は、後から改定された値で数えていたので取り下げた。"}
 CREDIT_TYPE = "信用不安・質への逃避型"   # +5% bounces after this kind of decline: 9% / 35% real, others 63% / 50%
 # S&P 500 at -5%: (events, reached -10%) for VIX >= 23 / below
 REF_DOWN = {"hi": (34, 15, (14, 6), (20, 9)), "lo": (31, 2, (21, 1), (10, 1))}
@@ -95,15 +93,8 @@ def _rally(q: pd.Series, i0: int, t: int, rule: dict, slow: dict | None = None) 
 
 
 def rate_of(r: dict, kind: str) -> tuple[int, int, str]:
-    """(events, real bottoms, basis): the sign count's band, refined by financial conditions when that cell is big enough."""
-    band = _band(r["score"])
-    ref = REF_UP5 if kind == "up5" else REF_UP10
-    n, ok = ref[band][:2]
-    e = r.get("ease")
-    if e is not None:
-        cell = EASE_CELLS[kind].get((band, e))
-        if cell and cell[0] >= CELL_MIN:
-            return cell[0], cell[1], f"○{r['score']}つ・金融環境{'○' if e else '×'}"
+    """(events, real bottoms, basis) of the sign count's band.  NFCI does not refine it: too few events as known then."""
+    n, ok = (REF_UP5 if kind == "up5" else REF_UP10)[_band(r["score"])][:2]
     return n, ok, f"○{r['score']}つ"
 
 
@@ -315,12 +306,11 @@ def _rally_parts(q: dict, kind: str) -> tuple[str, str, str]:
     watch = (f'終値で安値<b>{q["low_close"]:.2f}</b>を割ると失敗。'
              + (f'安値から+10%（<b>{nxt:.2f}</b>）に届いたら、もう一度判定する。' if nxt else "")
              + (f'高値の−2%（<b>{q["high"] * 0.98:.2f}</b>）まで戻れば本物の底。' if q.get("high") else "高値から−2%以内まで戻れば本物の底。"))
-    ea = EASE_ALL[kind]
+    ea = EASE_KNOWN[kind]
     detail = (_odds_table(ref, band) + f'<div class="pc-p pc-mut">最近の例（○＝本物の底）：{html.escape(EXAMPLES[kind][band])}</div>'
-              f'<div class="pc-p pc-mut">補助の金融環境：引き締まっていない戻りは{_pct(ea[True][0], ea[True][1])}%'
-              f'（{ea[True][1]}/{ea[True][0]}回、1990〜2007 {_pct(*ea[True][2])}%・2008〜2026 {_pct(*ea[True][3])}%）、'
-              f'引き締まり中は{_pct(ea[False][0], ea[False][1])}%（同 {_pct(*ea[False][2])}%・{_pct(*ea[False][3])}%）。'
-              f'○の数が同じでも差が出たので、同じ組み合わせが{CELL_MIN}回以上ある場合は大きな数字に反映している。</div>')
+              f'<div class="pc-p pc-mut">補助の金融環境（当時公表されていた値で数えられる2011年6月以降）：引き締まっていない戻りは'
+              f'{_pct(*ea[True])}%（{ea[True][1]}/{ea[True][0]}回）、引き締まり中は{_pct(*ea[False])}%（{ea[False][1]}/{ea[False][0]}回）。'
+              f'{EASE_NOTE[kind]}</div>')
     if kind == "up10" and r.get("type"):
         detail += (f'<div class="pc-p"><b>上げの中身：{html.escape(r["type"])}</b>　{html.escape(TYPES[r["type"]])}'
                    '型ごとのその後の成績は期間によって逆になったため、予想には使いません。</div>')

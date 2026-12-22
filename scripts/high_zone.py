@@ -1,4 +1,4 @@
-"""高値圏の目印 (display and record only; the 本命 rule and the slots are unchanged).
+"""高値圏・金利の目印 (display and record only; the 本命 rule and the slots are unchanged).
 
 Study (research/recheck-2026-12): in the production rule replayed over 2015-01..2026-12-21, not opening new positions
 on days when QQQ closes within 1% of its 52-week closing high gave 69.5% -> 71.7% a year and, for the stocks alone,
@@ -7,8 +7,13 @@ broke down.  98% of time-shifted copies of the same mask did worse.  Weak points
 year, 2017 lost, and it is one of about 400 variations looked at.  So it is written down, not applied: every published
 本命 carries the mark of its day and is checked 20 and 60 sessions later.
 
+Second mark (added 2026-12-22, research/recheck-2026-12b): the 10-year yield's 20-session change is in the top 20% of
+its last 756 sessions.  Alone 71.3%; either mark 74.0% (stocks alone 26.8% / -16.5%, win rate 46%), 72.6% when read a
+day late, 70.6% without the three stretches that helped most.  Neither changes the whole account's max DD (-39.7%, the
+TQQQ sleeve).  seed/high-zone-rate.json keeps the yield closes, because the refresh carries fewer sessions than needed.
+
 The marks are derived from the public signal ledger (track-record/signals.json) and QQQ's closes, so there is no
-extra state to keep.
+extra state to keep besides the yield closes.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import decline_anatomy as da
 import fold
 import sector_heat as sh
 
@@ -28,6 +34,8 @@ STYLE_ID = "high-zone-style"
 CUT = -0.01       # within 1% of the 52-week closing high
 LOOKBACK = 252
 STARTED = "2026-12-22"
+RATE_SEED = "seed/high-zone-rate.json"
+RATE_DAYS, RATE_WINDOW, RATE_TOP = 20, 756, 0.80
 
 
 def distance(qqq: pd.Series) -> pd.Series:
@@ -36,11 +44,51 @@ def distance(qqq: pd.Series) -> pd.Series:
     return s / s.rolling(LOOKBACK, min_periods=200).max() - 1
 
 
-def build(frame: pd.DataFrame, qqq: pd.Series, ledger: dict, session: str) -> dict | None:
+def load_rate(root: Path) -> dict[str, float]:
+    try:
+        return dict(json.loads((root / RATE_SEED).read_text(encoding="utf-8")).get("closes") or {})
+    except (OSError, ValueError):
+        return {}
+
+
+def extend_rate(root: Path, closes: pd.Series | None, session: str) -> pd.Series:
+    """The stored yield closes plus the refresh's sessions from the last stored one on (that one is replaced); saved."""
+    kept = load_rate(root)
+    last = max(kept, default="")
+    if closes is not None:
+        fresh = {str(d.date()): round(float(v), 3) for d, v in closes.dropna().items() if last <= str(d.date()) <= session}
+        if fresh and {**kept, **fresh} != kept:
+            kept.update(fresh)
+            note = "10-year Treasury yield (^TNX close, %) on QQQ sessions; never trimmed: old marks need three years behind them"
+            try:
+                (root / RATE_SEED).write_text(json.dumps({"note": note, "closes": dict(sorted(kept.items()))}, separators=(",", ":")),
+                                              encoding="utf-8")
+            except OSError as exc:
+                print(f"high zone: yield seed not written: {exc!r}", flush=True)
+    s = pd.Series(kept, dtype=float)
+    s.index = pd.to_datetime(s.index)
+    return s.sort_index()
+
+
+def rate_marks(rate: pd.Series) -> pd.DataFrame:
+    """chg: 20-session change in points; line: top-20% line of the last 756 changes; hot: at or above it (None = unknown)."""
+    chg = (rate - rate.shift(RATE_DAYS)).round(4)
+    roll = chg.rolling(RATE_WINDOW, min_periods=RATE_WINDOW)
+    rank = roll.rank(pct=True)
+    return pd.DataFrame({"chg": chg, "line": roll.quantile(RATE_TOP), "hot": (rank >= RATE_TOP).where(rank.notna(), None)})
+
+
+def _group(entries: list[dict], test) -> dict:
+    return sh.summary([{**e, "hot": bool(test(e))} for e in entries])["hot"]
+
+
+def build(frame: pd.DataFrame, qqq: pd.Series, ledger: dict, session: str, rate: pd.Series | None = None) -> dict | None:
     dist = distance(qqq)
     day = pd.Timestamp(session)
     if day not in dist.index or pd.isna(dist[day]):
         return None
+    marks = rate_marks(rate) if rate is not None and len(rate) else pd.DataFrame(columns=["chg", "line", "hot"])
+    up = lambda t: None if t not in marks.index or marks.at[t, "hot"] is None else bool(marks.at[t, "hot"])  # noqa: E731
     entries = []
     for d in sorted((ledger or {}).get("sessions") or {}):
         t = pd.Timestamp(d)
@@ -48,13 +96,18 @@ def build(frame: pd.DataFrame, qqq: pd.Series, ledger: dict, session: str) -> di
             continue
         for row in ledger["sessions"][d].get("best") or []:
             if row.get("t"):
-                entries.append({"session": d, "t": str(row["t"]).upper(), "dist": round(float(dist[t]) * 100, 2),
-                                "hot": bool(dist[t] > CUT)})
+                entries.append({"session": d, "t": str(row["t"]).upper(), "near": bool(dist[t] > CUT), "rate": up(t)})
     if entries:
         close, opn = sh._pivots(frame[frame["ticker"].astype(str).str.upper().isin({e["t"] for e in entries})])
         sh.outcomes(entries, close, opn)
+    now = up(day)
     return {"session": session, "dist": round(float(dist[day]) * 100, 1), "near": bool(dist[day] > CUT),
-            "today": [e["t"] for e in entries if e["session"] == session], "summary": sh.summary(entries),
+            "rate": None if now is None else {"chg": round(float(marks.at[day, "chg"]), 2), "line": round(float(marks.at[day, "line"]), 2),
+                                              "y": round(float(rate[day]), 2), "hot": now},
+            "today": [e["t"] for e in entries if e["session"] == session],
+            "groups": {"any": _group(entries, lambda e: e["near"] or e["rate"]), "near": _group(entries, lambda e: e["near"]),
+                       "rate": _group(entries, lambda e: e["rate"]),
+                       "none": _group(entries, lambda e: not e["near"] and not e["rate"])},
             "logged": len(entries), "first": entries[0]["session"] if entries else None}
 
 
@@ -65,18 +118,25 @@ def _md(day: str) -> str:
 
 def card_html(state: dict) -> str:
     e = html.escape
-    dist, near, sm = sh._s(state["dist"]), state["near"], state["summary"]
-    key = f'QQQは52週高値から{dist}｜今日は{"高値圏" if near else "高値圏ではない"}｜記録{state["logged"]}件'
+    dist, near, r, g = sh._s(state["dist"]), state["near"], state["rate"], state["groups"]
+    pt = lambda v: f"{v:+.2f}pt".replace("-", "−")  # noqa: E731
+    lit = [w for w, on in (("高値圏", near), ("金利急上昇", bool(r and r["hot"]))) if on]
+    key = f'今日は{"・".join(lit) + "に点灯" if lit else "点灯なし"}｜QQQは52週高値から{dist}｜記録{state["logged"]}件'
+    row = lambda name, on, now, line: (f'<tr><td>{name}</td><td>{now}</td><td>{line}</td>'  # noqa: E731
+                                       f'<td><b>{"−" if on is None else "点灯" if on else "消灯"}</b></td></tr>')
+    lead = ('<table class="hz-t"><tr><th>目印</th><th>今</th><th>点灯の線</th><th>判定</th></tr>'
+            + row("高値圏<small>QQQの52週高値から</small>", near, dist, "−1%以内")
+            + (row("金利急上昇<small>米10年金利の20日の変化</small>", r["hot"], f'{pt(r["chg"])}<small>{r["y"]:.2f}%</small>', f'{pt(r["line"])}以上')
+               if r else row("金利急上昇<small>米10年金利の20日の変化</small>", None, "未取得", "過去3年の上位20%")) + '</table>')
     today = state["today"]
-    if near:
-        lead = (f'<div class="hz-p">QQQの終値は52週高値から<b>{dist}</b>。1%以内なので、この案なら<b>新規を見送る日</b>です。'
-                + (f'今日の本命{len(today)}件（{e("・".join(today))}）はルールどおり買いの対象のまま、印だけ付けて記録します。'
-                   if today else '今日の本命はありません。') + '</div>')
+    if lit:
+        lead += ('<div class="hz-p">どちらか1つでも点灯しているので、この案なら<b>新規を見送る日</b>です。'
+                 + (f'今日の本命{len(today)}件（{e("・".join(today))}）はルールどおり買いの対象のまま、印だけ付けて記録します。'
+                    if today else '今日の本命はありません。') + '</div>')
     else:
-        lead = (f'<div class="hz-p">QQQの終値は52週高値から<b>{dist}</b>。1%より離れているので、'
-                'この案で新規を見送る日ではありません（200日線の下での新規停止など、今のルールはそのまま）。</div>')
+        lead += ('<div class="hz-p">この案で新規を見送る日ではありません（200日線の下での新規停止など、今のルールはそのまま）。</div>')
 
-    def row(name: str, x: dict) -> str:
+    def rec(name: str, x: dict) -> str:
         return (f'<tr><td>{name}</td><td>{x["n"]}件</td><td>{sh._s(x["r20"])}<small>{x["n20"]}件</small></td>'
                 f'<td>{sh._s(x["r60"])}<small>{x["n60"]}件</small></td></tr>')
 
@@ -86,18 +146,25 @@ def card_html(state: dict) -> str:
     body = (lead
             + '<div class="hz-h">記録（公開した本命の、その後の平均）</div>'
             + '<table class="hz-t"><tr><th>本命が出た日</th><th>件数</th><th>20日後</th><th>60日後</th></tr>'
-            + row("高値圏（1%以内）", sm["hot"]) + row("それ以外", sm["cold"]) + '</table>'
-            + f'<div class="hz-p hz-mut">翌営業日の寄りから測った値で、損切りや手仕舞いは入れていません。{since}</div>'
-            + '<div class="hz-p">過去検証（2015年1月〜2026年12月21日）では、QQQが52週高値から1%以内の日に新規を買わないと、'
-              '年率69.5%→71.7%、個別株だけの最大DD−26.9%→−18.7%、勝率30%→38%でした。基準を0.5〜2.5%に動かしても今のルール以上、3%以上では崩れます。</div>'
-            + '<div class="hz-p">ただし、2015〜20年の上乗せは年0.3ptだけで、2017年は悪化しました。約400通り試した中の1つなので、'
-              '偶然の分もあります。だからルールには入れず、実際の結果を記録して確かめます。</div>'
-            + '<div class="hz-p hz-mut">表示と記録だけで、本命の選び方・枠・手仕舞いは変えません（research/recheck-2026-12）。</div>')
+            + rec("どちらか点灯", g["any"]) + rec("うち高値圏", g["near"]) + rec("うち金利急上昇", g["rate"]) + rec("点灯なし", g["none"]) + '</table>'
+            + f'<div class="hz-p hz-mut">翌営業日の寄りから測った値で、損切りや手仕舞いは入れていません。両方点灯の日は両方の行に入ります。{since}</div>'
+            + '<div class="hz-h">過去検証（2015年1月〜2026年12月21日）</div>'
+            + '<table class="hz-t"><tr><th>新規を見送る日</th><th>年率</th><th>株だけの最大DD</th><th>勝率</th></tr>'
+            + ''.join(f'<tr><td>{a}</td><td>{b}%</td><td>−{c}%</td><td>{d}%</td></tr>' for a, b, c, d in BACKTEST) + '</table>'
+            + '<div class="hz-p">「どちらか」は、判定が1日遅れても72.6%、効いた上位3回を除いても70.6%で、今のルール以上でした。'
+              '資産全体の最大DDは−39.7%のまま変わりません（主因はTQQQルール枠）。</div>'
+            + '<div class="hz-p">ただし、2015〜20年の上乗せは年1.3ptだけで、2017年は84%→65%に悪化し、地合いOKの日の約半分で新規が止まります。'
+              '千通り以上試した中の1つなので、偶然の分もあります。だからルールには入れず、実際の結果を記録して確かめます。</div>'
+            + '<div class="hz-p hz-mut">金利の線は、米10年金利の20営業日の変化が過去3年（756営業日）の上位20%に入る水準。'
+              '表示と記録だけで、本命の選び方・枠・手仕舞いは変えません（research/recheck-2026-12・recheck-2026-12b）。</div>')
     raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     return (f'<div class="card hz-card" id="{CARD_ID}">'
-            + fold.card("high-zone", '<h2>高値圏の目印<span class="h2en">High Zone (tracking)</span></h2>', e(key), body)
+            + fold.card("high-zone", '<h2>高値圏・金利の目印<span class="h2en">High Zone &amp; Rates (tracking)</span></h2>', e(key), body)
             + f'<script id="{STATE_ID}" type="application/json">{raw}</script><span class="hz-end"></span></div>')
 
+
+# no new buys on ...: a year %, max DD of the stocks alone %, win rate %
+BACKTEST = (("なし（今のルール）", 69.5, 26.9, 30), ("高値圏だけ", 71.7, 18.7, 38), ("金利急上昇だけ", 71.3, 20.7, 34), ("どちらか", "74.0", 16.5, 46))
 
 STYLE = (
     f'<style id="{STYLE_ID}">'
@@ -107,7 +174,7 @@ STYLE = (
     '.hz-card .hz-t{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}'
     '.hz-card .hz-t th{font-size:11px;font-weight:600;color:var(--ds-muted,#6b685e);text-align:left;padding:3px 4px}'
     '.hz-card .hz-t td{padding:5px 4px;border-top:1px solid var(--ds-line,#dedbd2);text-align:left;white-space:normal;color:var(--ds-ink-2,#46443d)}'
-    '.hz-card .hz-t td small{margin-left:5px;font-size:11px;color:var(--ds-muted,#6b685e)}.hz-card .hz-end{display:none}'
+    '.hz-card .hz-t td small{display:block;font-size:11px;color:var(--ds-muted,#6b685e)}.hz-card .hz-end{display:none}'
     '</style>'
 )
 CARD_RE = re.compile(rf'<div class="card hz-card" id="{CARD_ID}">.*?<span class="hz-end"></span></div>', re.S)
@@ -145,20 +212,21 @@ def embedded_state(text: str) -> dict | None:
 
 
 def rerender(text: str, root: Path) -> str:
-    return apply(text, embedded_state(text))
+    state = embedded_state(text)
+    return apply(text, state) if state and "groups" in state else text      # a card from before the yield mark stays as it is
 
 
 def run(text: str, frame: pd.DataFrame, root: Path, session: str) -> str:
-    import decline_anatomy as da
     market = da.load_market(root)
     px = da._closes(market) if market else None
     try:
         ledger = json.loads((root / "track-record" / "signals.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         ledger = {}
-    state = None if px is None or "QQQ" not in px else build(frame, px["QQQ"], ledger, session)
+    state = None if px is None or "QQQ" not in px else build(
+        frame, px["QQQ"], ledger, session, extend_rate(root, px.get("^TNX"), session))
     if state is None:
         print("high zone: inputs not usable; keeping the page as is", flush=True)
         return rerender(text, root)
-    print(f"high zone: QQQ {state['dist']}% near={state['near']} logged={state['logged']}", flush=True)
+    print(f"high zone: QQQ {state['dist']}% near={state['near']} rate={state['rate']} logged={state['logged']}", flush=True)
     return apply(text, state)
