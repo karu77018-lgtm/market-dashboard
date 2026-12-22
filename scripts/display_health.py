@@ -18,6 +18,7 @@ CHECKS = (  # (label, module, field holding the session)
     ("FTDの騙しチェック", "ftd_check", "session"),
     ("F1〜F3の推移", "regime_history", "session"),
     ("過熱セクターの目印", "sector_heat", "session"),
+    ("青の地図", "blue_map", "session"),
 )
 BLOCK_RE = re.compile(rf'<div class="dh-note" id="{BLOCK_ID}"[^>]*>.*?</div>', re.S)
 

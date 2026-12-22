@@ -413,6 +413,11 @@ def main() -> int:
         text = post_cards.run(text, html_path.resolve().parent, args.session, health)
     except Exception as exc:
         print(f"post cards skipped: {exc!r}", flush=True)
+    try:  # 青の地図 tab: up-trend stocks and themes (display only; reads the gate post_cards just stored)
+        import blue_map
+        text = blue_map.run(text, frame, html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"blue map skipped: {exc!r}", flush=True)
     try:  # Narrative tab: fixed story ledger, price-only stages, Positions x stories (display + ledger only)
         import narrative_tab
         text = narrative_tab.run(text, html_path.resolve().parent, args.session)

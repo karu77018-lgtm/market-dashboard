@@ -133,6 +133,11 @@ def apply(text: str, root: Path) -> str:
         text = post_cards.rerender(text, root)
     except Exception as exc:
         print(f"post cards skipped: {exc!r}", flush=True)
+    try:  # 青の地図 tab: redraw from the state stored in the page or seed (display only)
+        import blue_map
+        text = blue_map.rerender(text, root)
+    except Exception as exc:
+        print(f"blue map skipped: {exc!r}", flush=True)
     try:  # notice when an added card missed the latest close
         import display_health
         text = display_health.apply(text, root)
