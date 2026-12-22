@@ -10,6 +10,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import blue_map as bm  # noqa: E402
+import index_color as ic  # noqa: E402
 import post_cards  # noqa: E402
 
 PAGE = ('<html><head></head><body><nav><a class="tabx" href="#t-themes" onclick="x">Themes</a><a class="tabx" href="#t-movers">Movers</a></nav>'
@@ -84,3 +85,38 @@ def test_drafts_lead_with_the_finding_and_never_name_positions_stocks():
     assert not re.search(r"\S\$[A-Z]", x + note)                # a space before every cashtag
     doc = bm.card_doc(st, f)
     assert "MC57" not in doc and "21EMA" not in doc and "SAR" not in doc and "本命" not in doc
+
+
+def test_a_week_closes_on_its_last_session_when_friday_is_a_holiday():
+    done = {d: bm.week_done(pd.Timestamp(d)) for d in ("2026-12-23", "2026-12-24", "2026-12-18", "2026-12-17", "2025-07-03")}
+    assert done == {"2026-12-23": False, "2026-12-24": True, "2026-12-18": True, "2026-12-17": False, "2025-07-03": True}
+
+
+def _bars(closes):
+    d = pd.bdate_range(end="2026-12-18", periods=len(closes))
+    return [[str(x.date()), c * 1.005, c * .995, c] for x, c in zip(d, closes)]
+
+
+def test_index_colours_tell_a_pullback_from_a_long_decline():
+    up = [100 * 1.002 ** i for i in range(400)]
+    dip = up + [up[-1] * .994 ** i for i in range(1, 16)]             # a dip that stays over the 200-day line
+    fall = up + [up[-1] * .994 ** i for i in range(1, 90)]            # ... and one that breaks it
+    col = lambda c: ic.colors([x * 1.005 for x in c], [x * .995 for x in c], c)[-1]  # noqa: E731
+    assert col(up) == (1, True) and col(dip) == (3, False) and col(fall) == (3, True)
+
+
+def test_index_bars_grow_by_the_new_session_and_follow_a_split(tmp_path):
+    b = _bars([100.0 + i * .1 for i in range(300)])
+    rows = [{"date": b[-1][0], "high": b[-1][1], "low": b[-1][2], "close": b[-1][3]}, {"date": "2026-12-21", "high": 131., "low": 129., "close": 130.}]
+    out = ic.extend(b, rows, "2026-12-21")
+    assert len(out) == 301 and out[-1] == ["2026-12-21", 131.0, 129.0, 130.0] and ic.extend(out, rows, "2026-12-21") == out
+    half = [{**r, **{k: r[k] / 2 for k in ("high", "low", "close")}} for r in rows]
+    assert abs(ic.extend(b, half, "2026-12-21")[0][3] - b[0][3] / 2) < .01
+    assert ic.extend(b, [{"date": "2027-01-05", "high": 1., "low": 1., "close": 1.}], "2027-01-05") == []     # a hole: no guess
+
+
+def test_index_card_is_drawn_from_the_state_and_absent_without_it():
+    row = {"s": "QQQ", "lev": "TQQQ", "c": 3, "d": False, "n": 4, "gap": -1.4, "h": "31" * 100 + "30" * 152}
+    card = bm.idx_card({"idx": [row]})
+    assert "薄い赤" in card and "長期上昇の中の押し" in card and bm.PALE[3] in card and bm.COL[3] in card and "+1.4%" in card
+    assert bm.idx_card({}) == ""

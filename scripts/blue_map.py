@@ -1,9 +1,12 @@
 """青の地図 (own tab, display only): how many stocks are in the swing rule's up-trend state, and in which themes.
 
-"青" is the same state as the TradingView indicator "Trend Color v3" (stock mode):
+"青" is the same state as the TradingView indicator "Trend Color v3" (stock mode, always judged on daily bars):
   青 trend template and weekly SAR bull and close >= 21-day EMA of lows / 黄 the same but under that EMA /
   緑 only one of trend template and weekly SAR / 赤 neither.   濃い青 while QQQ is above its 200-day line, 薄い青 below it.
 Counted among liquid names (close >= $10, 50-day average dollar volume >= $20M).
+The weekly SAR is read once the week's last session has closed, as TradingView does; in a week whose Friday is a holiday
+that is Thursday (the swing screener itself waits for the next week there).
+The index card is the indicator's index mode (index_color.py).
 
 It never changes MC57, V38, Massive, FRED, the swing rules or publication logic; nothing here is an entry signal.
 Local study (2015-2026, current listings): neither the market's 青 share nor a theme's share or its change separated
@@ -31,6 +34,7 @@ MIN_PRICE, MIN_DV = 10.0, 20e6
 DAYS, WEEKS = 252, 13            # one-year line; weekly columns of the theme map (today, 5, 10 ... 60 sessions ago)
 MIN_N, SOLID_N = 8, 15           # liquid names a theme needs to be listed / to lead the lists (small ones jump on one stock)
 STRONG, MOVE = 10.0, 5.0         # points above the market share / points over 20 sessions
+PALE = {1: "#9db8ea", 4: "#a9d6b9", 2: "#eed78f", 3: "#e9a3c4"}   # 薄い colours (薄い赤 is rose, as in the indicator)
 COL = {1: "#2f62c9", 4: "#3f9a63", 2: "#d9a520", 3: "#c94f43"}
 NAME = {1: "青", 4: "緑", 2: "黄", 3: "赤"}
 MEAN = {1: "上昇トレンド", 4: "様子見", 2: "短期線割れ", 3: "対象外"}
@@ -49,6 +53,14 @@ def _sg(v, nd: int = 0) -> str:
 
 
 # ---------------------------------------------------------------- compute (daily refresh)
+def week_done(day) -> bool:
+    """True on the last session of its week (Friday, or earlier when the rest of the week is a holiday)."""
+    from datetime import timedelta
+    from market_calendar import is_trading_day
+    d = pd.Timestamp(day).date()
+    return not any(is_trading_day(d + timedelta(days=k)) for k in range(1, 5 - d.weekday()))
+
+
 def states(frame: pd.DataFrame, tickers: list[str], days: int) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
     """1/4/2/3 per session x ticker (NaN = not liquid or not enough history), last ``days`` sessions."""
     from breakout_health import _weekly_up
@@ -65,14 +77,14 @@ def states(frame: pd.DataFrame, tickers: list[str], days: int) -> tuple[pd.DataF
     el = l.ewm(span=21, adjust=False).mean()
     idx = c.index
     ends = idx.to_period("W-FRI").to_timestamp(how="end").normalize().to_numpy("datetime64[ns]")
-    friday = np.asarray(idx.weekday == 4)
+    done = np.asarray([week_done(d) for d in idx])
     wk = np.zeros(c.shape, bool)
-    for j, t in enumerate(keep):       # completed weeks only, as the swing screener reads the weekly SAR
+    for j, t in enumerate(keep):       # completed weeks only
         r = _weekly_up(h[t], l[t], c[t])
         if r is None:
             continue
         e, up = r
-        k = np.where(friday, np.searchsorted(e, ends, side="right"), np.searchsorted(e, ends, side="left")) - 1
+        k = np.where(done, np.searchsorted(e, ends, side="right"), np.searchsorted(e, ends, side="left")) - 1
         wk[:, j] = np.where(k >= 9, np.asarray(up)[np.maximum(k, 0)], False)
     bull = tt.to_numpy() & wk
     st = np.where(bull & (c >= el).to_numpy(), 1, np.where(bull, 2, np.where(tt.to_numpy() | wk, 4, 3))).astype(float)
@@ -301,11 +313,48 @@ def bars(rows: list[dict], mk: float) -> str:
     return out
 
 
-def stack(st: dict) -> str:
+def stack(st: dict, on: bool | None = None) -> str:
     n = st["n"][0] or 1
-    seg = "".join(f'<i style="width:{st["count"][str(k)][0] / n * 100:.2f}%;background:{COL[k]}"></i>' for k in (1, 4, 2, 3))
-    leg = "".join(f'<span><i style="background:{COL[k]}"></i>{NAME[k]} {MEAN[k]} <b>{st["count"][str(k)][0]:,}</b></span>' for k in (1, 4, 2, 3))
+    col = {**COL, 1: PALE[1]} if on is False else COL
+    name = {**NAME, 1: "薄い青"} if on is False else NAME
+    seg = "".join(f'<i style="width:{st["count"][str(k)][0] / n * 100:.2f}%;background:{col[k]}"></i>' for k in (1, 4, 2, 3))
+    leg = "".join(f'<span><i style="background:{col[k]}"></i>{name[k]} {MEAN[k]} <b>{st["count"][str(k)][0]:,}</b></span>' for k in (1, 4, 2, 3))
     return f'<div class="bm-stack">{seg}</div><div class="bm-leg">{leg}</div>'
+
+
+# ---------------------------------------------------------------- index colours
+IDX_WORD = {(1, True): "上昇", (1, False): "上昇（長期はまだ下）", (4, True): "上昇側の様子見", (4, False): "上昇側の様子見（長期はまだ下）",
+            (2, True): "下降側の様子見（長期も下）", (2, False): "下降側の様子見", (3, True): "下降（長期も下）", (3, False): "長期上昇の中の押し"}
+
+
+def idx_card(st: dict) -> str:
+    rows = st.get("idx") or []
+    if not rows:
+        return ""
+    out = ""
+    for r in rows:
+        h = [(int(r["h"][i]), r["h"][i + 1] == "1") for i in range(0, len(r["h"]), 2)]
+        seg, i = "", 0
+        while i < len(h):
+            j = i
+            while j < len(h) and h[j] == h[i]:
+                j += 1
+            seg += f'<i style="width:{(j - i) / len(h) * 100:.3f}%;background:{(COL if h[i][1] else PALE)[h[i][0]]}"></i>'
+            i = j
+        c, d = r["c"], r["d"]
+        ink = "#fff" if d and c != 2 else "#1c1b19"
+        lev = f'<small>→ {_e(r["lev"])}</small>' if r["lev"] else ""
+        gap = "200日線まで +" + f'{-r["gap"] / (100 + r["gap"]) * 100:.1f}%' if r["gap"] < 0 else "200日線より " + _sg(r["gap"], 1) + "%"
+        out += (f'<div class="bm-ix"><div><b>{_e(r["s"])}{lev}</b>'
+                f'<span class="pill" style="background:{(COL if d else PALE)[c]};color:{ink}">{"濃い" if d else "薄い"}{NAME[c]}</span>'
+                f'<em>{r["n"]}{"日以上" if r["n"] >= DAYS else "日目"}</em></div><p>{IDX_WORD[(c, d)]}<span>{gap}</span></p>'
+                f'<div class="bm-strip">{seg}</div></div>')
+    leg = "".join(f'<span><i style="background:{COL[k]}"></i><i style="background:{PALE[k]}"></i>{NAME[k]}（濃い／薄い）</span>' for k in (1, 4, 2, 3))
+    return card("bm-idx", "指数・レバの色", out + f'<div class="bm-leg">{leg}</div>',
+                "TradingViewの「Trend Color v3」の指数・レバと同じ判定です。TQQQはQQQ、SOXLはSOXXの色で見ます。帯は過去1年。"
+                "濃い＝200日線と同じ向き、薄い＝逆向き。濃い赤は長期も下向きの下落、薄い赤（ローズ）は長期上昇の中の押しです。"
+                "2010年以降、20日以内にTQQQが20%超下げた割合は、濃い赤の日で40%、薄い赤の日で18%。ただし濃い赤でも20日後に上がっていた割合は62%あり、"
+                "「必ず下がる」ではなく大きくやられやすい場面という意味です。TQQQの売買はTQQQルール（ページ上部）で決めます。")
 
 
 # ---------------------------------------------------------------- the tab
@@ -355,9 +404,10 @@ def section_html(st: dict, page: str, root: Path) -> str:
     diff = "".join(f'<div><span>{k}</span><b>{_sg(b[0] - b[i])}</b></div>' for k, i in (("前日比", 1), ("5日前比", 2), ("20日前比", 3), ("60日前比", 4)))
     pos = "" if f["p"] is None else f'<div class="bm-sub">2015年以降で下から<b>{f["p"]}%</b>の位置（{level(f["p"])}）</div>'
     c1 = card("bm-sum", "青の銘柄数", f'<div class="bm-big"><b>{b[0]}</b><span>/ {n[0]:,}銘柄（{f["mk"]:.1f}%）</span>{tone}</div>{pos}'
-              f'<div class="bm-kpi">{diff}</div>{stack(st)}<div class="bm-h">青の割合・1年（%）<small>赤い帯＝QQQが200日線の下</small></div>{line_svg(st, f, 680, 230, 15)}',
+              f'<div class="bm-kpi">{diff}</div>{stack(st, f["on"])}<div class="bm-h">青の割合・1年（%）<small>赤い帯＝QQQが200日線の下</small></div>{line_svg(st, f, 680, 230, 15)}',
               "青＝トレンドテンプレート○・週足SAR○・安値21EMAの上。黄＝その状態で安値21EMA割れ、緑＝片方だけ○、赤＝両方×。"
-              "TradingViewの「Trend Color v3」個別株モードと同じ判定です。母数は株価$10以上・50日平均売買代金$20M以上。"
+              "TradingViewの「Trend Color v3」の個別株と同じ判定です（どの足で開いても日足で判定。週足SARはその週の最終取引日の終値で確定）。"
+              "青は、QQQが200日線の上なら濃い青（新規OK）、下なら薄い青（持ち株は継続・新規停止）。母数は株価$10以上・50日平均売買代金$20M以上。"
               "2015年からの比較は、今も上場している銘柄だけで計算しています。")
     c2 = card("bm-read", "今日の読み取り", "<ul class='bm-ul'>" + "".join(f"<li>{_e(x)}</li>" for x in reading(st, f)) + "</ul>",
               "2015〜2026年の検証では、青の割合やテーマ別の青の割合に、その後20日・60日の上げ下げを当てる力は安定して見られませんでした。"
@@ -380,7 +430,7 @@ def section_html(st: dict, page: str, root: Path) -> str:
     c7 = card("bm-out", f'青から外れた銘柄（5日間・{len(st["out"])}）', out + '<div class="bm-sub">銘柄の横の文字＝今の色</div>')
     c8 = card("bm-list", f"青の銘柄一覧（{b[0]}）", stock_list(st))
     return (f'{SEC_START}<section id="{TAB_ID}"><div class="sub tab-intro" id="{TAB_ID}-intro" style="margin:2px 0 8px">上昇トレンドがそろった銘柄（<b>青</b>）の数とテーマを見て、相場の中身をつかむタブ。{_e(st["session"])}終値。</div>'
-            + msec("①", "全体", "Breadth of Up-trends", "強い銘柄は増えているか、減っているか") + c1 + c2
+            + msec("①", "全体", "Breadth of Up-trends", "強い銘柄は増えているか、減っているか") + c1 + c2 + idx_card(st)
             + msec("②", "テーマ", "Theme Map", "強さはどこにあり、どこへ移っているか") + c3 + c4 + c5
             + msec("③", "入れ替わりと銘柄", "In &amp; Out", "タップで銘柄の詳細") + c6 + c7 + c8
             + msec("④", "投稿用", "Share", "note・X用の画像と文案") + share_html(st, f, page)
@@ -494,6 +544,9 @@ STYLE = f"""<style id="{STYLE_ID}">
 #t-blue .bm-kpi{{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}}#t-blue .bm-kpi div{{background:var(--ds-inset,#efede7);border-radius:8px;padding:6px 8px}}#t-blue .bm-kpi span{{display:block;font-size:11px;color:var(--ds-muted,#6b685e)}}#t-blue .bm-kpi b{{font-size:17px;font-variant-numeric:tabular-nums}}
 #t-blue .bm-stack{{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden}}#t-blue .bm-stack i{{display:block;height:100%}}
 #t-blue .bm-leg{{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;margin:7px 0 4px}}#t-blue .bm-leg i{{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}}
+#t-blue .bm-ix{{border-top:1px solid var(--ds-line,#dedbd2);padding:9px 0}}#t-blue .bm-ix:first-of-type{{border-top:0}}#t-blue .bm-ix>div:first-child{{display:flex;align-items:center;gap:8px}}#t-blue .bm-ix b{{font-size:15px;min-width:6.6em}}#t-blue .bm-ix b small{{font-size:12px;font-weight:600;color:var(--ds-muted,#6b685e);margin-left:5px}}
+#t-blue .bm-ix .pill{{font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 10px}}#t-blue .bm-ix em{{font-style:normal;font-size:12px;color:var(--ds-muted,#6b685e);margin-left:auto}}#t-blue .bm-ix p{{display:flex;justify-content:space-between;margin:5px 0;font-size:12.5px}}#t-blue .bm-ix p span{{color:var(--ds-muted,#6b685e);font-variant-numeric:tabular-nums}}
+#t-blue .bm-strip{{display:flex;height:12px;border-radius:3px;overflow:hidden}}#t-blue .bm-strip i{{display:block;height:100%}}
 #t-blue .bm-h{{font-size:13px;font-weight:700;margin:12px 0 4px}}#t-blue .bm-h small{{font-weight:400;color:var(--ds-muted,#6b685e);margin-left:8px;font-size:11.5px}}
 #t-blue .bm-ul{{margin:0;padding-left:1.1em;display:grid;gap:7px;font-size:14px;line-height:1.6}}
 #t-blue .bm-row{{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em 3.6em 2.2em;gap:6px;align-items:center;font-size:12px;padding:4px 0;font-variant-numeric:tabular-nums}}#t-blue .bm-row .g{{line-height:1.3;overflow-wrap:anywhere}}
@@ -560,6 +613,12 @@ def run(text: str, frame: pd.DataFrame, root: Path, session: str) -> str:
         print("blue map: not enough history for the session; keeping the stored tab", flush=True)
         return apply(text, root)
     st["gate"] = gate_line(st["days"], root)
+    try:
+        import decline_anatomy
+        import index_color
+        st["idx"] = index_color.compute(root, session, decline_anatomy.load_market(root))
+    except Exception as exc:  # the rest of the tab does not depend on it
+        print(f"blue map: index colours skipped: {exc!r}", flush=True)
     try:
         (root / SEED).write_text(json.dumps(st, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     except OSError as exc:
