@@ -316,6 +316,31 @@ def prior_universe_count(root: Path, tickers: list[str]) -> int:
         return len(tickers)
 
 
+def missing_recent_sessions(dates: Any, target: str, sessions: list[str] | None) -> list[str]:
+    """NYSE sessions inside the recent window that a frame skipped.
+
+    Yahoo occasionally returns a frame whose last bar is the target session but
+    which silently omits an earlier session for every symbol (2026-12-22 was
+    dropped this way on the 2026-12-23 refresh).  Checking only the last row
+    lets that hole reach MC57, the TQQQ ledger and every history card, so the
+    window from the first provider session through ``target`` is checked
+    against the exchange calendar as well as the provider session list."""
+    if not sessions:
+        return []
+    from datetime import date, timedelta
+    from market_calendar import is_trading_day
+
+    have = {pd.Timestamp(d).strftime("%Y-%m-%d") for d in dates}
+    start = min(s for s in sessions if s <= target) if any(s <= target for s in sessions) else target
+    expected = {s for s in sessions if start <= s <= target}
+    day, end = date.fromisoformat(start), date.fromisoformat(target)
+    while day <= end:
+        if is_trading_day(day):
+            expected.add(day.isoformat())
+        day += timedelta(days=1)
+    return sorted(s for s in expected if s not in have)
+
+
 def _price_frame(raw: pd.DataFrame, symbol: str) -> pd.Series:
     frame = la.select_yfinance_symbol_frame(raw, symbol)
     if frame.empty or "adj_close" not in frame.columns:
@@ -393,6 +418,11 @@ def mc57_prices(target: str, *, cache_path: Path | None = None, sessions: list[s
         raise RuntimeError("MC57 fixed universe missing current closes: " + ",".join(pending))
     close = pd.DataFrame(series).sort_index()
     close = close[close.index <= pd.Timestamp(target)]
+    holes = missing_recent_sessions(close.index, target, sessions)
+    if holes:
+        # Fail closed: the cache is left untouched so the next run starts from
+        # the last complete frame instead of persisting the hole.
+        raise RuntimeError("MC57 fixed universe missing recent sessions: " + ",".join(holes))
     if cache_path is not None:
         mf.write_close_cache(cache_path, close)
     return close
@@ -413,6 +443,11 @@ def market_inputs(target: str, generated_at: str, *, sessions: list[str], cache_
         )
         SUBSTITUTE["market_inputs"] = {"massive": market["massive_fallback_symbols"],
                                        "tradingview": market["tradingview_fallback_symbols"]}
+    for symbol in ("QQQ", "SPY"):
+        rows = (market.get("series") or {}).get(symbol) or []
+        holes = missing_recent_sessions([row.get("date") for row in rows if row.get("date")], target, sessions)
+        if holes:
+            raise RuntimeError(f"market inputs {symbol} missing recent sessions: " + ",".join(holes))
     dump(cache_path, {k: v for k, v in market.items() if k not in {"fred", "massive_market_structure"}})
     return market
 

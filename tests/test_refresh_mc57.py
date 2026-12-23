@@ -73,3 +73,43 @@ def test_mc57_prices_fills_only_missing_current_bar_from_tradingview(monkeypatch
     assert close.at[pd.Timestamp(target), "SMH"] == 600.0
     assert close.at[pd.Timestamp(target), "QQQE"] == 120.0
     assert close.at[pd.Timestamp("2026-09-25"), "SMH"] == 590.0
+
+
+def test_missing_recent_sessions_detects_dropped_middle_session():
+    sessions = ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    dates = pd.to_datetime([s for s in sessions if s != "2026-12-22"])
+    assert refresh_mc57.missing_recent_sessions(dates, "2026-12-23", sessions) == ["2026-12-22"]
+
+
+def test_missing_recent_sessions_uses_calendar_when_provider_list_has_the_same_hole():
+    sessions = ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-23"]
+    dates = pd.to_datetime(sessions)
+    assert refresh_mc57.missing_recent_sessions(dates, "2026-12-23", sessions) == ["2026-12-22"]
+
+
+def test_missing_recent_sessions_ignores_holidays_and_weekends():
+    sessions = ["2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30"]
+    dates = pd.to_datetime(sessions)
+    assert refresh_mc57.missing_recent_sessions(dates, "2026-11-30", sessions) == []
+
+
+def test_mc57_prices_fails_closed_on_dropped_middle_session(monkeypatch, tmp_path: Path):
+    import pytest
+
+    target = "2026-12-23"
+    sessions = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    dates = pd.to_datetime(["2026-12-18", "2026-12-21", "2026-12-23"])
+    monkeypatch.setattr(refresh_mc57, "MC57_ETFS", ["SMH", "QQQE"])
+    monkeypatch.setattr(
+        refresh_mc57.yf,
+        "download",
+        lambda **kwargs: pd.DataFrame({
+            ("Adj Close", "SMH"): [590.0, 591.0, 592.0],
+            ("Adj Close", "QQQE"): [118.0, 118.5, 119.0],
+        }, index=dates),
+    )
+    monkeypatch.setattr(refresh_mc57.time, "sleep", lambda seconds: None)
+    cache = tmp_path / "mc57-prices.csv"
+    with pytest.raises(RuntimeError, match="2026-12-22"):
+        refresh_mc57.mc57_prices(target, cache_path=cache, sessions=sessions)
+    assert not cache.exists()
