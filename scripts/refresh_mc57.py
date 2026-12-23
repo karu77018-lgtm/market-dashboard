@@ -341,6 +341,44 @@ def missing_recent_sessions(dates: Any, target: str, sessions: list[str] | None)
     return sorted(s for s in expected if s not in have)
 
 
+def _grouped_for(days: list[str], etf_bars: mf.GroupedFetcher | None) -> dict[str, dict[str, Any]]:
+    if not days or etf_bars is None:
+        return {}
+    try:
+        return etf_bars(sorted(set(days)))
+    except ProviderError:
+        return {}
+
+
+def fill_close_holes(series: dict[str, pd.Series], holes: list[str],
+                     etf_bars: mf.GroupedFetcher | None) -> bool:
+    """Fill sessions Yahoo dropped from every MC57 ETF with Massive closes.
+
+    All-or-nothing: the frame is patched only when Massive has every ETF for
+    every missing session, so a partial patch never changes the denominator."""
+    grouped = _grouped_for(holes, etf_bars)
+    if not holes or not all(t in grouped.get(day, {}) for day in holes for t in series):
+        return False
+    for ticker in series:
+        add = pd.Series({pd.Timestamp(day): float(grouped[day][ticker]["c"]) for day in holes})
+        series[ticker] = pd.concat([series[ticker], add]).sort_index()
+    return True
+
+
+def fill_row_holes(rows: list[dict[str, Any]], symbol: str, holes: list[str],
+                   etf_bars: mf.GroupedFetcher | None) -> list[dict[str, Any]] | None:
+    """Market-input rows with Massive bars inserted for ``holes``; None if any is unavailable."""
+    grouped = _grouped_for(holes, etf_bars)
+    if not holes or not all(symbol in grouped.get(day, {}) for day in holes):
+        return None
+    extra = []
+    for day in holes:
+        bar = grouped[day][symbol]
+        extra.append({"date": day, "open": bar.get("o", bar["c"]), "high": bar["h"],
+                      "low": bar["l"], "close": bar["c"], "volume": bar["v"]})
+    return sorted([*rows, *extra], key=lambda r: r["date"])
+
+
 def _price_frame(raw: pd.DataFrame, symbol: str) -> pd.Series:
     frame = la.select_yfinance_symbol_frame(raw, symbol)
     if frame.empty or "adj_close" not in frame.columns:
@@ -419,6 +457,12 @@ def mc57_prices(target: str, *, cache_path: Path | None = None, sessions: list[s
     close = pd.DataFrame(series).sort_index()
     close = close[close.index <= pd.Timestamp(target)]
     holes = missing_recent_sessions(close.index, target, sessions)
+    if holes and fill_close_holes(series, holes, etf_bars):
+        print("MC57 Massive hole fill: " + ",".join(holes), flush=True)
+        SUBSTITUTE["mc57_hole_fill_sessions"] = holes
+        close = pd.DataFrame(series).sort_index()
+        close = close[close.index <= pd.Timestamp(target)]
+        holes = missing_recent_sessions(close.index, target, sessions)
     if holes:
         # Fail closed: the cache is left untouched so the next run starts from
         # the last complete frame instead of persisting the hole.
@@ -443,11 +487,26 @@ def market_inputs(target: str, generated_at: str, *, sessions: list[str], cache_
         )
         SUBSTITUTE["market_inputs"] = {"massive": market["massive_fallback_symbols"],
                                        "tradingview": market["tradingview_fallback_symbols"]}
-    for symbol in ("QQQ", "SPY"):
-        rows = (market.get("series") or {}).get(symbol) or []
-        holes = missing_recent_sessions([row.get("date") for row in rows if row.get("date")], target, sessions)
-        if holes:
+    filled_rows: dict[str, list[str]] = {}
+    for symbol, rows in list((market.get("series") or {}).items()):
+        if not rows:
+            continue
+        dates = [row.get("date") for row in rows if row.get("date")]
+        # Only holes inside the series: a symbol that simply stops before the
+        # target keeps the existing current-session handling above.
+        holes = [d for d in missing_recent_sessions(dates, target, sessions) if dates and d < max(dates)]
+        if not holes:
+            continue
+        patched = fill_row_holes(rows, symbol, holes, etf_bars) if symbol.replace("-", "").isalnum() else None
+        if patched is not None:
+            market["series"][symbol] = patched[-260:]
+            filled_rows[symbol] = holes
+        elif symbol in ("QQQ", "SPY"):
             raise RuntimeError(f"market inputs {symbol} missing recent sessions: " + ",".join(holes))
+    if filled_rows:
+        print("market inputs Massive hole fill: " + ", ".join(f"{s} {','.join(d)}" for s, d in sorted(filled_rows.items())),
+              flush=True)
+        SUBSTITUTE["market_inputs_hole_fill"] = filled_rows
     dump(cache_path, {k: v for k, v in market.items() if k not in {"fred", "massive_market_structure"}})
     return market
 

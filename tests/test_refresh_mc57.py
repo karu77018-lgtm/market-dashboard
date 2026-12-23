@@ -113,3 +113,45 @@ def test_mc57_prices_fails_closed_on_dropped_middle_session(monkeypatch, tmp_pat
     with pytest.raises(RuntimeError, match="2026-12-22"):
         refresh_mc57.mc57_prices(target, cache_path=cache, sessions=sessions)
     assert not cache.exists()
+
+
+def _gap_download(monkeypatch):
+    dates = pd.to_datetime(["2026-12-18", "2026-12-21", "2026-12-23"])
+    monkeypatch.setattr(refresh_mc57, "MC57_ETFS", ["SMH", "QQQE"])
+    monkeypatch.setattr(
+        refresh_mc57.yf,
+        "download",
+        lambda **kwargs: pd.DataFrame({
+            ("Adj Close", "SMH"): [590.0, 591.0, 592.0],
+            ("Adj Close", "QQQE"): [118.0, 118.5, 119.0],
+        }, index=dates),
+    )
+    monkeypatch.setattr(refresh_mc57.time, "sleep", lambda seconds: None)
+
+
+def test_mc57_prices_fills_dropped_session_from_massive(monkeypatch, tmp_path: Path):
+    _gap_download(monkeypatch)
+    sessions = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    bars = lambda days: {"2026-12-22": {"SMH": {"c": 591.5}, "QQQE": {"c": 118.7}}}
+    close = refresh_mc57.mc57_prices("2026-12-23", cache_path=tmp_path / "c.csv", sessions=sessions, etf_bars=bars)
+    assert close.at[pd.Timestamp("2026-12-22"), "SMH"] == 591.5
+    assert list(close.index.strftime("%Y-%m-%d")) == sessions
+
+
+def test_mc57_prices_does_not_partially_fill(monkeypatch, tmp_path: Path):
+    import pytest
+
+    _gap_download(monkeypatch)
+    sessions = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    bars = lambda days: {"2026-12-22": {"SMH": {"c": 591.5}}}
+    with pytest.raises(RuntimeError, match="2026-12-22"):
+        refresh_mc57.mc57_prices("2026-12-23", cache_path=tmp_path / "c.csv", sessions=sessions, etf_bars=bars)
+
+
+def test_fill_row_holes_inserts_massive_bar_in_order():
+    rows = [{"date": "2026-12-21", "close": 1.0}, {"date": "2026-12-23", "close": 3.0}]
+    bars = lambda days: {"2026-12-22": {"QQQ": {"o": 2.0, "h": 2.2, "l": 1.9, "c": 2.1, "v": 10}}}
+    out = refresh_mc57.fill_row_holes(rows, "QQQ", ["2026-12-22"], bars)
+    assert [r["date"] for r in out] == ["2026-12-21", "2026-12-22", "2026-12-23"]
+    assert out[1]["close"] == 2.1
+    assert refresh_mc57.fill_row_holes(rows, "SPY", ["2026-12-22"], bars) is None
