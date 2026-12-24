@@ -418,6 +418,11 @@ def main() -> int:
         text = blue_map.run(text, frame, html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"blue map skipped: {exc!r}", flush=True)
+    try:  # ステージ tab: Weinstein stages of the Nasdaq-100 and the site's other lists (display only; after 青の地図)
+        import stage_map
+        text = stage_map.run(text, frame, html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"stage map skipped: {exc!r}", flush=True)
     try:  # Narrative tab: fixed story ledger, price-only stages, Positions x stories (display + ledger only)
         import narrative_tab
         text = narrative_tab.run(text, html_path.resolve().parent, args.session)

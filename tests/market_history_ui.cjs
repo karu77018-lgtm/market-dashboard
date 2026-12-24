@@ -22,8 +22,20 @@ async function verify(page,width){
   const tabs=page.locator('nav a.tabx');
   const hasNarr=await page.locator('nav a[href="#t-narr"]').count();
   const hasBlue=await page.locator('nav a[href="#t-blue"]').count();
-  assert.equal(await tabs.count(),13+hasNarr+hasBlue,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
+  const hasStage=await page.locator('nav a[href="#t-stage"]').count();
+  assert.equal(await tabs.count(),13+hasNarr+hasBlue+hasStage,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
   if(hasBlue) assert.equal(await page.locator('#t-blue #bm-heat').count(),1,'theme map card on the 青の地図 tab');
+  if(hasStage){
+    await page.locator('nav a[href="#t-stage"]').click();
+    assert(await page.locator('#t-stage #sg-board .sg-tk').count()>50,'stage board lists the stocks');
+    await page.locator('#t-stage #sg-board .sg-tk').first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('#sg-pv path').length===2);
+    await page.locator('#sg-px').click();
+    for(const b of await page.locator('#t-stage .sg-tabs button').all()){
+      await b.click();
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'stage lists fit the width '+width);
+    }
+  }
   if(hasNarr) assert.equal(await page.locator('#t-narr #nv-stage-us').count(),1,'narrative ledger card on the Narrative tab');
   assert.match(await page.locator('#rules-card').textContent(), /最大6銘柄/);
   assert.match(await page.locator('#rules-card').textContent(), /総資産の1\/6/);

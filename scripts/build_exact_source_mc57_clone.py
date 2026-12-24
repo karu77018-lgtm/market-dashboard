@@ -542,6 +542,29 @@ def _install_mc57_score_patch(module: Any, data_dir: Path, session: str) -> None
     module.mri_frame = mc57_mri_frame
 
 
+def _install_stage_week_patch(module: Any) -> None:
+    """The pop-up's weekly stage counts a week as final after its last session (Thursday before a Friday holiday),
+    as the swing screener, 青の地図, the ステージ tab and TradingView do.  Only weinstein_stage sees the change."""
+    original, drop = getattr(module, "weinstein_stage", None), getattr(module, "_drop_unconfirmed_week", None)
+    if original is None or drop is None:
+        return
+    from market_calendar import last_session_of_week
+
+    def drop_open_week(w, last_daily_ts):
+        if last_daily_ts is not None and last_session_of_week(pd.Timestamp(last_daily_ts)):
+            return w
+        return drop(w, last_daily_ts)
+
+    def weinstein_stage(c):
+        module._drop_unconfirmed_week = drop_open_week
+        try:
+            return original(c)
+        finally:
+            module._drop_unconfirmed_week = drop
+
+    module.weinstein_stage = weinstein_stage
+
+
 def validate_output(output: Path, data_dir: Path, session: str) -> None:
     if not output.is_file() or output.stat().st_size < 100_000:
         raise CloneBuildError(f"clone output missing or unexpectedly small: {output}")
@@ -598,6 +621,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
                       output=output, mktcap=data_dir / "mktcap.json"),
     )
     _install_mc57_score_patch(module, data_dir, session)
+    _install_stage_week_patch(module)
     from market_internals_ui import install
     install(module, repo_root, data_dir)
 
