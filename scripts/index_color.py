@@ -131,7 +131,13 @@ def compute(root: Path, session: str, market: dict | None = None) -> list[dict]:
     store, out = load(root), []
     series = (market or {}).get("series") or {}
     for sym, lev in SYMBOLS:
-        b = extend(store.get(sym) or [], series.get(sym) or [], session) if series.get(sym) else store.get(sym) or []
+        stored = store.get(sym) or []
+        b = extend(stored, series.get(sym) or [], session) if series.get(sym) else stored
+        if (len(b) < 260 or b[-1][0] != session) and len(stored) >= 260 and stored[-1][0] == session:
+            # A later run for the same session whose inputs lack its bar (SOXX and IWM are diagnostic
+            # market inputs, so Yahoo may miss their current bar without failing the refresh) keeps the
+            # bars an earlier run already stored for this session instead of dropping the row.
+            b = stored
         if len(b) < 260 or b[-1][0] != session:
             continue
         store[sym] = b

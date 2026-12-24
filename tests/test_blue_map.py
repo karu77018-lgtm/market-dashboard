@@ -125,3 +125,22 @@ def test_index_card_and_positions_read_the_same_200_day_line():
     c = [x[3] for x in bars]
     row = next(r for r in ic.compute(ROOT, bars[-1][0]) if r["s"] == "QQQ")
     assert row["gap"] == round((c[-1] / (sum(c[-200:]) / 200) - 1) * 100, 1)
+
+
+def test_index_row_survives_a_same_session_rerun_without_its_current_bar(tmp_path):
+    b = _bars([100.0 + i * .1 for i in range(300)])
+    session = b[-1][0]
+    (tmp_path / "seed").mkdir()
+    (tmp_path / ic.SEED).write_text(json.dumps({"bars": {"SOXX": b}}), encoding="utf-8")
+    stale = [{"date": x[0], "high": x[1], "low": x[2], "close": x[3]} for x in b[-30:-1]]   # stops one session early
+    out = ic.compute(tmp_path, session, {"series": {"SOXX": stale}})
+    assert [r["s"] for r in out] == ["SOXX"]
+    assert json.loads((tmp_path / ic.SEED).read_text())["bars"]["SOXX"][-1][0] == session
+
+
+def test_index_row_still_absent_when_no_run_has_the_session(tmp_path):
+    b = _bars([100.0 + i * .1 for i in range(300)])
+    (tmp_path / "seed").mkdir()
+    (tmp_path / ic.SEED).write_text(json.dumps({"bars": {"SOXX": b[:-1]}}), encoding="utf-8")
+    stale = [{"date": x[0], "high": x[1], "low": x[2], "close": x[3]} for x in b[-30:-1]]
+    assert ic.compute(tmp_path, b[-1][0], {"series": {"SOXX": stale}}) == []
