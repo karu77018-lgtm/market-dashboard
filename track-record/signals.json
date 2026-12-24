@@ -747,6 +747,34 @@
    "rule": "swing-v6-max6-cap80-sleeve60",
    "revisions": 0,
    "blocked": []
+  },
+  "2026-12-24": {
+   "recorded_at": "2026-12-24T23:15:59Z",
+   "best": [],
+   "regime": "off",
+   "qqq_pct": 100,
+   "guard": false,
+   "rule": "swing-v6-max6-cap80-sleeve60",
+   "revisions": 0,
+   "blocked": [
+    {
+     "t": "MRNA",
+     "why": [
+      "地合い停止"
+     ],
+     "regime_only": true,
+     "close": 250.8600006103516
+    },
+    {
+     "t": "SNOW",
+     "why": [
+      "週足SARベア",
+      "地合い停止"
+     ],
+     "regime_only": false,
+     "close": 298.45001220703125
+    }
+   ]
   }
  },
  "trades": {
@@ -1513,9 +1541,9 @@
  },
  "modeled_portfolio": {
   "start": "2026-10-05",
-  "last_day": "2026-12-23",
-  "cash": -1.1102230246251565e-16,
-  "qqq_sh": 0.5542075109768307,
+  "last_day": "2026-12-24",
+  "cash": 2.220446049250313e-16,
+  "qqq_sh": 0.5542075109768305,
   "qqq_pct": 100,
   "sleeve": "tqqq-rule",
   "rule": "swing-v6-max6-cap80-sleeve60",
@@ -2019,6 +2047,11 @@
     "2026-12-23",
     0.7301188427931755,
     677.260009765625
+   ],
+   [
+    "2026-12-24",
+    0.7353943112885162,
+    680.8400268554688
    ]
   ],
   "reconstruction": {
