@@ -155,3 +155,31 @@ def test_fill_row_holes_inserts_massive_bar_in_order():
     assert [r["date"] for r in out] == ["2026-12-21", "2026-12-22", "2026-12-23"]
     assert out[1]["close"] == 2.1
     assert refresh_mc57.fill_row_holes(rows, "SPY", ["2026-12-22"], bars) is None
+
+
+def _market(rows_by_symbol):
+    return {"series": rows_by_symbol, "massive_fallback_symbols": [], "tradingview_fallback_symbols": []}
+
+
+def test_market_inputs_completes_soxx_iwm_current_bar(monkeypatch, tmp_path: Path):
+    sessions = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    full = [{"date": d, "open": 1, "high": 1, "low": 1, "close": 1, "volume": 1} for d in sessions]
+    short = full[:-1]
+    monkeypatch.setattr(refresh_mc57.la, "download_market_inputs",
+                        lambda yf, **kw: _market({"QQQ": list(full), "SPY": list(full), "SOXX": list(short), "IWM": list(short)}))
+    monkeypatch.setattr(refresh_mc57.mf, "tradingview_daily_bars",
+                        lambda symbols, day: {"SOXX": {"date": day, "open": 2, "high": 2, "low": 2, "close": 2, "volume": 0}})
+    bars = lambda days: {"2026-12-23": {"IWM": {"o": 3, "h": 3, "l": 3, "c": 3, "v": 9}}}
+    out = refresh_mc57.market_inputs("2026-12-23", "now", sessions=sessions, cache_path=tmp_path / "m.json", etf_bars=bars)
+    assert out["series"]["SOXX"][-1] == {"date": "2026-12-23", "open": 2, "high": 2, "low": 2, "close": 2, "volume": 0}
+    assert out["series"]["IWM"][-1]["date"] == "2026-12-23" and out["series"]["IWM"][-1]["close"] == 3
+
+
+def test_market_inputs_leaves_soxx_short_when_no_dated_bar(monkeypatch, tmp_path: Path):
+    sessions = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    full = [{"date": d, "open": 1, "high": 1, "low": 1, "close": 1, "volume": 1} for d in sessions]
+    monkeypatch.setattr(refresh_mc57.la, "download_market_inputs",
+                        lambda yf, **kw: _market({"QQQ": list(full), "SPY": list(full), "SOXX": full[:-1]}))
+    monkeypatch.setattr(refresh_mc57.mf, "tradingview_daily_bars", lambda symbols, day: {})
+    out = refresh_mc57.market_inputs("2026-12-23", "now", sessions=sessions, cache_path=tmp_path / "m.json", etf_bars=None)
+    assert out["series"]["SOXX"][-1]["date"] == "2026-12-22"

@@ -51,6 +51,7 @@ MC57_ETFS = [
 # Every Yahoo -> Massive/TradingView substitution made during this run.  It is
 # written to the manifest and rendered on the page as "Massive代替".
 SUBSTITUTE: dict[str, Any] = {}
+INDEX_COLOR_EXTRA = ("SOXX", "IWM")
 METRIC_NAMES = [
     "close_gt_sma10", "close_gt_sma20", "close_gt_sma50", "close_gt_sma200",
     "ret5_gt_0", "ret21_gt_0", "ret63_gt_0", "ret252_gt_0",
@@ -503,6 +504,36 @@ def market_inputs(target: str, generated_at: str, *, sessions: list[str], cache_
             filled_rows[symbol] = holes
         elif symbol in ("QQQ", "SPY"):
             raise RuntimeError(f"market inputs {symbol} missing recent sessions: " + ",".join(holes))
+    # 指数・レバの色 shows SOXX and IWM, which are diagnostic inputs: Yahoo may return their
+    # history without the just-closed bar and the refresh still succeeds.  Complete only that
+    # one missing current session from TradingView's dated daily bar (never an unfinished bar).
+    series_map = market.get("series") or {}
+    need = [s for s in INDEX_COLOR_EXTRA
+            if series_map.get(s) and series_map[s][-1].get("date", "") < target
+            and mf.gap_sessions(series_map[s][-1]["date"], target, sessions) == [target]]
+    if need:
+        try:
+            got = mf.tradingview_daily_bars(need, target)
+        except Exception:
+            got = {}
+        got = {s: r for s, r in got.items() if s in need and r.get("date") == target}
+        for symbol, row in got.items():
+            series_map[symbol] = (series_map[symbol] + [row])[-260:]
+        if got:
+            print("market inputs TradingView current bar: " + ",".join(sorted(got)), flush=True)
+            SUBSTITUTE["market_inputs_current_tradingview"] = sorted(got)
+        rest = [s for s in need if s not in got]
+        grouped = _grouped_for([target], etf_bars) if rest else {}
+        massive = []
+        for symbol in rest:
+            bar = grouped.get(target, {}).get(symbol)
+            if bar:
+                series_map[symbol] = (series_map[symbol] + [{"date": target, "open": bar.get("o", bar["c"]), "high": bar["h"],
+                                                            "low": bar["l"], "close": bar["c"], "volume": bar["v"]}])[-260:]
+                massive.append(symbol)
+        if massive:
+            print("market inputs Massive current bar: " + ",".join(massive), flush=True)
+            SUBSTITUTE["market_inputs_current_massive"] = massive
     if filled_rows:
         print("market inputs Massive hole fill: " + ", ".join(f"{s} {','.join(d)}" for s, d in sorted(filled_rows.items())),
               flush=True)

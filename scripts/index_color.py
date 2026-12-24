@@ -139,6 +139,8 @@ def compute(root: Path, session: str, market: dict | None = None) -> list[dict]:
             # bars an earlier run already stored for this session instead of dropping the row.
             b = stored
         if len(b) < 260 or b[-1][0] != session:
+            # Surfaced as a workflow annotation so a missing row is noticed, not silently dropped.
+            print(f"::warning::指数・レバの色: {sym} has no bar for {session}; row not shown", flush=True)
             continue
         store[sym] = b
         c = [x[3] for x in b]

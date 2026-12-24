@@ -37,6 +37,9 @@ TRADINGVIEW_DAILY_BARS = {
     "^VIX": ("america", "CBOE:VIX"),
     "^VXN": ("america", "CBOE:VXN"),
     "NQ=F": ("futures", "CME_MINI:NQ1!"),
+    # 指数・レバの色 reads these diagnostic ETFs; Yahoo may miss their current bar.
+    "SOXX": ("america", "NASDAQ:SOXX"),
+    "IWM": ("america", "AMEX:IWM"),
 }
 TRADINGVIEW_BAR_COMPLETE_ET = (17, 0)
 
