@@ -1,0 +1,390 @@
+{
+ "schema_version": "cross-themes.1",
+ "reviewed": "2026-12-24",
+ "themes": [
+  {
+   "name": "耐量子暗号（PQC）",
+   "note": "量子計算機でも破られにくい暗号への入れ替え。2026年12月2日の米NSA勧告から連動が強まった新しいテーマ",
+   "members": [
+    "LAES",
+    "ARQQ",
+    "LSCC",
+    "RMBS",
+    "FFIV",
+    "FTNT",
+    "NET",
+    "PANW",
+    "CSCO",
+    "IBM",
+    "AKAM",
+    "ZS",
+    "CHKP",
+    "QLYS"
+   ]
+  },
+  {
+   "name": "サイバーセキュリティ（総合）",
+   "note": "細目では脆弱性管理・ID管理・端末防御などに分かれている銘柄をまとめたもの",
+   "members": [
+    "PANW",
+    "CRWD",
+    "FTNT",
+    "ZS",
+    "NET",
+    "OKTA",
+    "S",
+    "RBRK",
+    "NTSK",
+    "VRNS",
+    "QLYS",
+    "TENB",
+    "SAIL",
+    "RPD",
+    "CHKP",
+    "RDWR",
+    "TLS",
+    "OSPN",
+    "CVLT",
+    "ATEN"
+   ]
+  },
+  {
+   "name": "ネオクラウド・AIデータセンター",
+   "note": "GPUを貸す会社と、AI向けに転換した元マイナー",
+   "members": [
+    "CRWV",
+    "NBIS",
+    "IREN",
+    "CIFR",
+    "WULF",
+    "APLD",
+    "HUT",
+    "CORZ",
+    "SHAZ",
+    "GLXY",
+    "KEEL",
+    "IOND",
+    "BRUN",
+    "WYFI",
+    "CSQR",
+    "RIOT",
+    "CLSK",
+    "BTDR",
+    "MARA"
+   ]
+  },
+  {
+   "name": "AIメモリ・ストレージ",
+   "note": "HBM・NAND・HDDと、その周辺",
+   "members": [
+    "MU",
+    "SNDK",
+    "WDC",
+    "STX",
+    "P",
+    "PENG",
+    "RMBS"
+   ]
+  },
+  {
+   "name": "AI光通信・接続",
+   "note": "データセンター内外をつなぐ光部品・接続用チップ・通信機器",
+   "members": [
+    "LITE",
+    "COHR",
+    "CIEN",
+    "AAOI",
+    "VIAV",
+    "POET",
+    "LPTH",
+    "GLW",
+    "FN",
+    "MTSI",
+    "SMTC",
+    "CRDO",
+    "ALAB",
+    "ANET",
+    "MRVL",
+    "AXTI",
+    "TSEM"
+   ]
+  },
+  {
+   "name": "データセンター電源・自家発電",
+   "note": "発電機・燃料電池・変圧器・配電",
+   "members": [
+    "GEV",
+    "BE",
+    "FPS",
+    "INIO",
+    "EROC",
+    "SEI",
+    "FCEL",
+    "PSIX",
+    "POWL",
+    "VRT",
+    "ETN",
+    "HUBB",
+    "NVT",
+    "CAT",
+    "CMI",
+    "GNRC",
+    "VICR"
+   ]
+  },
+  {
+   "name": "データセンター冷却",
+   "note": "液冷・空調",
+   "members": [
+    "VRT",
+    "MOD",
+    "NVT",
+    "FIX",
+    "AAON",
+    "MAIR",
+    "JCI",
+    "TT",
+    "CARR"
+   ]
+  },
+  {
+   "name": "データセンター建設・電設工事",
+   "note": "電気工事・設備工事・送電線",
+   "members": [
+    "FIX",
+    "EME",
+    "PWR",
+    "MTZ",
+    "PRIM",
+    "MYRG",
+    "IESC",
+    "STRL",
+    "AGX",
+    "DY",
+    "ECG",
+    "MWH",
+    "LGN"
+   ]
+  },
+  {
+   "name": "電力半導体・800V",
+   "note": "データセンターの高電圧化で使う電源用の半導体",
+   "members": [
+    "NVTS",
+    "WOLF",
+    "ON",
+    "MPWR",
+    "POWI",
+    "VICR",
+    "AOSL",
+    "ALGM"
+   ]
+  },
+  {
+   "name": "AIデータ基盤ソフト",
+   "note": "AIが使うデータの保管・検索・監視",
+   "members": [
+    "SNOW",
+    "MDB",
+    "DDOG",
+    "DT",
+    "ESTC",
+    "NET",
+    "NTNX",
+    "GTLB"
+   ]
+  },
+  {
+   "name": "フィジカルAI・ヒューマノイド",
+   "note": "人型ロボット、倉庫ロボット、センサー、工場の自動化",
+   "members": [
+    "AGLT",
+    "TSLA",
+    "SERV",
+    "SYM",
+    "TER",
+    "OUST",
+    "AEVA",
+    "ROK",
+    "CGNX",
+    "AMBA",
+    "MBLY",
+    "NOVT",
+    "ALNT",
+    "INDI",
+    "PDYN"
+   ]
+  },
+  {
+   "name": "宇宙",
+   "note": "打ち上げ・衛星通信・衛星観測・月面をまとめたもの",
+   "members": [
+    "SPCX",
+    "RKLB",
+    "ASTS",
+    "LUNR",
+    "FLY",
+    "VOYG",
+    "RDW",
+    "PL",
+    "BKSY",
+    "HAWK",
+    "SATL",
+    "ECHO",
+    "VSAT",
+    "YSS",
+    "SPCE",
+    "SPIR",
+    "SIDU"
+   ]
+  },
+  {
+   "name": "ドローン・無人機",
+   "note": "軍用・産業用の無人機と部品",
+   "members": [
+    "AVAV",
+    "KTOS",
+    "ONDS",
+    "RCAT",
+    "UMAC",
+    "AVEX",
+    "SWMR",
+    "DRS",
+    "KRMN"
+   ]
+  },
+  {
+   "name": "航空エンジン・整備",
+   "note": "エンジン部品・補修・特殊合金",
+   "members": [
+    "GE",
+    "HWM",
+    "TDG",
+    "HEI",
+    "FTAI",
+    "SARO",
+    "LOAR",
+    "AIR",
+    "VSEC",
+    "ATI",
+    "CRS",
+    "WWD"
+   ]
+  },
+  {
+   "name": "重要鉱物・レアアース",
+   "note": "レアアース・タングステン・アンチモン・リチウムなど、中国依存の強い鉱物",
+   "members": [
+    "MP",
+    "USAR",
+    "CRML",
+    "ALM",
+    "UAMY",
+    "TMC",
+    "NB",
+    "IDR",
+    "PPTA",
+    "LAC",
+    "ALB",
+    "IE"
+   ]
+  },
+  {
+   "name": "原子力・SMR・ウラン",
+   "note": "小型炉・燃料・ウラン鉱山",
+   "members": [
+    "OKLO",
+    "SMR",
+    "NNE",
+    "XE",
+    "BWXT",
+    "LEU",
+    "UEC",
+    "UROY",
+    "ASPI"
+   ]
+  },
+  {
+   "name": "量子コンピューター",
+   "note": "量子計算機の本体と周辺",
+   "members": [
+    "IONQ",
+    "RGTI",
+    "QBTS",
+    "QUBT",
+    "INFQ",
+    "QNT",
+    "XNDU",
+    "PSQL"
+   ]
+  },
+  {
+   "name": "ステーブルコイン・トークン化",
+   "note": "デジタルドル、証券のトークン化、暗号資産の取引所",
+   "members": [
+    "CRCL",
+    "COIN",
+    "HOOD",
+    "FIGR",
+    "SECZ",
+    "GLXY",
+    "BLSH",
+    "BKKT"
+   ]
+  },
+  {
+   "name": "暗号資産の保有会社",
+   "note": "ビットコインなどを会社の資産として持つ銘柄",
+   "members": [
+    "MSTR",
+    "BMNR",
+    "ASST",
+    "SBET",
+    "PURR",
+    "CYPH"
+   ]
+  },
+  {
+   "name": "BNPL・AI融資",
+   "note": "後払い・AI審査の融資・ネット銀行",
+   "members": [
+    "AFRM",
+    "UPST",
+    "SEZL",
+    "DAVE",
+    "KLAR",
+    "SOFI",
+    "PGY",
+    "CHYM",
+    "ENVA",
+    "OPFI"
+   ]
+  },
+  {
+   "name": "AI創薬",
+   "note": "AIで薬の候補を探す会社、医療データ",
+   "members": [
+    "TEM",
+    "RXRX",
+    "ABSI",
+    "SDGR",
+    "CERT",
+    "ABCL"
+   ]
+  },
+  {
+   "name": "タンカー",
+   "note": "原油・石油製品の輸送船。細目の「海運」にはコンテナ船なども入っている",
+   "members": [
+    "FRO",
+    "DHT",
+    "INSW",
+    "STNG",
+    "TNK",
+    "NAT",
+    "ECO",
+    "ASC"
+   ]
+  }
+ ]
+}

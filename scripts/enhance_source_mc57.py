@@ -423,6 +423,11 @@ def main() -> int:
         text = stage_map.run(text, frame, html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"stage map skipped: {exc!r}", flush=True)
+    try:  # Themes tab: 横断テーマ (PQC, neoclouds, space ...; display only; uses the stages above)
+        import cross_themes
+        text = cross_themes.run(text, frame, html_path.resolve().parent, args.session, Path(args.themes))
+    except Exception as exc:
+        print(f"cross themes skipped: {exc!r}", flush=True)
     try:  # Narrative tab: fixed story ledger, price-only stages, Positions x stories (display + ledger only)
         import narrative_tab
         text = narrative_tab.run(text, html_path.resolve().parent, args.session)

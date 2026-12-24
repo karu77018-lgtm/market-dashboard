@@ -143,6 +143,11 @@ def apply(text: str, root: Path) -> str:
         text = stage_map.rerender(text, root)
     except Exception as exc:
         print(f"stage map skipped: {exc!r}", flush=True)
+    try:  # Themes tab: 横断テーマ, redrawn from the stored state (display only)
+        import cross_themes
+        text = cross_themes.rerender(text, root)
+    except Exception as exc:
+        print(f"cross themes skipped: {exc!r}", flush=True)
     try:  # notice when an added card missed the latest close
         import display_health
         text = display_health.apply(text, root)

@@ -826,6 +826,8 @@ def main() -> int:
     dump(data / "mktcap.json", mktcap)
 
     theme = json.loads((root / "seed" / "theme_membership_2026-09-16.json").read_text(encoding="utf-8"))
+    from cross_themes import apply_overrides
+    theme = apply_overrides(theme, root)
     theme["session_date"], theme["generated_at"] = target, generated_at
     dump(data / "theme_membership.json", theme)
 
