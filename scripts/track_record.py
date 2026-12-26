@@ -8,7 +8,7 @@ Ledger (track-record/signals.json, committed with the page and archived):
   empty list; a later good run of the same session becomes the first record.
   Later different lists only update ``latest`` / ``revisions``.
   ``blocked`` (from 2026-12-17) keeps the 条件OKだが買わない rows of the same first
-  publication with the reason (週足SARベア / HL寄り / 地合い停止); ``regime_only`` marks a
+  publication with the reason (週足SARベア / HL寄り / 決算が近い / 地合い停止); ``regime_only`` marks a
   name that was a 本命 except for the 新規停止.  Sessions before that were filled once
   from the published page history (``blocked_source``).
 * trades["day:TICKER"]: the execution state of every frozen 本命, advanced one
@@ -92,7 +92,7 @@ WAIT_ROW_RE = re.compile(r'<div class="sw-w" data-tkone="([^"]+)">(.*?)(?=<div c
 def published_blocked(text: str) -> list[dict]:
     """The 条件OKだが買わない rows of the swing card, each with why it was not bought.
 
-    why: 週足SARベア / HL寄り (the row's own chips) and 地合い停止 (the card's regime is not on,
+    why: 週足SARベア / HL寄り / 決算が近い (the row's own chips) and 地合い停止 (the card's regime is not on,
     or the guard is on).  regime_only=True marks a row that is a 本命 in every other respect
     and was held back only by the 新規停止 (e.g. MRNA on 2026-12-08)."""
     start = text.find('id="mc57-swing-screener"')
@@ -106,7 +106,7 @@ def published_blocked(text: str) -> list[dict]:
     rows = []
     for t, body in WAIT_ROW_RE.findall(m.group(0)):
         chips = re.sub(r"<[^>]+>", " ", body)
-        why = [w for w in ("週足SARベア", "HL寄り") if w in chips]
+        why = [w for w in ("週足SARベア", "HL寄り") if w in chips] + (["決算が近い"] if 'data-er="near"' in body else [])
         rows.append({"t": t.strip().upper(), "why": why + (["地合い停止"] if stopped else []),
                      "regime_only": bool(stopped and not why)})
     return rows

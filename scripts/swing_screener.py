@@ -40,6 +40,8 @@ from swing_allocation import GUARD_MA, GUARD_STOCK, GUARD_TS  # noqa: E402
 from swing_allocation import (EFFECTIVE_DATE, MAX_NAMES, RULE_ID, SIZE_FROM, SIZE_LABEL,  # noqa: E402
                               SIZE_LOOKBACK, WEIGHT_BASE, WEIGHT_NEAR_HIGH, entry_weight, weight_text,
                               SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
+from earnings_gate import chip as _er_chip  # noqa: E402
+from swing_allocation import ER_DAYS  # noqa: E402
 from backtest_summary import CURRENT as BT, PERIOD as BT_PERIOD, RECHECK_SHORT  # noqa: E402
 
 CARD_ID = "mc57-swing-screener"
@@ -358,8 +360,8 @@ def hl_side(r: dict) -> bool:
 
 
 def buyable(r: dict) -> bool:
-    """本命: all rule conditions met (caller) x weekly SAR bull x not in the HL-side zone."""
-    return bool(r.get("sar_up")) and not hl_side(r)
+    """本命: all rule conditions met (caller) x weekly SAR bull x not in the HL-side zone x no report within 7 sessions."""
+    return bool(r.get("sar_up")) and not hl_side(r) and not r.get("er_block")
 
 
 def good_leader_ok(r: dict) -> bool:
@@ -852,8 +854,8 @@ def _ch(v: float) -> str:
     return f'<span class="sw-ch {"up" if v >= 0 else "dn"}">{_p(v)}</span>'
 
 
-def _chips(r: dict, extra: str = "") -> str:
-    out = []
+def _chips(r: dict, extra: str = "", er: bool = False) -> str:
+    out = [_er_chip(r, er)]
     if r.get("sar_up") is not None:
         t = tier(r)
         out.append(f'<span class="sw-c tier t{t}">優先{t}</span>')
@@ -1032,13 +1034,13 @@ def card_html(result: dict) -> str:
     tile = lambda cls, r, inner: f'<div class="sw-t{cls}" data-tkone="{e(r["ticker"])}">{inner}</div>'
     miss = lambda r: "".join(f'<span class="sw-c need">{e(_need(m, r))}</span>' for m in r["missing"])
     best_body = "".join(
-        tile("", r, _top(r, _rs_box(r)) + _chips(r) + _struct_line(r) + _levels(r) + _opt_line(r) + _foot(r))
+        tile("", r, _top(r, _rs_box(r)) + _chips(r, er=True) + _struct_line(r) + _levels(r) + _opt_line(r) + _foot(r))
         for r in best[:12]
     ) or '<div class="sw-empty">該当なし（週足SARの鮮度と形がそろうのを待つ）。</div>'
     late_body = "".join(
         tile(" late", r, _top(r, _rs_box(r))
              + _chips(r, f'<span class="sw-c">{r["lag"]}日前 {e(r["signal_date"][5:].replace("-", "/"))} '
-                         f'{_d(r["signal_close"])}から{_p(r["from_signal"])}</span>')
+                         f'{_d(r["signal_close"])}から{_p(r["from_signal"])}</span>', er=True)
              + _struct_line(r) + _levels(r) + _opt_line(r)) for r in late[:10]
     ) or '<div class="sw-empty">該当なし。</div>'
     row = lambda r, extra: (
@@ -1049,13 +1051,13 @@ def card_html(result: dict) -> str:
         row(r, f'<div class="sw-chips"><span class="sw-c tier t{tier(r)}">優先{tier(r)}</span>'
                + (f'<span class="sw-c old">{e(_wait_reason(r))}</span>' if _wait_reason(r) else "")
                + (f'<span class="sw-c {_sar_label(r)[1]}">{_sar_label(r)[0]}</span>' if _sar_label(r)[0] else "")
-               + f'{_zone(r)}</div>')
+               + f'{_er_chip(r)}{_zone(r)}</div>')
         for r in waiting
     ) + "".join(
         row(r, f'<div class="sw-chips"><span class="sw-c tier t{tier(r)}">優先{tier(r)}</span>'
                + f'<span class="sw-c">{r["lag"]}日前に成立・{_p(r["from_signal"])}</span>'
                + (f'<span class="sw-c {_sar_label(r)[1]}">{_sar_label(r)[0]}</span>' if _sar_label(r)[0] else "")
-               + '</div>')
+               + _er_chip(r) + '</div>')
         for r in late_low
     )
     def nx_tile(r: dict) -> str:
@@ -1103,9 +1105,10 @@ def card_html(result: dict) -> str:
 
     wait_block = (
         '<details class="sw-fold"><summary>'
-        f'<span>条件OKだが買わない<small>週足SARベア・HL寄り{"・地合い停止" if stopped else ""}</small></span><b>{len(waiting) + len(late_low)}</b></summary>'
+        f'<span>条件OKだが買わない<small>週足SARベア・HL寄り・決算が近い{"・地合い停止" if stopped else ""}</small></span><b>{len(waiting) + len(late_low)}</b></summary>'
         '<div class="sw-hint">全条件は満たす（または1〜2日前に満たした）が、週足SARがベア、またはHL→ラインの0〜50%（HL寄り）。'
-        '検証（個別株だけ・翌営業日の寄りで売買）ではこれを外すと年率24.8%→28.7%、最大DD−32.8%→−30.7%。週足SARがブルに戻るか、ラインに寄れば本命へ。</div>'
+        '検証（個別株だけ・翌営業日の寄りで売買）ではこれを外すと年率24.8%→28.7%、最大DD−32.8%→−30.7%。週足SARがブルに戻るか、ラインに寄れば本命へ。'
+        f'決算まで{ER_DAYS}日以内の銘柄も買わない（12月28日の判定から）。決算のあとも条件がそろっていれば本命に戻る。</div>'
         f'{wait_body}</details>' if waiting or late_low else "")
     summary = "".join(f'<span class="{c}">{k}<b>{n}</b></span>' for k, n, c in
                       (("本命", len(best), "on" if best else ""),
@@ -1122,7 +1125,7 @@ def card_html(result: dict) -> str:
         f'<div class="sub">{e(result["session"])} 終値基準・流動性あり{result["universe"]}銘柄から選定'
         f'{result.get("selected", 0)}銘柄。タップで銘柄詳細。</div>'
         f'<div class="sw-sum">{summary}</div>' + _regime_bar(reg) + _size_bar(reg, result["session"]) + _health_line(result.get("health"), reg)
-        + sec("本命", "全条件OK×週足SARブル×HL寄り以外・翌営業日の寄りで買い", best) + best_body
+        + sec("本命", "全条件OK×週足SARブル×HL寄り以外×決算が近くない・翌営業日の寄りで買い", best) + best_body
         + sec("まだ入れる", "1〜2日前に成立・本命と同じ条件", late) + late_body
         + sec("次の候補", "選定OK・あと少しで成立", other_watch[:15])
         + '<div class="sw-hint">並び順：優先S・A×あと1条件 → 優先B×あと1条件 → 優先S・A×あと2条件 → その他。'
@@ -1149,6 +1152,8 @@ def card_html(result: dict) -> str:
         '<b>本命</b>：全条件OK×週足SARがブル×HL寄り（HL→ラインの0〜50%）以外。'
         '個別株だけの検証（2015年1月〜2026年8月・翌営業日の寄りで売買・6銘柄×1/6・株の上限なし）で年率28.7%・最大DD−30.7%（全条件OKを全部買うと24.8%・−32.8%）。'
         '好位置・ライン直下・ライン上（伸びすぎ含む）は外すと悪化するので位置では絞らない。<br/>'
+        f'<b>決算</b>（2026年12月28日の判定から）：決算まで{ER_DAYS}日以内なら本命にせず「条件OKだが買わない」に置く。日数は営業日で、株価が決算に反応する日まで（引け後の発表なら翌日）。'
+        '日付はTradingView、未確定ならYahoo Financeとも比べて早い方。わからない時は「不明」と出すので、買う前に確認する。買い増しと売りは変えない。<br/>'
         '<b>ステージ2の時期</b>（表示だけ）：初期は1〜7週、中期は8〜21週、後期は22週以上。本命なら後期でも買う。後期で条件が足りないものは買わない（数字はRulesタブの3）。<br/>'
         '<b>優先度</b>（並び順とバッジだけ）：S 好位置×週足SAR転換0〜5週／A SAR 2〜5週（旬）／B SAR転換週・1週目・6〜8週／'
         'C SAR9週〜／D SARベア・HL構造なし。SARの鮮度や好位置で絞ると勝率は上がるが件数が減って年率は下がる（個別株だけでS・Aだけにすると年率16.5%）。'
@@ -1182,8 +1187,9 @@ LAST: dict | None = None  # the last evaluated result (same process only)
 
 
 def apply(text: str, frame: pd.DataFrame, walls_fn=None, regime: dict | None = None,
-          health: dict | None = None) -> str:
-    """Insert the card; ``walls_fn(targets, session)`` optionally adds option walls."""
+          health: dict | None = None, earn_fn=None) -> str:
+    """Insert the card; ``walls_fn(targets, session)`` optionally adds option walls,
+    ``earn_fn(tickers, session, buys)`` the next earnings dates (earnings_gate.fetch)."""
     if f'id="{CARD_ID}"' in text or SECTION not in text:
         return text
     try:
@@ -1197,6 +1203,15 @@ def apply(text: str, frame: pd.DataFrame, walls_fn=None, regime: dict | None = N
         add_stage([r for k in ("core", "late", "watch", "glead", "glead_near") for r in result.get(k) or []], frame)
     except Exception as exc:
         print(f"stage chips skipped: {exc!r}", flush=True)
+    if earn_fn is not None:  # 決算が近い銘柄は本命にしない (before the card and every reader of LAST)
+        try:
+            import earnings_gate
+            groups = [r for k in ("core", "late", "watch", "glead", "glead_near") for r in result.get(k) or []]
+            buys = {r["ticker"] for k in ("core", "late") for r in result.get(k) or []}
+            dates = earn_fn([r["ticker"] for r in groups], result["session"], buys) or {}
+            earnings_gate.mark(groups, dates, result["session"])
+        except Exception as exc:
+            print(f"earnings gate skipped: {exc!r}", flush=True)
     found: dict = {}
     if walls_fn is not None:
         seen_t: set = set()

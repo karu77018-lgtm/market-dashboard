@@ -63,6 +63,12 @@ STOCK_CAP_NOW_LABEL = "100%"
 # trades at -2R or worse 3.1 -> 0.4%.
 ADD_VC_FROM = "2026-12-28"
 ADD_MAX_VC = 0.90
+# 2026-12-28, fourth change (same rule id; publications from ER_FROM on): no new buy when the next report trades within
+# ER_DAYS sessions of the signal close (earnings_gate.py; adds and exits are unchanged).  research/earnings-gate-2026-12:
+# account 39.4 -> 39.4% a year after tax (median of 400 shifted settings); a position bought 2-7 sessions before a
+# report opened 8%+ under its entry on the report 6-13% of the time, 2-4% when bought 8+ sessions before.
+ER_FROM = "2026-12-28"
+ER_DAYS = 7
 SLEEVE_NORMAL = 0    # 2026-10-30: idle money stays cash while breakout health is 好調
 SLEEVE_V6 = 60       # publications 2026-10-13 .. 2026-10-28
 SLEEVE_V7 = 50       # publication 2026-10-29

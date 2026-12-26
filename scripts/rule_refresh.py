@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import breakout_health  # noqa: E402
 import pickup_watch  # noqa: E402
 import rules_tab  # noqa: E402
+import earnings_gate  # noqa: E402
 import swing_screener  # noqa: E402
 
 CARD_IDS = (swing_screener.CARD_ID, pickup_watch.CARD_ID, breakout_health.CARD_ID)
@@ -97,7 +98,7 @@ def regenerate(text: str, frame: pd.DataFrame, regime: dict | None, root: Path |
 
     text = breakout_health.apply_daily(text, health, regime)
     text = pickup_watch.apply(text, frame, regime=regime)
-    text = swing_screener.apply(text, frame, walls_fn=saved_walls, regime=regime, health=health)
+    text = swing_screener.apply(text, frame, walls_fn=saved_walls, regime=regime, health=health, earn_fn=earnings_gate.fetch)
     text = rules_tab.apply(text, regime=regime, health=health)
     if root is not None:
         import track_record

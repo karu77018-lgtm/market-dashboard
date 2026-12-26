@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
+from swing_allocation import (ER_DAYS, EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
                               SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
 
 # Re-export the adopted version for rule-dependent cards and publication checks.
@@ -131,6 +131,9 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         ["後期 22〜39週", "+1.07R", "22%", "82", "+0.05R"],
         ["後期 40週〜", "+0.73R", "24%", "75", "+0.31R"],
     ], num_cols=(1, 2, 3, 4))
+    earn = _table(["買った日", "決算の翌朝に−8%以下"], [
+        ["決算の2〜3日前", "13%"], ["4〜5日前", "6%"], ["6〜7日前", "8%"], ["8日以上前", "2〜4%"],
+    ], num_cols=(1,))
     adds = _table(["足す日", "値幅0.9以下", "0.9超"], [
         ["+10%", "+2.00R（44回）", "+0.52R（29回）"],
         ["+20%", "+3.02R（22回）", "−0.21R（31回）"],
@@ -156,7 +159,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         "過去の検証ではPF 2.12・年19件（本命と重なるもの除く）。本命の枠に機械的に混ぜた検証（翌営業日の寄り・10月12日までの設定）では、その設定こそ年率53.4%→53.6%だが、2021〜26年は77.9%→67.9%、個別株だけ28.7%→27.7%、余剰資金をQQQ 39.0%→36.9%と、ほかの設定ではすべて下がる（2022年の負けは浅くなるが最大DDは同じ）。上乗せが不安定なため監視のみ。"
         f"空き枠があるときに裁量で入るなら、本命と同じ売買ルールで通常スイングの{MAX_NAMES}枠に含める。形が1つ足りないものは「あと1つ」で表示",
         "<b>テーマ枠</b>：下の別枠ルール",
-        "<b>条件OKだが買わない</b>（折りたたみ）：週足SARベアかHL寄りのもの",
+        "<b>条件OKだが買わない</b>（折りたたみ）：週足SARベア、HL寄り、決算が近い（12月28日の判定から）のどれかに当てはまるもの",
     ]
     dont = [
         "3銘柄以下まで絞らない（値動きのブレと機会の減少で、かえって年率が下がる）",
@@ -170,6 +173,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         "当日・前日+3%を超えた銘柄を追わない",
         "ステージ2の後期という理由だけで本命を外さない（長く上がり続ける大勝ちを逃し、年率が下がる）。後期で条件が足りない銘柄は買わない",
         "地合い停止中に新規で買わない",
+        f"決算まで{ER_DAYS}日以内の銘柄を新規で買わない",
     ]
     li = lambda items: '<ul class="rules">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
     return (
@@ -186,10 +190,21 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         + '<div class="rnote">順位は株価$10以上・50日平均売買代金$20M以上の銘柄の中で付ける。</div>'
         '<div class="rh">2. 形（4つすべて＝全条件OK）</div>' + form
         + '<div class="rh">3. 本命＝買うもの</div>'
-        '<div class="sub">全条件OK × <b>週足SARブル</b> × <b>HL寄り（HL→ラインの0〜50%）以外</b> × 地合いOK。'
+        f'<div class="sub">全条件OK × <b>週足SARブル</b> × <b>HL寄り（HL→ラインの0〜50%）以外</b> × <b>決算まで{ER_DAYS}日以内でない</b> × 地合いOK。'
         '本命は優先度に関係なく全部買う。枠が足りない日はRS189の高い順。</div>'
         '<div class="rnote">優先度は並び順とバッジだけに使う。週足SARは0.02・0.02・0.08、その週の最終取引日（金曜。金曜が休場なら木曜）の終値で確定した週のみ。</div>'
         + tiers
+        + f'<div class="sub" style="margin-top:8px"><b>決算が近い時は買わない</b>（2026年12月28日の判定から）</div>'
+        + li([f"<b>決算まで{ER_DAYS}日以内なら、全条件OKでも買わない</b>。Positionsでは「条件OKだが買わない」に入る。決算のあとも条件がそろっていれば、本命に戻る",
+              "日数は営業日で、株価が決算に反応する日まで数える（引け後の発表なら翌日、寄り前なら当日）",
+              "買い増しと売りは変えない。持ったまま決算を迎えてよい",
+              "決算日がわからない時は「不明」と出す。買う前に自分で確認する"])
+        + earn
+        + '<div class="rnote">2015年〜2026年12月24日・翌営業日の寄り。170銘柄で、条件が2つまで足りない場面も入れた約3,100件のうち、損切りにかからず決算を迎えたもの。'
+          '決算の翌朝の寄りが買値の−8%以下だと、損切りの値段では売れない。<br>'
+          '<b>もうけを増やすルールではない</b>。口座全体の年率（設定を400通りにずらした税引き後の中央値）は、避けても避けなくても39.4%。5日なら39.3%、10日なら39.4%、14日なら38.7%。'
+          '決算前の買い増しもやめると39.2%に下がるので、買い増しは変えない。'
+          '本命だけなら7日以内は22件と少なく、平均+1.43R（ほかは+1.11R）で、近い方が悪いという結果ではない。</div>'
         + '<div class="sub" style="margin-top:8px"><b>ステージ2の時期の使い方</b>（2026-12-26から。買う条件は変えない）</div>'
         + li(["<b>本命なら、後期でも買う</b>。時期で外さない",
               "<b>後期で条件が1つでも足りなければ、買わない</b>",

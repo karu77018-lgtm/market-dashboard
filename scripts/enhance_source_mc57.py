@@ -326,7 +326,8 @@ def main() -> int:
         print(f"trend leaders skipped: {exc!r}", flush=True)
     from pickup_watch import apply as apply_pickup_watch
     text = apply_pickup_watch(text, frame, regime=regime)  # separate watch card, below the swing card
-    text = apply_swing_screener(text, frame, walls_fn=fetch_walls, regime=regime, health=health)
+    from earnings_gate import fetch as fetch_earnings
+    text = apply_swing_screener(text, frame, walls_fn=fetch_walls, regime=regime, health=health, earn_fn=fetch_earnings)
     import option_layout
     try:  # Setups card fed by the walls fetched above; display + ledger only
         text = option_layout.run(text, frame, args.session, html_path.resolve().parent, walls_fn=fetch_walls)

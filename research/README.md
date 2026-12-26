@@ -23,6 +23,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `allocation-2026-11` | (diagnostic) today's split is the highest return; after tax and costs 63.7% -> about 51% | cash control on early warnings (earlier by ~20 sessions but QQQ did better while they were on); NFCI cash rule (unstable across settings) |
 | `recheck-2026-12` | max DD of today's rule restated to about -40%; breakout health keeps its state when signals are few. Candidate recorded on the site: no new buys within 1% of QQQ's 52-week high (高値圏の目印) | ~50 rule settings, 360 本命 filters, averaged breakout health, stock cap 100% |
 | `recheck-2026-12b` | NFCI signs recounted with the values published at the time (phase check, lead alert). Yield mark added to 高値圏の目印 (recorded only) | 青の地図 and index colours as sleeve, filter or stop: about 300 variants, none kept |
+| `earnings-gate-2026-12` | 本命, Rules tab 3, `earnings_gate.py` | no new buy when the next report trades within 7 sessions: account CAGR unchanged (39.4%), fewer opens 8%+ under the entry |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at
