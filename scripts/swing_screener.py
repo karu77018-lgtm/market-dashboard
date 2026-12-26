@@ -863,6 +863,8 @@ def _chips(r: dict, extra: str = "") -> str:
         out.append('<span class="sw-c good">好位置</span>')
     if r.get("inside"):
         out.append('<span class="sw-c hl">HL構造・ライン下</span>')
+    if _stage_chip(r):
+        out.append(_stage_chip(r))
     st = r.get("streak")
     if st is not None and st > STALE_DAYS:
         out.append(f'<span class="sw-c old">選定{STALE_DAYS}日超</span>')
@@ -873,6 +875,45 @@ def _chips(r: dict, extra: str = "") -> str:
     return f'<div class="sw-chips">{"".join(out)}{extra}</div>'
 
 
+
+
+def add_stage(rows: list[dict], frame: pd.DataFrame) -> None:
+    """r["stage"] = (Weinstein stage, weeks in it), last finished week: the ステージ tab's own rule. Display only."""
+    from market_calendar import last_session_of_week
+    from stage_map import weekly_stage, weeks_in_stage
+    want = {r["ticker"] for r in rows}
+    f = frame[frame["ticker"].isin(want)].dropna(subset=["close"]).drop_duplicates(["date", "ticker"], keep="last")
+    c = f.pivot(index="date", columns="ticker", values="close").sort_index()
+    if c.empty:
+        return
+    c.index = pd.to_datetime(c.index)
+    last = pd.Timestamp(frame["date"].max())
+    week = c.resample("W-FRI").last()
+    st, _, shown = weekly_stage(week)
+    n = weeks_in_stage(st)
+    k = len(week) - 1 if last_session_of_week(last) else len(week) - 2
+    if k < 0:
+        return
+    for r in rows:
+        t = r["ticker"]
+        if t in st.columns and bool(shown[t].iloc[k]) and int(st[t].iloc[k]):
+            r["stage"] = (int(st[t].iloc[k]), int(n[t].iloc[k]))
+
+
+def stage_phase(weeks: int) -> str:
+    """Stage 2 by weeks, the same cuts as the ステージ tab (7 / 21)."""
+    return "初期" if weeks <= 7 else "中期" if weeks <= 21 else "後期"
+
+
+def _stage_chip(r: dict) -> str:
+    if not r.get("stage"):
+        return ""
+    s, n = r["stage"]
+    if s != 2:
+        return f'<span class="sw-c">ステージ{s} {n}週</span>'
+    ph = stage_phase(n)
+    cls = " fresh" if ph == "初期" else " old" if ph == "後期" and r.get("missing") else ""
+    return f'<span class="sw-c{cls}">ステージ2 {ph} {n}週</span>'
 
 
 def _good(r: dict) -> bool:
@@ -1085,7 +1126,8 @@ def card_html(result: dict) -> str:
         + sec("まだ入れる", "1〜2日前に成立・本命と同じ条件", late) + late_body
         + sec("次の候補", "選定OK・あと少しで成立", other_watch[:15])
         + '<div class="sw-hint">並び順：優先S・A×あと1条件 → 優先B×あと1条件 → 優先S・A×あと2条件 → その他。'
-          '10営業日以内に条件がそろう率と、そろった後の成績で決めた順。</div>'
+          '10営業日以内に条件がそろう率と、そろった後の成績で決めた順。'
+          '<b>ステージ2の後期（22週以上）は、条件が1つでも足りないうちは買わない</b>（赤い印）。</div>'
         + watch_body
         + sec("好位置リーダー（検討可）", f"本命の外・監視のみ（形OK {len(glead)}・あと1つ {len(glead_near)}）", gl_all)
         + '<div class="sw-hint">本命の一歩外（売買代金上位50%・RS189とRS63が上位20%・TT）で、週足SAR転換8週以内の好位置にあり、形がそろった銘柄。'
@@ -1107,6 +1149,7 @@ def card_html(result: dict) -> str:
         '<b>本命</b>：全条件OK×週足SARがブル×HL寄り（HL→ラインの0〜50%）以外。'
         '個別株だけの検証（2015年1月〜2026年8月・翌営業日の寄りで売買・6銘柄×1/6・株の上限なし）で年率28.7%・最大DD−30.7%（全条件OKを全部買うと24.8%・−32.8%）。'
         '好位置・ライン直下・ライン上（伸びすぎ含む）は外すと悪化するので位置では絞らない。<br/>'
+        '<b>ステージ2の時期</b>（表示だけ）：初期は1〜7週、中期は8〜21週、後期は22週以上。本命なら後期でも買う。後期で条件が足りないものは買わない（数字はRulesタブの3）。<br/>'
         '<b>優先度</b>（並び順とバッジだけ）：S 好位置×週足SAR転換0〜5週／A SAR 2〜5週（旬）／B SAR転換週・1週目・6〜8週／'
         'C SAR9週〜／D SARベア・HL構造なし。SARの鮮度や好位置で絞ると勝率は上がるが件数が減って年率は下がる（個別株だけでS・Aだけにすると年率16.5%）。'
         '週足SARは0.02・0.02・0.08、確定した週足のみ。<br/>'
@@ -1150,6 +1193,10 @@ def apply(text: str, frame: pd.DataFrame, walls_fn=None, regime: dict | None = N
         return text
     result["regime"] = regime
     result["health"] = health
+    try:  # ステージ2の初期・中期・後期 on the tiles (display only; no rule reads it)
+        add_stage([r for k in ("core", "late", "watch", "glead", "glead_near") for r in result.get(k) or []], frame)
+    except Exception as exc:
+        print(f"stage chips skipped: {exc!r}", flush=True)
     found: dict = {}
     if walls_fn is not None:
         seen_t: set = set()

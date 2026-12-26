@@ -205,7 +205,7 @@ def section_html(st: dict) -> str:
               '<p>13週後の値上がり率が、同じ週の全銘柄平均をどれだけ上回ったか（平均）</p><table><tr><th>ステージ</th><th>2015〜26年</th><th>2015〜20年</th><th>2021〜26年</th></tr>'
               + rows + "</table>",
               "株価$10以上・売買代金$20M以上の銘柄で計算。今も上場している銘柄だけなので、上場廃止になった銘柄は含みません。"
-              "前半・後半とも向きがそろったのは「上昇」のプラスと「下落」のマイナスだけです。売買の合図ではなく、どこに銘柄が集まっているかを見る表示です。売買はPositionsタブのルールで判断します。")
+              "前半・後半とも向きがそろったのは「上昇」のプラスと「下落」のマイナスだけです。売買の合図ではなく、どこに銘柄が集まっているかを見る表示です。売買はPositionsタブのルールで判断します。上昇の初期・中期・後期をスイングの本命でどう使うかは、Rulesタブの「3. 本命」にあります。")
     pop = ('<div id="sg-pop" hidden><div class="sg-box" role="dialog" aria-modal="true" aria-labelledby="sg-pt"><div class="sg-ph"><b id="sg-pt"></b><span id="sg-ps"></span>'
            '<button type="button" id="sg-px">閉じる</button></div><dl id="sg-pd"></dl><svg id="sg-pv" role="img" aria-label="週終値と30週線"></svg><p class="sg-sub" id="sg-pl"></p>'
            '<p id="sg-pn"></p><button type="button" id="sg-pm">日足など詳しく見る</button></div></div>')
