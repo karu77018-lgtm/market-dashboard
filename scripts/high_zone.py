@@ -1,4 +1,5 @@
-"""高値圏・金利の目印 (display and record only; the 本命 rule and the slots are unchanged).
+"""高値圏・金利の目印 (display and record only).  Since the 2026-12-28 publication the first-buy size also looks at QQQ's
+distance from its high (swing_allocation.entry_weight, 2%); this card keeps tracking the stricter "no new buys" idea.
 
 Study (research/recheck-2026-12): in the production rule replayed over 2015-01..2026-12-21, not opening new positions
 on days when QQQ closes within 1% of its 52-week closing high gave 69.5% -> 71.7% a year and, for the stocks alone,
@@ -131,7 +132,7 @@ def card_html(state: dict) -> str:
     today = state["today"]
     if lit:
         lead += ('<div class="hz-p">どちらか1つでも点灯しているので、この案なら<b>新規を見送る日</b>です。'
-                 + (f'今日の本命{len(today)}件（{e("・".join(today))}）はルールどおり買いの対象のまま、印だけ付けて記録します。'
+                 + (f'今日の本命{len(today)}件（{e("・".join(today))}）はルールどおり買いの対象のまま、印だけ付けて記録します（QQQが2%以内の日は初回を1/12に小さくするのが今のルール）。'
                     if today else '今日の本命はありません。') + '</div>')
     else:
         lead += ('<div class="hz-p">この案で新規を見送る日ではありません（200日線の下での新規停止など、今のルールはそのまま）。</div>')
@@ -154,9 +155,9 @@ def card_html(state: dict) -> str:
             + '<div class="hz-p">「どちらか」は、判定が1日遅れても72.6%、効いた上位3回を除いても70.6%で、今のルール以上でした。'
               '資産全体の最大DDは−39.7%のまま変わりません（主因はTQQQルール枠）。</div>'
             + '<div class="hz-p">ただし、2015〜20年の上乗せは年1.3ptだけで、2017年は84%→65%に悪化し、地合いOKの日の約半分で新規が止まります。'
-              '千通り以上試した中の1つなので、偶然の分もあります。だからルールには入れず、実際の結果を記録して確かめます。</div>'
+              '千通り以上試した中の1つなので、偶然の分もあります。だから見送りはルールに入れず、実際の結果を記録して確かめます。2026年12月28日の判定からは、見送る代わりにQQQが高値2%以内の日の初回を1/12に小さくしています（Rulesタブ4）。</div>'
             + '<div class="hz-p hz-mut">金利の線は、米10年金利の20営業日の変化が過去3年（756営業日）の上位20%に入る水準。'
-              '表示と記録だけで、本命の選び方・枠・手仕舞いは変えません（research/recheck-2026-12・recheck-2026-12b）。</div>')
+              'この目印そのものは表示と記録だけで、本命の選び方・枠・手仕舞いは変えません（research/recheck-2026-12・recheck-2026-12b）。</div>')
     raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     return (f'<div class="card hz-card" id="{CARD_ID}">'
             + fold.card("high-zone", '<h2>高値圏・金利の目印<span class="h2en">High Zone &amp; Rates (tracking)</span></h2>', e(key), body)

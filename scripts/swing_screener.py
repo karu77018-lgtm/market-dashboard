@@ -37,7 +37,8 @@ import numpy as np
 import pandas as pd
 
 from swing_allocation import GUARD_MA, GUARD_STOCK, GUARD_TS  # noqa: E402
-from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, INITIAL_WEIGHT, MAX_NAMES, RULE_ID,  # noqa: E402
+from swing_allocation import (EFFECTIVE_DATE, MAX_NAMES, RULE_ID, SIZE_FROM, SIZE_LABEL,  # noqa: E402
+                              SIZE_LOOKBACK, WEIGHT_BASE, WEIGHT_NEAR_HIGH, entry_weight, weight_text,
                               SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL)
 from backtest_summary import CURRENT as BT, PERIOD as BT_PERIOD, RECHECK_SHORT  # noqa: E402
 
@@ -73,7 +74,7 @@ MIN_ABOVE_LOW = 1.0
 LOW_FROM = "2026-11-27"
 LOW_CHECK = "安値から+100%以上"
 STOP = 0.08
-CORE_RISK = INITIAL_WEIGHT * STOP
+CORE_RISK = WEIGHT_BASE * STOP
 EP_RISK = 0.005
 PEER_K = 15
 PEER_WINDOW = 120
@@ -264,7 +265,8 @@ def regime_from_market(path, session: str | None = None) -> dict | None:
         return None
     closes = [v for _, v in pairs]
     ma = sum(closes[-REGIME_MA:]) / REGIME_MA
-    out = {"on": closes[-1] > ma, "close": closes[-1], "ma": ma, "date": pairs[-1][0]}
+    out = {"on": closes[-1] > ma, "close": closes[-1], "ma": ma, "date": pairs[-1][0],
+           "dist": closes[-1] / max(closes[-SIZE_LOOKBACK:]) - 1}  # against the 52-week closing high (first-buy size)
     out.update(guard_state(Path(path), pairs))
     return out
 
@@ -335,6 +337,18 @@ def _regime_bar_base(reg: dict | None) -> str:
                 f'{_p(gap)}上。新規エントリー可</div>')
     return (f'<div class="sw-reg off"><b>地合い：新規停止</b>　QQQ {_d(reg["close"])} が200日線 {_d(reg["ma"])} を'
             f'{_p(gap)}下回っています。本命は出さず、持ち株は通常どおり手仕舞いのルールで管理。次の候補は監視を続ける</div>')
+
+
+def _size_bar(reg: dict | None, session: str) -> str:
+    """Today's first-buy size (from the SIZE_FROM publication on; before it, what the next one will use)."""
+    dist = (reg or {}).get("dist")
+    if dist is None:
+        return ""
+    w = entry_weight(max(session, SIZE_FROM), dist)
+    near = w == WEIGHT_NEAR_HIGH
+    lead = "" if session >= SIZE_FROM else "12/28の判定から："
+    return (f'<div class="sw-size"><b>{lead}初回の大きさ 総資産の{weight_text(w)}</b>　QQQは52週高値から{_p(dist)}'
+            f'（{"2%以内なので小さく買う" if near else "2%より下なので大きく買う"}）</div>')
 
 
 def hl_side(r: dict) -> bool:
@@ -747,6 +761,7 @@ STYLE = """
 #mc57-swing-screener .sw-c.fresh{background:#e3f1e7;color:#1f6b3f;border:1px solid #9fcdb0}
 #mc57-swing-screener .sw-c.fresh0{background:#f3ecd6;color:#6b5a1e}
 #mc57-swing-screener .sw-reg{font-size:11.5px;border-radius:8px;padding:6px 9px;margin:0 0 8px;line-height:1.5}
+#mc57-swing-screener .sw-size{font-size:11.5px;border-radius:8px;padding:6px 9px;margin:0 0 8px;line-height:1.5;background:#ecebe6;color:#46443d}
 #mc57-swing-screener .sw-reg.on{background:#e3f1e7;color:#1f6b3f}
 #mc57-swing-screener .sw-reg.off{background:#f6e3dc;color:#8a2f1d;border:1px solid #e3b4a3}
 #mc57-swing-screener .sw-reg.na{background:#ecebe6;color:#6f6c62}
@@ -1059,12 +1074,13 @@ def card_html(result: dict) -> str:
     return (
         f'<div class="card" id="{CARD_ID}" data-source-improvement="swing-screener" data-rule="{RULE_ID}"'
         f' data-session="{e(result["session"])}" data-regime="{"unknown" if not reg else ("on" if reg.get("on") else "off")}"'
-        f' data-guard="{"on" if reg and reg.get("guard") else "off"}">'
+        f' data-guard="{"on" if reg and reg.get("guard") else "off"}"'
+        + (f' data-size="{entry_weight(result["session"], (reg or {}).get("dist")):.6f}">' if result["session"] >= SIZE_FROM else '>') +
         '<div class="chd"><h2>スイング候補（新ルール）<span class="h2en">Swing Screener</span></h2>'
         f'<div class="chd-now" style="color:#23824d"><b>{len(best)}</b><span>本命</span></div></div>'
         f'<div class="sub">{e(result["session"])} 終値基準・流動性あり{result["universe"]}銘柄から選定'
         f'{result.get("selected", 0)}銘柄。タップで銘柄詳細。</div>'
-        f'<div class="sw-sum">{summary}</div>' + _regime_bar(reg) + _health_line(result.get("health"), reg)
+        f'<div class="sw-sum">{summary}</div>' + _regime_bar(reg) + _size_bar(reg, result["session"]) + _health_line(result.get("health"), reg)
         + sec("本命", "全条件OK×週足SARブル×HL寄り以外・翌営業日の寄りで買い", best) + best_body
         + sec("まだ入れる", "1〜2日前に成立・本命と同じ条件", late) + late_body
         + sec("次の候補", "選定OK・あと少しで成立", other_watch[:15])
@@ -1096,7 +1112,7 @@ def card_html(result: dict) -> str:
         '週足SARは0.02・0.02・0.08、確定した週足のみ。<br/>'
         '<b>次の候補の並び</b>：監視した日から10営業日以内に全条件がそろう率×そろった後の成績で、'
         '優先S・A×あと1条件 → B×あと1 → S・A×あと2 → その他。残り条件数は「あと1かどうか」だけが効く。<br/>'
-        f'<b>売買</b>：通常スイング最大{MAX_NAMES}銘柄・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。最初は総資産の{INITIAL_LABEL}を買い、−8%で損切り（初回のリスクは総資産の{CORE_RISK:.1%}、窓開け・スリッページを除く）。'
+        f'<b>売買</b>：通常スイング最大{MAX_NAMES}銘柄・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。最初は総資産の{SIZE_LABEL}を買い（12月28日の判定から。それまでは1/6）、−8%で損切り（初回のリスクは総資産の{WEIGHT_NEAR_HIGH * STOP:.1%}〜{CORE_RISK:.1%}、窓開け・スリッページを除く）。'
         '終値が買値+10%に届いたら翌営業日の寄りで同額、+20%でもう一度同額を買い増し（1銘柄の上限は資金の40%）。安値21EMAを割って引けたら翌営業日の寄りで手仕舞い。'
         '<b>利益保護</b>：終値が買ってからの最高値の−15%を下回ったら翌営業日の寄りで手仕舞い。'
         '<b>守りモード</b>は2026-10-29で廃止（条件を動かすと効果が五分五分だったため）。'

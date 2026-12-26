@@ -30,8 +30,19 @@ share from 50% down to 0% kept the CAGR flat and the max DD fell steadily.
 RULE_ID = "swing-v6-max6-cap80-sleeve60"
 PREVIOUS_RULE_IDS = ("swing-v5-max6-tqqq-sleeve",)  # same sizing; a running model continues under v6
 MAX_NAMES = 6
-INITIAL_WEIGHT = 1 / 6
+INITIAL_WEIGHT = 1 / 6  # publications before SIZE_FROM
 INITIAL_LABEL = "1/6（約16.7%）"
+# 2026-12-28 (same rule id; publications from the SIZE_FROM session on): the first buy depends on QQQ at the
+# signal close.  Within 2% of its 52-week closing high -> 1/12, otherwise 20%.  Everything else is unchanged.
+# Local next-open study (research/entry-size-2026-12, 2015-01..2026-12-24, 0.1% a side): stocks alone
+# 22.5% -> 25.5% a year, max DD -27.0 -> -23.8 (2015-20 6.1 -> 6.8, 2021-26 41.5 -> 47.6); with the sleeve
+# 71.3 -> 76.2%, max DD unchanged (-39.7 -> -39.5).  Cuts 1-2.5% hold, 3% is worse than 1/6.
+SIZE_FROM = "2026-12-28"
+SIZE_CUT = 0.02
+SIZE_LOOKBACK = 252
+WEIGHT_NEAR_HIGH = 1 / 12
+WEIGHT_BASE = 0.20
+SIZE_LABEL = "20%（QQQが52週高値から2%以内の日は1/12＝約8.3%）"
 STOCK_CAP = 0.80
 STOCK_CAP_LABEL = "80%"
 SLEEVE_NORMAL = 0    # 2026-10-30: idle money stays cash while breakout health is 好調
@@ -60,6 +71,22 @@ GUARD_TS = 0.95
 GUARD_MA = 50
 GUARD_STOCK = 0.40
 TRAIL = 0.15
+
+
+def entry_weight(session: str | None, dist: float | None) -> float:
+    """First-buy share of total equity for a 本命 published after ``session``.
+
+    ``dist`` is QQQ's close against its highest close of the last 252 sessions (0 at the high, -0.05 = 5% under).
+    Unknown -> the small size (never buy bigger on missing data)."""
+    if session and str(session) < SIZE_FROM:
+        return INITIAL_WEIGHT
+    if dist is None or not dist < -SIZE_CUT:
+        return WEIGHT_NEAR_HIGH
+    return WEIGHT_BASE
+
+
+def weight_text(w: float) -> str:
+    return "1/12（約8.3%）" if abs(w - 1 / 12) < 1e-9 else "1/6（約16.7%）" if abs(w - 1 / 6) < 1e-9 else f"{w * 100:g}%"
 
 
 def normal_share(session: str | None) -> int:

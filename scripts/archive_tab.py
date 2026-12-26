@@ -16,11 +16,11 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-from swing_allocation import EFFECTIVE_DATE, INITIAL_LABEL, INITIAL_WEIGHT, MAX_NAMES, STOCK_CAP_LABEL
+from swing_allocation import EFFECTIVE_DATE, INITIAL_WEIGHT, MAX_NAMES, SIZE_LABEL, STOCK_CAP_LABEL
 
 ARCHIVE_ID = "t-port"          # the former Core 12 section; id kept for its scripts
 INTRO_ID = "archive-intro"
-INTRO_MARK = f"現行の通常スイングは最大{MAX_NAMES}銘柄・初回は総資産の{INITIAL_LABEL}・個別株は総資産の{STOCK_CAP_LABEL}まで。"  # legacy_archive refreshes old intros
+INTRO_MARK = f"現行の通常スイングは最大{MAX_NAMES}銘柄・初回は総資産の{SIZE_LABEL}・個別株は総資産の{STOCK_CAP_LABEL}まで。"  # legacy_archive refreshes old intros
 TAB_LABEL = "アーカイブ"
 
 # Cards (h2 prefix) moved out of Setups: the old weekly 30WMA rule.
@@ -42,7 +42,7 @@ INTRO = (
     'TQQQはRulesタブ9の「TQQQルール」（余剰資金の置き先）に移行。振り返り・比較用に表示だけ残しています。売買には使いません。</div>'
     '<details class="cxpl"><summary>停止の根拠（2015〜2026年の過去検証）</summary><div class="cxpl-b">'
     f'{INTRO_MARK}適用は{EFFECTIVE_DATE}。<br/>'
-    '<b>今のルール</b>（最大6銘柄×1/6・個別株は総資産の80%まで・余剰資金はブレイク成功度が好調なら0%、不調なら100%をTQQQルール枠）：成績はRulesタブ「成績」。<br/>'
+    '<b>今のルール</b>（最大6銘柄・初回は12月28日の判定から高値圏1/12、ほかは20%、それまで一律1/6・個別株は総資産の80%まで・余剰資金はブレイク成功度が好調なら0%、不調なら100%をTQQQルール枠）：成績はRulesタブ「成績」。<br/>'
     '<b>10月13〜28日のルール</b>（同じ銘柄数と上限・余剰資金の60%をTQQQルール枠）：v6決定時（10/13）は年率55.0%・最大下落−35.9%（2015年1月〜2026年8月・翌営業日の寄りで売買）。10/18に大底フル・守りモード・利益保護・成功度の戻り線を加えて手元で再計算すると年率68.3%・最大下落−39.4%（2015年1月〜2026年10月16日）<br/>'
     '<b>株の上限なし・枠50%</b>（2026年10月12日まで）：年率53.4%・最大下落−36.3%（同じ計算）<br/>'
     '<b>5銘柄×20%</b>（2026年10月9〜12日に採用、撤回）：年率52.3%・最大下落−36.9%（同じ計算・株の上限なし）<br/>'

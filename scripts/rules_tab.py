@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, INITIAL_WEIGHT, MAX_NAMES, RULE_ID,
+from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
                               SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL)
 
 # Re-export the adopted version for rule-dependent cards and publication checks.
@@ -128,7 +128,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
     trade = _table(["場面", "やること"], [
         ["同時保有", f"通常スイング最大{MAX_NAMES}銘柄（テーマ枠は別枠3銘柄、合計最大{MAX_NAMES + 3}）"],
         ["株の上限", f"個別株の合計は総資産の{STOCK_CAP_LABEL}まで。超える新規・買い増しはしない（届く分だけ買う）。超えても売って減らしはしない"],
-        ["サイズ", f"最初は総資産の{INITIAL_LABEL}。損切り8%なので初回のリスクは総資産の{INITIAL_WEIGHT * 8:.1f}%（窓開け・スリッページを除く）"],
+        ["サイズ", f"最初は総資産の{SIZE_LABEL}。判定日の引けのQQQで決め、買い増しも同じ額。損切り8%なので初回のリスクは総資産の{WEIGHT_NEAR_HIGH * 8:.1f}〜{WEIGHT_BASE * 8:.1f}%（窓開け・スリッページを除く）。2026年12月28日の判定から（それまでは一律1/6）"],
         ["買い", "本命が出た翌営業日の寄り付き（本命は引けの後に公開するため）"],
         ["損切り", "買値−8%（窓を開けて下回ったら始値）"],
         ["買い増し", "終値が買値+10%に届いたら翌営業日の寄りで同額、+20%でもう一度同額。1銘柄の上限は資金の40%"],
@@ -149,7 +149,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
     ]
     dont = [
         "3銘柄以下まで絞らない（値動きのブレと機会の減少で、かえって年率が下がる）",
-        f"1銘柄目を大きくしない（5銘柄×20%は年率{ALT['5銘柄×20%'][0]}%で6銘柄×1/6の{V6['cagr']}%より低い。10/13時点の計算。10銘柄×10%まで薄めても{ALT['10銘柄×10%'][0]}%に下がる）",
+        f"QQQが高値圏（2%以内）の日に大きく買わない。一律で大きくもしない（5銘柄×20%は年率{ALT['5銘柄×20%'][0]}%で6銘柄×1/6の{V6['cagr']}%より低い。10/13時点の計算。10銘柄×10%まで薄めても{ALT['10銘柄×10%'][0]}%に下がる）",
         f"枠外の現金をゼロにしない（枠100%は年率{ALT['株は80%まで・枠100%（枠外の現金なし）'][0]}%と高いが最大DDが{_n(ALT['株は80%まで・枠100%（枠外の現金なし）'][1])}%まで深くなる）",
         "優先度で買う・買わないを決めない（S・Aだけに絞ると件数が減って年率が大きく落ちる）",
         "ピボットから伸びた銘柄も外さない（外すとDDは浅くなるが年率が下がる）",
@@ -162,7 +162,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
     return (
         f'<div class="card" id="rules-card" data-rule="{RULE_ID}"><h2>スイングルール（新ルール） <span class="h2en">Swing Rules</span></h2>'
         '<div class="sub" style="color:#467ed6">売買代金トップの中から一番強い銘柄を、形がそろった翌営業日の寄りで買う。'
-        f'最大{MAX_NAMES}銘柄・初回は総資産の{INITIAL_LABEL}・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。損は−8%で切り、勝ちは+10%・+20%で買い増して安値21EMAを割るまで伸ばす。毎日の候補はPositionsタブ「スイング候補」。</div>'
+        f'最大{MAX_NAMES}銘柄・初回は総資産の{SIZE_LABEL}・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。損は−8%で切り、勝ちは+10%・+20%で買い増して安値21EMAを割るまで伸ばす。毎日の候補はPositionsタブ「スイング候補」。</div>'
         + _regime_line(regime) + _health_line(health, regime)
         + '<div class="rh">0. 地合い</div>'
         '<div class="sub">QQQが200日線より上の日だけ新規で買う。割れている日は新規停止（持ち株は通常の手仕舞いルールのまま）。</div>'
@@ -219,7 +219,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         + _soxl_memo()
         + '<div class="rh">やらないこと</div>' + li(dont)
         + '<div class="rh">成績（単年）</div>'
-        f'<div class="rnote">最大{MAX_NAMES}銘柄・初回{INITIAL_LABEL}のルールでの検証。個別株＝個別株だけ、QQQ込＝余剰資金を7のルールでQQQに置いた場合、'
+        f'<div class="rnote">最大{MAX_NAMES}銘柄・初回は一律{INITIAL_LABEL}だった時のルールでの検証（12月28日からの大きさは入っていない）。個別株＝個別株だけ、QQQ込＝余剰資金を7のルールでQQQに置いた場合、'
         'TQQQ枠込＝7のルールでTQQQルール枠（9）に置いた場合（現行）。年内DD＝個別株だけの年内最大下落。2026年は1月〜10月28日。10月30日に今のルール（9の見直し後のTQQQルール・好調0%/不調100%・利益保護・成功度の戻り線込み）で手元再計算。</div>'
         + _yearly() + _totals()
         + f'<div class="rwarn">{RECHECK_NOTE}</div>'
@@ -245,7 +245,14 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         '年率72.2%・最大DD−30.4%→80.3%・−30.7%（2015〜20年56.9→67.6%、2021〜26年90.9→96.0%）。基準を+75〜+200%に変えても75.6〜81.9%。'
         '本命の約半分を見送る。同じ日に同じ件数だけランダムに残した20通りは72.4〜78.4%で、上乗せのうち約3.4ptは株が減ってTQQQ枠が増えた分、約4.7ptが銘柄の選び分け。'
         '株だけ（TQQQ枠0%）では22.0%で変わらず、TQQQ枠の出来次第で上乗せは小さくなる。上の表の年率はこの変更の前の計算のまま。<br>'
-        '2026年12月22日：金曜が休場の週は、週足SARを木曜の終値で確定（それまでは翌週の最初の取引日に反映。TradingViewとそろえるため）。'
+        '<b>2026年12月28日の判定から</b>：初回の大きさを、QQQが52週高値（終値）から2%以内の日は1/12、それ以外の日は20%に変更（それまでは一律1/6）。'
+        '本命は、QQQが高値2%以内の日に買った分の1回平均が約+2%、2〜5%下の日が+12〜17%と差が大きかったため。'
+        '本番と同じ計算（2015年1月〜2026年12月24日・翌営業日の寄り・税と手数料なし）で、個別株だけは年率23.1%・最大DD−26.0%→26.7%・−23.1%'
+        '（2015〜20年6.4→7.3%、2021〜26年42.4→49.6%）、TQQQ枠込みは72.0%・−39.7%→77.2%・−39.5%。'
+        '目印の日を無関係な日にずらした200通りのどれよりも上で、境目を1〜2.5%にしても良いままだが、3%にすると一律1/6より悪い。'
+        '2015〜20年の上乗せは小さく、2017年と2022年の枠込みは悪化する。150通り以上試した中の1つで、上場廃止の銘柄は含まない。資産全体の最大DDはほぼ変わらない。'
+        '上の表の年率はこの変更の前の計算のまま（research/entry-size-2026-12）。</div>'
+        '<div class="rnote">2026年12月22日：金曜が休場の週は、週足SARを木曜の終値で確定（それまでは翌週の最初の取引日に反映。TradingViewとそろえるため）。'
         '本命のシグナルは2015年以降の休場週22回で変化なし、ブレイク成功度は比べた直近2年で変化なし。<br>'
         '同じ日：シカゴ連銀の金融環境指数（NFCI）は過去の値が毎週書き換わるため、的中率を当時公表されていた値で数え直した。'
         '局面チェックの大きな数字は○の数だけで出し、先行アラートの点灯も当時の値で判定する。売買ルールは変わらない。<br>'

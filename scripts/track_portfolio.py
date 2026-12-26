@@ -38,7 +38,7 @@ import pandas as pd
 
 from swing_allocation import GUARD_DATE, GUARD_OFF_FROM, GUARD_STOCK, TRAIL, normal_share  # noqa: E402
 from swing_allocation import (RULE_ID, PREVIOUS_RULE_IDS, MAX_NAMES, INITIAL_WEIGHT, EFFECTIVE_DATE,
-                              STOCK_CAP, SLEEVE_NORMAL, SLEEVE_SHARES)
+                              STOCK_CAP, SLEEVE_NORMAL, SLEEVE_SHARES, SIZE_FROM, WEIGHT_NEAR_HIGH)
 STOP = 0.08
 ADDS = (0.10, 0.20)
 CAP = 0.40
@@ -208,6 +208,8 @@ def step(pf: dict, day: str, prev: str, q: dict, signal: dict | None, bars: dict
     before_cutover = day < pf.get("allocation_effective_date", "")
     max_names = origin.get("max_names", pf["max_names"]) if before_cutover else pf["max_names"]
     initial_weight = origin.get("initial_weight", pf["initial_weight"]) if before_cutover else pf["initial_weight"]
+    if prev >= SIZE_FROM:  # the size published with the signal (small when it was not recorded)
+        initial_weight = _f((signal or {}).get("size")) or WEIGHT_NEAR_HIGH
     if signal and signal.get("regime") == "on":
         names = [r for r in signal.get("best", []) if r["t"] not in pf["positions"]]
         names.sort(key=lambda r: (r.get("r189") is None, -(r.get("r189") or 0.0)))  # stable: card order on ties

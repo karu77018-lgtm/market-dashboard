@@ -46,8 +46,7 @@ def test_active_allocation_uses_shared_constants_and_keeps_historical_research()
     assert soup.select_one("#rules-card")["data-rule"] == RULE_ID
     assert "通常スイング最大6銘柄" in rows["同時保有"]
     assert "テーマ枠は別枠3銘柄、合計最大9" in rows["同時保有"]
-    assert "最初は総資産の1/6（約16.7%）" in rows["サイズ"]
-    assert "初回のリスクは総資産の1.3%" in rows["サイズ"]
+    assert "最初は総資産の20%（QQQが52週高値から2%以内の日は1/12＝約8.3%）" in rows["サイズ"] and "0.7〜1.6%" in rows["サイズ"]
     assert "翌営業日の寄り付き" in rows["買い"]
     assert EFFECTIVE_DATE in html
     assert "通常スイングの6枠に含める" in html
@@ -57,7 +56,7 @@ def test_active_allocation_uses_shared_constants_and_keeps_historical_research()
     assert "翌営業日の寄りで同額、+20%でもう一度同額" in rows["買い増し"]
     assert "資金の40%" in rows["買い増し"]
     assert "安値21EMA" in rows["手仕舞い"] and "翌営業日の寄りで売り" in rows["手仕舞い"]
-    assert "最大6銘柄・初回1/6（約16.7%）のルールでの検証" in html and "旧6銘柄" not in html
+    assert "最大6銘柄・初回は一律1/6（約16.7%）だった時のルールでの検証" in html and "旧6銘柄" not in html
     assert "TQQQルール枠（現行）" in html and "年率73.2%" in html and "翌営業日の寄りで売買" in html
     assert "年率57.0%" not in html
     assert rules_tab.YEARLY[0] == (2015, -1.6, 9.6, 31.4, 9.8, -6.0)
@@ -75,8 +74,8 @@ def test_archive_intro_marks_six_name_results_historical():
     import archive_tab
 
     assert archive_tab.INTRO_MARK in archive_tab.INTRO
-    assert "現行の通常スイングは最大6銘柄・初回は総資産の1/6（約16.7%）" in archive_tab.INTRO
-    assert "<b>今のルール</b>（最大6銘柄×1/6" in archive_tab.INTRO and "不調なら100%をTQQQルール枠" in archive_tab.INTRO
+    assert "現行の通常スイングは最大6銘柄・初回は総資産の20%（QQQが52週高値から2%以内の日は1/12＝約8.3%）" in archive_tab.INTRO
+    assert "<b>今のルール</b>（最大6銘柄・初回は12月28日の判定から" in archive_tab.INTRO and "不調なら100%をTQQQルール枠" in archive_tab.INTRO
     assert "<b>10月13〜28日のルール</b>" in archive_tab.INTRO and "年率55.0%" in archive_tab.INTRO
     assert "<b>5銘柄×20%</b>" in archive_tab.INTRO and "年率57.0%" not in archive_tab.INTRO
     assert archive_tab.INTRO_MARK != "年率55.1%"

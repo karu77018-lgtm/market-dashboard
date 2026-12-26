@@ -126,8 +126,8 @@ def test_inside_structure_is_listed_first():
     assert 'data-tkone="AAA"' in html  # tap opens the shared ticker detail overlay
     assert "買い増し +10%" in html and "買い増し +20%" in html and "$12.00" in html  # second add level (falls back to close x1.20)
     assert "通常スイング最大6銘柄" in html
-    assert "最初は総資産の1/6（約16.7%）" in html
-    assert "初回のリスクは総資産の1.3%" in html
+    assert "最初は総資産の20%（QQQが52週高値から2%以内の日は1/12＝約8.3%）" in html
+    assert "初回のリスクは総資産の0.7%〜1.6%" in html
     assert "同時3銘柄（通常スイングとの合計最大9）" in html
     assert "通常スイングの6枠に含める" in html
     assert "年率73.2%" in html and "年率53.4%・最大DD" not in html and "翌営業日の寄りで買い" in html

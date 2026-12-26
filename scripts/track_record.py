@@ -50,7 +50,7 @@ import pandas as pd
 
 import track_portfolio as tp
 import tqqq_rule
-from swing_allocation import (RULE_ID, MAX_NAMES, EFFECTIVE_DATE, INITIAL_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK,
+from swing_allocation import (RULE_ID, MAX_NAMES, EFFECTIVE_DATE, INITIAL_LABEL, SIZE_FROM, SIZE_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK,
                               STOCK_CAP_LABEL)
 
 LEDGER = Path("track-record/signals.json")
@@ -110,6 +110,12 @@ def published_blocked(text: str) -> list[dict]:
         rows.append({"t": t.strip().upper(), "why": why + (["地合い停止"] if stopped else []),
                      "regime_only": bool(stopped and not why)})
     return rows
+
+
+def card_size(text: str) -> float | None:
+    """First-buy share the 本命 card published (None on cards from before 2026-12-28)."""
+    m = re.search(r'id="mc57-swing-screener"[^>]*data-size="([0-9.]+)"', text)
+    return float(m.group(1)) if m else None
 
 
 def card_guard(text: str) -> bool:
@@ -173,6 +179,8 @@ def record(ledger: dict, text: str, session: str, closes: dict[str, float], now:
         ledger["sessions"][session] = {"recorded_at": now, "best": rows, "regime": card_regime(text),
                                        "qqq_pct": tp.published_qqq_pct(text), "guard": card_guard(text), "rule": RULE_ID if session >= EFFECTIVE_DATE else (ledger.get("rule") if ledger.get("rule") != RULE_ID else "pre-v4-unversioned"), "revisions": 0,
                                        "blocked": blocked}
+        if card_size(text) is not None and session >= SIZE_FROM:
+            ledger["sessions"][session]["size"] = card_size(text)
         return _tidy(ledger)
     if "blocked" not in entry:  # sessions frozen before 2026-12-17 had no 買わない list: add it once
         entry["blocked"] = blocked
@@ -677,7 +685,7 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
     return (
         f'<section id="{TAB_ID}"><div class="card" id="track-record-card" data-rule="{RULE_ID}">'
         '<div class="chd"><h2>運用成績（ルールどおりの売買）<span class="h2en">Track Record</span></h2></div>'
-        f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回{INITIAL_LABEL}・+10%と+20%で同額買い増し・'
+        f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・'
         f'1銘柄40%まで・個別株は総資産の{STOCK_CAP_LABEL}まで・余剰資金はTQQQルール枠）で売買した場合のモデル記録。実口座ではありません。</div>'
         + warn + '<div class="tr-sec" style="border-top:0;padding-top:0;margin-top:10px">ルール運用の記録（公開後）</div>'
         + current_inventory_html(ledger) + backtest_html(ledger) + history_html(ledger)
@@ -865,7 +873,7 @@ def backtest_html(ledger: dict | None = None) -> str:
         "個別株が伸びている時期にTQQQを重ねても上積みは小さく、下げを深くするだけだった",
         f"<b>株の上限と枠</b>：個別株を総資産の{STOCK_CAP_LABEL}までにして、余った分を枠60%でTQQQルールに回すと、上限なし・枠50%より年率が上がり（10/13時点の計算で{_n(bt.ALT['株の上限なし・枠50%/100%（10月12日までの設定）'][0])}→{_n(bt.V6['cagr'])}）、前半・後半とも上、最大DDも少し浅い。"
         "株が満杯の日に新しい本命を買えない代わりに、指数側（TQQQルール）の比重が上がる。ただし最悪の年（2022年）は−12.3%→−15.4%と深くなる",
-        "<b>1銘柄の大きさ</b>：6銘柄×1/6のまま。5銘柄×20%は「本命の日の終値で買える」前提でだけ上で、実際に買える翌日の寄りでは下回った。8銘柄・10銘柄は下がる",
+        "<b>1銘柄の大きさ</b>：2026年12月28日の判定から、QQQが52週高値から2%以内の日は1/12、それ以外は20%（個別株だけの検証で年率22.5%→25.5%・最大DD−27.0%→−23.8%、Rulesタブ4）。10月の計算では、一律の5銘柄×20%は「本命の日の終値で買える」前提でだけ上で、実際に買える翌日の寄りでは下回った。8銘柄・10銘柄は下がる",
         f"<b>余剰資金の置き先</b>：TQQQルール枠が年率でQQQより約{round(cur['cagr'] - cur['qqq_cagr'])}pt上",
         f"<b>枠外の現金</b>：DDを浅くする役。枠を増やすほど年率は上がるがDDも深くなる（現金なしで{_n(bt.ALT['株は80%まで・枠100%（枠外の現金なし）'][1])}）。"
         f"許容DD−30%に近づけたいなら「株は70%まで・枠50%」（年率{_n(bt.ALT['株は70%まで・枠50%/100%（DDを−30%に近づける）'][0])}・最大DD{_n(bt.ALT['株は70%まで・枠50%/100%（DDを−30%に近づける）'][1])}）",
@@ -976,7 +984,7 @@ def rules_block(ledger: dict | None, error: str | None = None) -> str:
                         f'<td class="n">{_p(a - b) if b is not None else "—"}</td></tr>' for m, a, b in reversed(months))
         mtable = ('<table class="rtb"><tr><th>月</th><th>ルール運用</th><th>QQQ</th><th>差</th></tr>' + mrows + '</table>')
     return (head + summary + mtable
-            + f'<div class="rnote">毎日公開した本命を、このルールどおり（最大{MAX_NAMES}銘柄・初回{INITIAL_LABEL}・+10%と+20%で同額買い増し・40%上限・'
+            + f'<div class="rnote">毎日公開した本命を、このルールどおり（最大{MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・40%上限・'
             f'個別株は総資産の{STOCK_CAP_LABEL}まで・余剰資金はTQQQルール枠）に売買した場合。約定は翌営業日の始値、手数料・税金なし。下の「成績（単年）」は過去データでの検証。詳細は{link}。</div></div>')
 
 
