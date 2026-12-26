@@ -38,7 +38,7 @@ async function verify(page,width){
   }
   if(hasNarr) assert.equal(await page.locator('#t-narr #nv-stage-us').count(),1,'narrative ledger card on the Narrative tab');
   assert.match(await page.locator('#rules-card').textContent(), /最大6銘柄/);
-  assert.match(await page.locator('#rules-card').textContent(), /総資産の1\/6/);
+  assert.match(await page.locator('#rules-card').textContent(), /初回は総資産の20%（QQQが52週高値から2%以内の日は1\/12/);
   assert.match(await page.locator('#mc57-swing-screener').textContent(), /通常スイング最大6銘柄/);
   assert.match(await page.locator('#track-record-card').textContent(), /最大6銘柄/);
   assert.match(await page.locator('#rules-card').textContent(), /成績（単年）/);

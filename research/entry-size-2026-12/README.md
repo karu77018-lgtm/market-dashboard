@@ -31,3 +31,17 @@ Not kept (`sweep.py`, `combo.py`, `imp1.py`, `imp2.py`, `loo.py`):
   more name a year and 2021-26 slightly lower.
 - 20% first buy with a -5% stop: 25.5%, but the edge is gone without SNDK. Re-entry after winners, swapping the weakest
   name, time stops, slower or faster exits, no or later adds, size by range: no gain in both halves.
+
+## Selection rule (`sel.py`, 60 variants on top of the new size; nothing changed)
+
+Base 25.5% / -23.8% (stocks alone), 76.2% with the sleeve.
+
+- Strength measure, top 10%: RS21 10.8%, RS63 15.2%, RS126 16.3%, RS150 19.8%, **RS189 25.5%**, RS220 23.8%, RS252 16.9%,
+  IBD-style mix 22.0%, 126/252 average 13.9%, 189 days divided by volatility 17.4%, 52-week-low multiple 23.5%. 189 days is a
+  peak between weaker neighbours, so part of its lead is luck.
+- A second RS condition, a rising dollar volume, an ADR cap, a cap on the distance from the 50-day line, industry
+  strength (top 50 / 30 / 20%: 17.1 / 7.6 / 5.4%): all lower. ADR floors 3-4%: about the same on fewer trades.
+- Buying order (dollar volume, RS63, ADR, fresh SAR, tighter range): no difference.
+- Wider dollar volume: top 75 names 26.0% / -18.9%; top 10% when dollar volume doubled in 63 sessions 26.7% / -19.8% (2015-20
+  9.6%, 2021-26 46.6%); top 150 names 28.5% / -24.0% on 26 trades a year (15.7% / 42.9%). Each is lower with the sleeve
+  (74.8 / 75.6 / 74.0%) and lower in 2021-26, so none passes "both halves".
