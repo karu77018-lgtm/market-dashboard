@@ -43,15 +43,26 @@ SIZE_LOOKBACK = 252
 WEIGHT_NEAR_HIGH = 1 / 12
 WEIGHT_BASE = 0.20
 SIZE_LABEL = "20%（QQQが52週高値から2%以内の日は1/12＝約8.3%）"
-STOCK_CAP = 0.80
+STOCK_CAP = 0.80  # publications 2026-10-13 .. 2026-12-24
 STOCK_CAP_LABEL = "80%"
+# 2026-12-28, second change (same rule id; publications from DD_FROM on).  The two belong together:
+#  1. 不調 and QQQ within 3% of its 52-week closing high -> 75% of the idle money in the TQQQ-rule sleeve
+#     instead of 100% (大底フル days stay at 100%).
+#  2. The stocks may go up to 100% of total assets (was 80%).
+# Local next-open study (research/sleeve-drawdown-2026-12, 2015-01..2026-12-24, with costs): 76.0% -> 76.2% a year,
+# max DD -39.5 -> -35.4 (production engine 77.2 -> 77.4%, -39.5 -> -35.3), days deeper than -20% 519 -> 164 (2015-20 62.1 -> 60.0, 2021-26 91.1 -> 94.1).
+DD_FROM = "2026-12-28"
+SLEEVE_NEAR_HIGH = 75
+SLEEVE_NEAR_CUT = 0.03
+STOCK_CAP_NOW = 1.0
+STOCK_CAP_NOW_LABEL = "100%"
 SLEEVE_NORMAL = 0    # 2026-10-30: idle money stays cash while breakout health is 好調
 SLEEVE_V6 = 60       # publications 2026-10-13 .. 2026-10-28
 SLEEVE_V7 = 50       # publication 2026-10-29
 SLEEVE_50_FROM = "2026-10-29"  # first publication with the 50% normal share
 SLEEVE_0_FROM = "2026-10-30"   # first publication with 0% when 好調 and 100% when 不調 whatever the QQQ 200-day line
 SLEEVE_WEAK = 100
-SLEEVE_SHARES = (0, SLEEVE_V7, SLEEVE_V6, SLEEVE_WEAK)  # 50 = v5 and 2026-10-29, 60 = 2026-10-13 .. 2026-10-28
+SLEEVE_SHARES = (0, SLEEVE_V7, SLEEVE_V6, SLEEVE_NEAR_HIGH, SLEEVE_WEAK)  # 50 = v5 and 2026-10-29, 60 = 2026-10-13 .. 2026-10-28
 EFFECTIVE_DATE = "2026-10-13"
 
 # 2026-10-18 additions (same rule id; orders from the 2026-10-19 session on):
@@ -83,6 +94,23 @@ def entry_weight(session: str | None, dist: float | None) -> float:
     if dist is None or not dist < -SIZE_CUT:
         return WEIGHT_NEAR_HIGH
     return WEIGHT_BASE
+
+
+def weak_share(session: str | None, dist: float | None) -> int:
+    """Sleeve share while breakout health is 不調: 75% on a day QQQ closes within 3% of its 52-week closing high.
+
+    ``dist`` as in entry_weight.  Unknown -> 100% (the share is only cut on a confirmed close, so that a missing
+    price never causes a sale)."""
+    if session and str(session) < DD_FROM:
+        return SLEEVE_WEAK
+    return SLEEVE_NEAR_HIGH if dist is not None and dist >= -SLEEVE_NEAR_CUT else SLEEVE_WEAK
+
+
+def stock_cap(session: str | None) -> float:
+    """Cap on the stocks (share of equity at the open) for orders published after ``session``."""
+    if session and str(session) < EFFECTIVE_DATE:
+        return 1.0
+    return STOCK_CAP if session and str(session) < DD_FROM else STOCK_CAP_NOW
 
 
 def weight_text(w: float) -> str:

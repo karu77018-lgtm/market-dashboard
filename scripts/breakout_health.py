@@ -42,7 +42,7 @@ MIN_SIGNALS = 5
 RECOVER = 0.015
 CARD_ID = "mc57-breakout-health"
 from rules_tab import RULE_ID  # noqa: E402
-from swing_allocation import EFFECTIVE_DATE, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL  # noqa: E402
+from swing_allocation import EFFECTIVE_DATE, SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL  # noqa: E402
 from backtest_summary import CURRENT as BT, RECHECK_SHORT  # noqa: E402
 
 # Year-by-year backtest (2015-01 .. 2026-08, 6-position rule): idle cash 50% QQQ vs this switch.
@@ -191,9 +191,12 @@ def allocation(health: dict | None, regime: dict | None, session: str | None = N
     normal = normal_share(session)
     if not health or health.get("on") is None:
         return normal, "ブレイク成功度が計算できないため通常どおり"
-    from swing_allocation import momentum_rule_v8
+    from swing_allocation import momentum_rule_v8, weak_share
     if momentum_rule_v8(session):
-        return (SLEEVE_WEAK, "不調") if not health["on"] else (normal, "好調")
+        if health["on"]:
+            return normal, "好調"
+        share = weak_share(session, (regime or {}).get("dist"))
+        return share, "不調" if share == SLEEVE_WEAK else "不調・高値圏"
     if regime is None:
         return normal, "地合い（QQQの200日線）が取れないため通常どおり"
     if not health["on"] and regime.get("on"):
@@ -259,7 +262,8 @@ BH_STYLE = (
     '</style>')
 
 
-WHY_TEXT = {"好調": "好調なので個別株に任せる（TQQQは持たない）", "不調": "不調なので指数側（TQQQルール枠）で取りにいく"}
+WHY_TEXT = {"好調": "好調なので個別株に任せる（TQQQは持たない）", "不調": "不調なので指数側（TQQQルール枠）で取りにいく",
+            "不調・高値圏": "不調なので指数側で取りにいくが、QQQが52週高値から3%以内なので枠を75%に抑える"}
 
 
 def _streak_days(health: dict) -> int:
@@ -278,9 +282,11 @@ def _next_switch(health: dict | None, regime: dict | None, pct: int) -> str:
     from swing_allocation import momentum_rule_v8
     if momentum_rule_v8(health.get("session")):
         if health["on"]:
-            return f"0%を下回ると（今はあと{gap:.1f}pt）不調に変わり、余剰資金を{SLEEVE_WEAK}%TQQQルール枠に入れる。"
+            return f"0%を下回ると（今はあと{gap:.1f}pt）不調に変わり、余剰資金を{SLEEVE_WEAK}%（QQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%）TQQQルール枠に入れる。"
         need = max(0.0, (RECOVER - float(health["value"])) * 100)
-        return f"+{RECOVER * 100:.1f}%を超えると（今はあと{need:.1f}pt）好調に戻り、余剰資金は{SLEEVE_NORMAL}%（現金）に戻す。"
+        near = (f"QQQが52週高値から3%より下で引ければ枠は{SLEEVE_WEAK}%に戻す。" if pct == SLEEVE_NEAR_HIGH else
+                f"QQQが52週高値から3%以内で引けた日は枠を{SLEEVE_NEAR_HIGH}%に下げる（大底フル中を除く）。")
+        return f"+{RECOVER * 100:.1f}%を超えると（今はあと{need:.1f}pt）好調に戻り、余剰資金は{SLEEVE_NORMAL}%（現金）に戻す。{near}"
     if not regime or regime.get("on") is None:
         return "地合い（QQQの200日線）が取れない間は、好調・不調にかかわらず通常の比率のまま。"
     if health["on"]:
@@ -327,14 +333,14 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
         '10日後の結果が出たものだけを使うので先読みはない（その分、切り替わりは数週間遅れる。一度切り替わると平均3か月ほど続き、2015〜2026/10で不調の日は約半分）。'
         f'数えられる本命が{MIN_SIGNALS}件より少ない間は、直前の判定を続ける（2026-12-22から。それまでは「計算不可」として好調と同じ{SLEEVE_NORMAL}%になる作りだった）。</li>'
         '<li><b>何に使う？</b> 余剰資金の置き場所だけ。<b>不調なら'
-        f'{SLEEVE_WEAK}%をTQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。2026-10-30から（それまでは不調かつQQQが200日線より上の日だけ100%、それ以外は50〜60%）。'
+        f'{SLEEVE_WEAK}%をTQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。2026年12月28日の判定からは、不調でもQQQが52週高値（終値）から3%以内の日は{SLEEVE_NEAR_HIGH}%。2026-10-30から（それまでは不調かつQQQが200日線より上の日だけ100%、それ以外は50〜60%）。'
         'TQQQルール枠の中身は9のルールで決まるので、下げ相場ではTQQQ比率そのものが小さくなる。大底フル中は100%。個別株の新規・損切り・買い増しは変えない。</li>'
         '<li><b>なぜ好調時は0%？</b> 個別株が伸びている時期にTQQQを重ねても上積みは小さく、下げを深くするだけだった（好調時の枠を50%→0%に下げるほど最大DDが浅くなり、年率は横ばい〜少し上）。</li>'
         '<li><b>なぜ効く？</b> 指数は上がるのに勢い株が伸びない「退屈な年」（2016・2021・2023年）を不調と判定し、その年を指数側で取りにいく。'
         '退屈な年は不調判定が約3分の2、好調だった2020・2026年は約5%。</li>'
         '<li><b>崩れの警戒とは別物</b>：F1〜F3・MC57は「相場が崩れるか」、これは「買ったシグナルが伸びているか」。</li>'
         '</ul><details class="cxpl"><summary>検証の数字</summary><div class="cxpl-b">'
-        f'現行（6銘柄×1/6・株は資産の{STOCK_CAP_LABEL}まで・枠{SLEEVE_NORMAL}%/{SLEEVE_WEAK}%・翌日の寄りで売買）で年率{BT["cagr"]}%・'
+        f'12月24日までのルール（6銘柄×1/6・株は資産の{STOCK_CAP_LABEL}まで・枠{SLEEVE_NORMAL}%/{SLEEVE_WEAK}%・翌日の寄りで売買）で年率{BT["cagr"]}%・'
         f'最大DD{str(BT["dd"]).replace("-", "−")}%（{RECHECK_SHORT}）。'
         '置き先をQQQにした検証（株の上限なし）では、常に50%の年率35.0%→切替39.0%（最大DD−34.1%のまま）。'
         '平均すると余剰資金の約65%を置く形で、65%固定なら36.9%＝切り替えそのものの上乗せは年+2pt程度（日数・基準を変えた36通り中35通りでプラス＝旧計算）。<br/>'

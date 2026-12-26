@@ -12,7 +12,7 @@ import re
 from typing import Any
 
 from swing_allocation import (EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
-                              SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL)
+                              SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
 
 # Re-export the adopted version for rule-dependent cards and publication checks.
 RULE_CARDS = ("rules-card", "mc57-swing-screener", "mc57-breakout-health", "mc57-pickup-watch", "track-record-card")
@@ -127,7 +127,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
     ], num_cols=(2,))
     trade = _table(["場面", "やること"], [
         ["同時保有", f"通常スイング最大{MAX_NAMES}銘柄（テーマ枠は別枠3銘柄、合計最大{MAX_NAMES + 3}）"],
-        ["株の上限", f"個別株の合計は総資産の{STOCK_CAP_LABEL}まで。超える新規・買い増しはしない（届く分だけ買う）。超えても売って減らしはしない"],
+        ["株の上限", f"個別株の合計は総資産の{STOCK_CAP_NOW_LABEL}まで（借りて買わない）。資金が足りない新規・買い増しは、届く分だけ買う。2026年12月28日の判定から（それまでは{STOCK_CAP_LABEL}）"],
         ["サイズ", f"最初は総資産の{SIZE_LABEL}。判定日の引けのQQQで決め、買い増しも同じ額。損切り8%なので初回のリスクは総資産の{WEIGHT_NEAR_HIGH * 8:.1f}〜{WEIGHT_BASE * 8:.1f}%（窓開け・スリッページを除く）。2026年12月28日の判定から（それまでは一律1/6）"],
         ["買い", "本命が出た翌営業日の寄り付き（本命は引けの後に公開するため）"],
         ["損切り", "買値−8%（窓を開けて下回ったら始値）"],
@@ -135,7 +135,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         ["手仕舞い", "安値21EMAを割って引けたら翌営業日の寄りで売り。日数制限なし"],
         ["利益保護", "<b>2026-10-19から</b>。終値が買ってからの最高終値（買値含む）より15%下で引けたら、翌営業日の寄りで売り"],
         ["守りモード", "<b>2026-10-29で廃止</b>（10月19〜29日の売買だけで使用）。条件を動かした36通りで効果が五分五分だったため"],
-        ["余剰資金", f"ブレイク成功度が不調なら{SLEEVE_WEAK}%をTQQQルール枠（下の9）、好調なら{SLEEVE_NORMAL}%＝現金のまま（下の7・2026-10-30から）"],
+        ["余剰資金", f"ブレイク成功度が不調なら{SLEEVE_WEAK}%をTQQQルール枠（下の9）、好調なら{SLEEVE_NORMAL}%＝現金のまま（下の7・2026-10-30から）。不調でもQQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%（2026年12月28日の判定から。大底フル中は{SLEEVE_WEAK}%のまま）"],
     ])
     card = [
         "<b>本命</b>：今日買うもの",
@@ -162,7 +162,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
     return (
         f'<div class="card" id="rules-card" data-rule="{RULE_ID}"><h2>スイングルール（新ルール） <span class="h2en">Swing Rules</span></h2>'
         '<div class="sub" style="color:#467ed6">売買代金トップの中から一番強い銘柄を、形がそろった翌営業日の寄りで買う。'
-        f'最大{MAX_NAMES}銘柄・初回は総資産の{SIZE_LABEL}・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。損は−8%で切り、勝ちは+10%・+20%で買い増して安値21EMAを割るまで伸ばす。毎日の候補はPositionsタブ「スイング候補」。</div>'
+        f'最大{MAX_NAMES}銘柄・初回は総資産の{SIZE_LABEL}・個別株の合計は総資産の{STOCK_CAP_NOW_LABEL}まで。損は−8%で切り、勝ちは+10%・+20%で買い増して安値21EMAを割るまで伸ばす。毎日の候補はPositionsタブ「スイング候補」。</div>'
         + _regime_line(regime) + _health_line(health, regime)
         + '<div class="rh">0. 地合い</div>'
         '<div class="sub">QQQが200日線より上の日だけ新規で買う。割れている日は新規停止（持ち株は通常の手仕舞いルールのまま）。</div>'
@@ -195,7 +195,7 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         '<div class="rh">6. カードの見方</div>' + li(card)
         + '<div class="rh">7. 余剰資金の配分（ブレイク成功度）</div>'
         '<div class="sub"><b>ブレイク成功度</b>＝直近63営業日の本命シグナル（地合いは問わない）が10日後に平均何%動いたか。'
-        f'マイナスになったら不調、不調は+1.5%を超えるまで続く（0%の行き来では戻さない・2026-10-18から）。<b>不調なら余剰資金を{SLEEVE_WEAK}%TQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。QQQの200日線は問わない（2026-10-30から）。9の大底フル中は{SLEEVE_WEAK}%。'
+        f'マイナスになったら不調、不調は+1.5%を超えるまで続く（0%の行き来では戻さない・2026-10-18から）。<b>不調なら余剰資金を{SLEEVE_WEAK}%TQQQルール枠（QQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%）、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。QQQの200日線は問わない（2026-10-30から）。9の大底フル中は{SLEEVE_WEAK}%。'
         '数えられる本命が5件より少ない間は、直前の判定（好調・不調）を続ける（2026-12-22から）。個別株の売買は変えない。DailyタブとPositionsタブに今日の値を表示。枠の中身（TQQQと現金の比率）は9のルールで決まる。</div>'
         + li(["指数は上がるのに勢い株が伸びない年（2016・2021・2023年）を不調と判定し、その年を指数側（TQQQルール枠）で埋める",
               "未来のデータは使わない（10日後の結果が出たシグナルだけで計算）。ただし63日平均を10日遅れで見るので、判定の切り替わりは数週間遅れる（戻り線ありで、一度切り替わると平均3か月ほど続く・2015〜2026/10で不調の日は約半分）",
@@ -252,6 +252,12 @@ def rules_html(regime: dict[str, Any] | None = None, health: dict[str, Any] | No
         '目印の日を無関係な日にずらした200通りのどれよりも上で、境目を1〜2.5%にしても良いままだが、3%にすると一律1/6より悪い。'
         '2015〜20年の上乗せは小さく、2017年と2022年の枠込みは悪化する。150通り以上試した中の1つで、上場廃止の銘柄は含まない。資産全体の最大DDはほぼ変わらない。'
         '上の表の年率はこの変更の前の計算のまま（research/entry-size-2026-12）。</div>'
+        '<div class="rnote"><b>2026年12月28日の判定から（枠と株の上限）</b>：①不調でもQQQが52週高値（終値）から3%以内の日は、枠を100%から75%に下げる（大底フル中は100%のまま）。'
+        '②個別株の上限を総資産の80%から100%に上げる。2つでセット。'
+        '最大DDの1位と2位は、暴落ではなくQQQが横ばいの時期（2015年・2019年）にTQQQ枠が往復で削られて起きていたため。'
+        '本番と同じ計算（上の新しい大きさ込み・株は手数料なし）で、年率77.2%→77.4%とほぼ同じまま、最大DDは−39.5%→−35.3%、高値から−20%より深い日は515日→162日、最悪の1年は−24%→−16%。'
+        '3%を1.5〜4%にしても年率は約76%で変わらない。一方、2015〜20年の年率は63.0→60.9%に下がり、2025〜26年のDDは少し深くなる。'
+        '設定と銘柄をずらした40通りの中央値は、年率−0.4pt・最大DD−42%→−38%で、<b>−40%近い下げはまだありえる</b>。約200通り試した中の1つ（research/sleeve-drawdown-2026-12）。</div>'
         '<div class="rnote">2026年12月22日：金曜が休場の週は、週足SARを木曜の終値で確定（それまでは翌週の最初の取引日に反映。TradingViewとそろえるため）。'
         '本命のシグナルは2015年以降の休場週22回で変化なし、ブレイク成功度は比べた直近2年で変化なし。<br>'
         '同じ日：シカゴ連銀の金融環境指数（NFCI）は過去の値が毎週書き換わるため、的中率を当時公表されていた値で数え直した。'
@@ -284,7 +290,7 @@ def _tqqq_section() -> str:
     robust = _table(["期間", "今のルール", "10/18のルール"],
                     [[p, f"{c}%・{_n(d)}%", f"{c0}%・{_n(d0)}%"] for p, c, d, c0, d0 in TQQQ_ROBUST], num_cols=(1, 2))
     return ('<div class="rh">9. TQQQルール（余剰資金の置き先）</div>'
-            f'<div class="sub">シグナルはQQQ、売買はTQQQ。平時は攻め、長い下げ（緊急時）だけ守る切り替え型。7の比率（好調{SLEEVE_NORMAL}%・不調{SLEEVE_WEAK}%）のうち、'
+            f'<div class="sub">シグナルはQQQ、売買はTQQQ。平時は攻め、長い下げ（緊急時）だけ守る切り替え型。7の比率（好調{SLEEVE_NORMAL}%・不調{SLEEVE_WEAK}%・不調でQQQが高値3%以内は{SLEEVE_NEAR_HIGH}%）のうち、'
             f'このルールの目標比率をTQQQに、残りは現金で持つ（例：枠{SLEEVE_WEAK}%・目標75%なら余剰資金の{SLEEVE_WEAK * 0.75:g}%がTQQQ）。</div>'
             + rule + '<div class="rnote">ルール単体の成績（余剰資金の100%をこの枠に置いた場合・翌営業日の寄りで売買・TQQQ以外は現金）。'
             '2010年2月より前はTQQQがないため、QQQの配当込みリターン×3から金利と経費を引いた合成値（実物との日次相関0.999）。ITバブル崩壊と金融危機を含む。</div>' + perf

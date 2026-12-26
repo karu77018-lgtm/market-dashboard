@@ -39,7 +39,7 @@ import pandas as pd
 from swing_allocation import GUARD_MA, GUARD_STOCK, GUARD_TS  # noqa: E402
 from swing_allocation import (EFFECTIVE_DATE, MAX_NAMES, RULE_ID, SIZE_FROM, SIZE_LABEL,  # noqa: E402
                               SIZE_LOOKBACK, WEIGHT_BASE, WEIGHT_NEAR_HIGH, entry_weight, weight_text,
-                              SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL)
+                              SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
 from backtest_summary import CURRENT as BT, PERIOD as BT_PERIOD, RECHECK_SHORT  # noqa: E402
 
 CARD_ID = "mc57-swing-screener"
@@ -1112,11 +1112,11 @@ def card_html(result: dict) -> str:
         '週足SARは0.02・0.02・0.08、確定した週足のみ。<br/>'
         '<b>次の候補の並び</b>：監視した日から10営業日以内に全条件がそろう率×そろった後の成績で、'
         '優先S・A×あと1条件 → B×あと1 → S・A×あと2 → その他。残り条件数は「あと1かどうか」だけが効く。<br/>'
-        f'<b>売買</b>：通常スイング最大{MAX_NAMES}銘柄・個別株の合計は総資産の{STOCK_CAP_LABEL}まで（{EFFECTIVE_DATE}適用）。最初は総資産の{SIZE_LABEL}を買い（12月28日の判定から。それまでは1/6）、−8%で損切り（初回のリスクは総資産の{WEIGHT_NEAR_HIGH * STOP:.1%}〜{CORE_RISK:.1%}、窓開け・スリッページを除く）。'
+        f'<b>売買</b>：通常スイング最大{MAX_NAMES}銘柄・個別株の合計は総資産の{STOCK_CAP_NOW_LABEL}まで（12月28日の判定から。それまでは{STOCK_CAP_LABEL}）。最初は総資産の{SIZE_LABEL}を買い（12月28日の判定から。それまでは1/6）、−8%で損切り（初回のリスクは総資産の{WEIGHT_NEAR_HIGH * STOP:.1%}〜{CORE_RISK:.1%}、窓開け・スリッページを除く）。'
         '終値が買値+10%に届いたら翌営業日の寄りで同額、+20%でもう一度同額を買い増し（1銘柄の上限は資金の40%）。安値21EMAを割って引けたら翌営業日の寄りで手仕舞い。'
         '<b>利益保護</b>：終値が買ってからの最高値の−15%を下回ったら翌営業日の寄りで手仕舞い。'
         '<b>守りモード</b>は2026-10-29で廃止（条件を動かすと効果が五分五分だったため）。'
-        f'余剰資金：ブレイク成功度が不調（マイナスで不調、+1.5%を超えるまで続く）なら{SLEEVE_WEAK}%をTQQQルール枠（Rulesタブ9）、好調なら{SLEEVE_NORMAL}%（現金のまま）。大底フル中は{SLEEVE_WEAK}%。'
+        f'余剰資金：ブレイク成功度が不調（マイナスで不調、+1.5%を超えるまで続く）なら{SLEEVE_WEAK}%をTQQQルール枠（Rulesタブ9。QQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%）、好調なら{SLEEVE_NORMAL}%（現金のまま）。大底フル中は{SLEEVE_WEAK}%。'
         f'{BT_PERIOD}の検証（翌営業日の寄りで売買・今のルール）で年率{BT["cagr"]}%・最大DD{str(BT["dd"]).replace("-", "−")}%（最大DDは{RECHECK_SHORT}。個別株だけなら{BT["stock_cagr"]}%、余剰資金をQQQにすると{BT["qqq_cagr"]}%）。<br/>'
         '<b>外した条件</b>：52週安値+30%・10日線+12%以内・高値+25%で建値へ。前の2つを足しても成績はほぼ同じ（個別株だけ28.7%→29.5%）。建値へ動かすルールは効果なし（旧計算）。<br/>'
         '<b>バー</b>：緑の始まりがHL（切り上げた安値・割れたら構造崩れ）、緑の終わりがピボットライン'

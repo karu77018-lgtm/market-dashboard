@@ -20,7 +20,7 @@ def test_rules_tab_replaces_core12_with_swing_rules():
     assert "今日の地合い：新規OK" in out and "QQQ 600.00 / 200日線 550.00" in out
     assert '<section id="t-post1">x</section>' in out and '<section id="t-jev">j</section>' in out
     assert out.count(rules_tab.STYLE) == 1
-    assert "成績（単年）" in out and "+243.8%" in out and "−9.5%" in out and "TQQQ枠込" in out and "9. TQQQルール" in out and "①早期再エントリー" in out and "②信用125%（参考・未採用）" in out and "647倍" in out and "不調なら余剰資金を100%TQQQルール枠、好調なら0%" in out and "切替型だけに" in out and "30営業日はTQQQ 100%" in out and "×1.075" in out and "2026-10-29で廃止" in out and "最大6銘柄" in out and "+20%でもう一度同額" in out and "好位置リーダー（検討可）" in out and "7. 余剰資金の配分" in out and "2026*" in out
+    assert "成績（単年）" in out and "+243.8%" in out and "−9.5%" in out and "TQQQ枠込" in out and "9. TQQQルール" in out and "①早期再エントリー" in out and "②信用125%（参考・未採用）" in out and "647倍" in out and "不調なら余剰資金を100%TQQQルール枠（QQQが52週高値から3%以内の日は75%）、好調なら0%" in out and "切替型だけに" in out and "30営業日はTQQQ 100%" in out and "×1.075" in out and "2026-10-29で廃止" in out and "最大6銘柄" in out and "+20%でもう一度同額" in out and "好位置リーダー（検討可）" in out and "7. 余剰資金の配分" in out and "2026*" in out
     assert rules_tab.apply(out, regime={"on": True, "close": 600.0, "ma": 550.0, "date": "2026-10-02"}) == out
 
 
@@ -51,7 +51,8 @@ def test_active_allocation_uses_shared_constants_and_keeps_historical_research()
     assert EFFECTIVE_DATE in html
     assert "通常スイングの6枠に含める" in html
     assert "不調なら100%をTQQQルール枠" in rows["余剰資金"] and "好調なら0%" in rows["余剰資金"] and "100%" in rows["余剰資金"]
-    assert "個別株の合計は総資産の80%まで" in rows["株の上限"] and "売って減らしはしない" in rows["株の上限"]
+    assert "個別株の合計は総資産の100%まで" in rows["株の上限"] and "それまでは80%" in rows["株の上限"]
+    assert "3%以内の日は75%" in rows["余剰資金"]
     assert "買値−8%" in rows["損切り"]
     assert "翌営業日の寄りで同額、+20%でもう一度同額" in rows["買い増し"]
     assert "資金の40%" in rows["買い増し"]

@@ -51,7 +51,7 @@ import pandas as pd
 import track_portfolio as tp
 import tqqq_rule
 from swing_allocation import (RULE_ID, MAX_NAMES, EFFECTIVE_DATE, INITIAL_LABEL, SIZE_FROM, SIZE_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK,
-                              STOCK_CAP_LABEL)
+                              SLEEVE_NEAR_HIGH, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
 
 LEDGER = Path("track-record/signals.json")
 SCHEMA = "mc57-track-record.2"
@@ -632,7 +632,7 @@ def _segment_note(pf: dict) -> str:
             or pf.get("sleeve") != tp.SLEEVE:
         return ""
     return (f'{EFFECTIVE_DATE}の公開分より前は旧ルール（株の上限なし・余剰資金の枠50%）、'
-            f'それ以後は現行ルール（個別株は総資産の{STOCK_CAP_LABEL}まで・枠60%、10月29日の公開分は50%、10月30日の公開分から好調{SLEEVE_NORMAL}%・不調{SLEEVE_WEAK}%）で同じ記録を続けています。')
+            f'それ以後は現行ルール（個別株は総資産の{STOCK_CAP_LABEL}まで・枠60%、10月29日の公開分は50%、10月30日の公開分から好調{SLEEVE_NORMAL}%・不調{SLEEVE_WEAK}%、12月28日の公開分から株は{STOCK_CAP_NOW_LABEL}まで・高値圏の不調は{SLEEVE_NEAR_HIGH}%）で同じ記録を続けています。')
 
 
 def current_inventory_html(ledger: dict) -> str:
@@ -686,7 +686,7 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
         f'<section id="{TAB_ID}"><div class="card" id="track-record-card" data-rule="{RULE_ID}">'
         '<div class="chd"><h2>運用成績（ルールどおりの売買）<span class="h2en">Track Record</span></h2></div>'
         f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・'
-        f'1銘柄40%まで・個別株は総資産の{STOCK_CAP_LABEL}まで・余剰資金はTQQQルール枠）で売買した場合のモデル記録。実口座ではありません。</div>'
+        f'1銘柄40%まで・個別株は総資産の{STOCK_CAP_NOW_LABEL}まで（12/25までは{STOCK_CAP_LABEL}）・余剰資金はTQQQルール枠）で売買した場合のモデル記録。実口座ではありません。</div>'
         + warn + '<div class="tr-sec" style="border-top:0;padding-top:0;margin-top:10px">ルール運用の記録（公開後）</div>'
         + current_inventory_html(ledger) + backtest_html(ledger) + history_html(ledger)
         + '<details class="tr-more"><summary>本命1件ごとのシグナル成績</summary>'
@@ -697,10 +697,10 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
         '<div class="tr-note"><b>約定</b>：本命は引け後に公開するので<b>翌営業日の始値</b>で買う（Rulesタブ・成績タブの検証も同じく翌営業日の寄り）。'
         '枠が足りない日は189日リターンの高い順、保有中の銘柄は重ねて買わない。損切りは買値−8%（窓で下回ればその始値）。'
         '安値21EMA割れは引けで確定し<b>翌営業日の始値</b>で売り。買い増しは終値が買値+10%・+20%に届いた翌営業日の始値で最初と同じ金額、'
-        f'ただし1銘柄が資金の40%を超えない範囲。{EFFECTIVE_DATE}の公開分からは、新規・買い増しで個別株の合計が総資産の{STOCK_CAP_LABEL}を超えない範囲（売って減らしはしない）。'
+        f'ただし1銘柄が資金の40%を超えない範囲。{EFFECTIVE_DATE}の公開分からは、新規・買い増しで個別株の合計が総資産の{STOCK_CAP_LABEL}を超えない範囲（売って減らしはしない）。12月28日の公開分からは{STOCK_CAP_NOW_LABEL}まで。'
         f'{tp.GUARD_DATE}の売買からは、<b>利益保護</b>（終値が買ってからの最高値の−15%を下回ったら翌営業日の始値で売り）と'
         f'<b>守りモード</b>（前日の引けで成立なら新規停止・始値で個別株を総資産の{tp.GUARD_STOCK:.0%}まで比例で売る）も執行する（守りモードは{tp.GUARD_OFF_FROM}の公開分から廃止）。<br/>'
-        f'<b>余剰資金</b>：毎朝、現金とTQQQルール枠の合計を、前日に公開した比率（Rulesタブ7：10月30日の公開分からは好調{SLEEVE_NORMAL}%・不調と大底フル中は{SLEEVE_WEAK}%。それまでは通常50〜60%、不調でQQQが200日線より上の日は100%）でTQQQルール枠に置く。'
+        f'<b>余剰資金</b>：毎朝、現金とTQQQルール枠の合計を、前日に公開した比率（Rulesタブ7：10月30日の公開分からは好調{SLEEVE_NORMAL}%・不調と大底フル中は{SLEEVE_WEAK}%、12月28日の公開分からは不調でもQQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%。それまでは通常50〜60%、不調でQQQが200日線より上の日は100%）でTQQQルール枠に置く。'
         '枠の中身はRulesタブ9のTQQQ目標を終値で判定し翌営業日の始値で執行し、TQQQ以外は現金（10月16日判定分までは金か短期国債）。現金は金利0%。'
         '比較用の「QQQ（同期間）」はQQQの持ちっぱなし。地合い停止の日は新規で買わない。<br/>'
         '<b>記録のしかた</b>：本命はその日の最初の公開内容で確定し、売買の結果とともに '
@@ -871,7 +871,9 @@ def backtest_html(ledger: dict | None = None) -> str:
         f"1つずつ戻すとどれも年率が下がるか横ばい。全部戻した10/18の設定は同じ計算で{_n(bt.ALT['10/18の設定（全部戻す）'][0])}・{_n(bt.ALT['10/18の設定（全部戻す）'][1])}",
         f"<b>10/30の見直し</b>：ブレイク成功度の使い方を、好調{SLEEVE_NORMAL}%（現金）・不調{SLEEVE_WEAK}%（200日線の条件なし）に。10/29の設定（好調50%）は同じ計算で{_n(bt.ALT['10/29の設定に戻す'][0])}・{_n(bt.ALT['10/29の設定に戻す'][1])}。"
         "個別株が伸びている時期にTQQQを重ねても上積みは小さく、下げを深くするだけだった",
-        f"<b>株の上限と枠</b>：個別株を総資産の{STOCK_CAP_LABEL}までにして、余った分を枠60%でTQQQルールに回すと、上限なし・枠50%より年率が上がり（10/13時点の計算で{_n(bt.ALT['株の上限なし・枠50%/100%（10月12日までの設定）'][0])}→{_n(bt.V6['cagr'])}）、前半・後半とも上、最大DDも少し浅い。"
+        f"<b>12/28の見直し</b>：不調でもQQQが52週高値から3%以内の日は枠を{SLEEVE_NEAR_HIGH}%に下げ、株の上限を{STOCK_CAP_LABEL}から{STOCK_CAP_NOW_LABEL}へ。"
+        "手元の計算で年率76.0%→76.2%とほぼ同じまま、最大DDは−39.5%→−35.4%、高値から−20%より深い日は519日→164日（Rulesタブ7）",
+        f"<b>株の上限と枠（10/13）</b>：個別株を総資産の{STOCK_CAP_LABEL}までにして、余った分を枠60%でTQQQルールに回すと、上限なし・枠50%より年率が上がり（10/13時点の計算で{_n(bt.ALT['株の上限なし・枠50%/100%（10月12日までの設定）'][0])}→{_n(bt.V6['cagr'])}）、前半・後半とも上、最大DDも少し浅い。"
         "株が満杯の日に新しい本命を買えない代わりに、指数側（TQQQルール）の比重が上がる。ただし最悪の年（2022年）は−12.3%→−15.4%と深くなる",
         "<b>1銘柄の大きさ</b>：2026年12月28日の判定から、QQQが52週高値から2%以内の日は1/12、それ以外は20%（個別株だけの検証で年率22.5%→25.5%・最大DD−27.0%→−23.8%、Rulesタブ4）。10月の計算では、一律の5銘柄×20%は「本命の日の終値で買える」前提でだけ上で、実際に買える翌日の寄りでは下回った。8銘柄・10銘柄は下がる",
         f"<b>余剰資金の置き先</b>：TQQQルール枠が年率でQQQより約{round(cur['cagr'] - cur['qqq_cagr'])}pt上",
@@ -985,7 +987,7 @@ def rules_block(ledger: dict | None, error: str | None = None) -> str:
         mtable = ('<table class="rtb"><tr><th>月</th><th>ルール運用</th><th>QQQ</th><th>差</th></tr>' + mrows + '</table>')
     return (head + summary + mtable
             + f'<div class="rnote">毎日公開した本命を、このルールどおり（最大{MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・40%上限・'
-            f'個別株は総資産の{STOCK_CAP_LABEL}まで・余剰資金はTQQQルール枠）に売買した場合。約定は翌営業日の始値、手数料・税金なし。下の「成績（単年）」は過去データでの検証。詳細は{link}。</div></div>')
+            f'個別株は総資産の{STOCK_CAP_NOW_LABEL}まで（12/25までは{STOCK_CAP_LABEL}）・余剰資金はTQQQルール枠）に売買した場合。約定は翌営業日の始値、手数料・税金なし。下の「成績（単年）」は過去データでの検証。詳細は{link}。</div></div>')
 
 
 def apply_rules(text: str, ledger: dict | None, error: str | None = None) -> str:

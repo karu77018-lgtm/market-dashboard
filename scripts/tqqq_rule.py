@@ -713,7 +713,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
               entry: dict | None = None, bottom: str = "") -> str:
     import top_panel
     import tqqq_meter
-    from swing_allocation import MAX_NAMES, INITIAL_WEIGHT, INITIAL_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK, SLEEVE_SHARES
+    from swing_allocation import MAX_NAMES, INITIAL_WEIGHT, INITIAL_LABEL, SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, SLEEVE_SHARES
     cid = CARD_ID if top else CARD_ID + "-mini"
     e = html.escape
     if not rec:
@@ -723,6 +723,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
     word, cls = summary_words(rec)
     pct = sleeve_pct if sleeve_pct in SLEEVE_SHARES else SLEEVE_NORMAL
     pick = (f'ブレイク成功度が好調なら{SLEEVE_NORMAL}%・不調なら{SLEEVE_WEAK}%' if pct in (SLEEVE_NORMAL, SLEEVE_WEAK) else
+            f'不調だがQQQが52週高値から3%以内なので{SLEEVE_NEAR_HIGH}%' if pct == SLEEVE_NEAR_HIGH else
             f'10月30日の公開分から好調{SLEEVE_NORMAL}%・不調{SLEEVE_WEAK}%（この日の公開は{pct}%）')
     tgt = float(rec.get("target") or 0)
     stale = (f'<div class="tqr-stale">{e(session)}の入力が欠けたため、{e(day or "")}の判定のままです。</div>'
@@ -748,7 +749,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
                    '自分の個別株比率が違うときは下の表で。</div>')
         elif pct == 0:
             how = (f'<div class="tqr-how">ブレイク成功度が好調なので枠は <b>0%</b>：個別株 <b>{_pp(st_)}</b>{held}以外の <b>{_pp(1 - st_)}</b> は現金のまま。'
-                   f'不調に変わったら余剰資金の{SLEEVE_WEAK}%を枠に入れ、枠の中はこのルールの目標（今は{_pct(tgt)}）でTQQQ。'
+                   f'不調に変わったら余剰資金の{SLEEVE_WEAK}%（QQQが52週高値から3%以内の日は{SLEEVE_NEAR_HIGH}%）を枠に入れ、枠の中はこのルールの目標（今は{_pct(tgt)}）でTQQQ。'
                    '自分の個別株比率が違うときは下の表で。</div>')
         else:
             how = (f'<div class="tqr-how">個別株 <b>{_pp(st_)}</b>{held}以外の <b>{_pp(1 - st_)}</b> のうち <b>{pct}%</b> が枠'

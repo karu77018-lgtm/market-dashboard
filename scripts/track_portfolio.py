@@ -38,7 +38,7 @@ import pandas as pd
 
 from swing_allocation import GUARD_DATE, GUARD_OFF_FROM, GUARD_STOCK, TRAIL, normal_share  # noqa: E402
 from swing_allocation import (RULE_ID, PREVIOUS_RULE_IDS, MAX_NAMES, INITIAL_WEIGHT, EFFECTIVE_DATE,
-                              STOCK_CAP, SLEEVE_NORMAL, SLEEVE_SHARES, SIZE_FROM, WEIGHT_NEAR_HIGH)
+                              STOCK_CAP, stock_cap as stock_cap_for, SLEEVE_NORMAL, SLEEVE_SHARES, SIZE_FROM, WEIGHT_NEAR_HIGH)
 STOP = 0.08
 ADDS = (0.10, 0.20)
 CAP = 0.40
@@ -180,8 +180,8 @@ def step(pf: dict, day: str, prev: str, q: dict, signal: dict | None, bars: dict
             _sell(pf, t, day, b[0], "損切り（窓）")
     held_open = {t: today[t][0] for t in pf["positions"] if today.get(t)}
     equity_open = _value(pf, held_open, q_open)
-    # v6: stocks capped at STOCK_CAP of equity for orders from the v6 publications on
-    stock_cap = STOCK_CAP if prev >= EFFECTIVE_DATE else 1.0
+    # v6: stocks capped at 80% of equity for orders from the v6 publications on; 100% again from 2026-12-28
+    stock_cap = stock_cap_for(prev)
 
     def stock_room() -> float:
         held_v = sum(x["shares"] * (today[t2][0] if today.get(t2) else x["last"]) for t2, x in pf["positions"].items())
