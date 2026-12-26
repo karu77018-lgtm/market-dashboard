@@ -869,6 +869,6 @@
   "runs_per_ticker": 3,
   "schema_version": "jev-public-ranking-v1",
   "session_date": "2026-12-24",
-  "source_html_sha256": "6138e4bc79d39c5c7319125c21d5b4a2eb36de3f41e0a04d684f566886c4efca",
+  "source_html_sha256": "661f9d76fd7c9371d58b14e2d84ccff69b790d600568cd609590bb6eecec225e",
   "status": "ready"
 }
