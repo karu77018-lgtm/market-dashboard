@@ -38,7 +38,7 @@ import pandas as pd
 
 from swing_allocation import GUARD_DATE, GUARD_OFF_FROM, GUARD_STOCK, TRAIL, normal_share  # noqa: E402
 from swing_allocation import (RULE_ID, PREVIOUS_RULE_IDS, MAX_NAMES, INITIAL_WEIGHT, EFFECTIVE_DATE,
-                              STOCK_CAP, stock_cap as stock_cap_for, SLEEVE_NORMAL, SLEEVE_SHARES, SIZE_FROM, WEIGHT_NEAR_HIGH)
+                              STOCK_CAP, stock_cap as stock_cap_for, add_allowed, range_ratio, SLEEVE_NORMAL, SLEEVE_SHARES, SIZE_FROM, WEIGHT_NEAR_HIGH)
 STOP = 0.08
 ADDS = (0.10, 0.20)
 CAP = 0.40
@@ -107,6 +107,15 @@ def _bar(bars: dict[str, pd.DataFrame], t: str, day: str) -> tuple[float, float,
     row = g.loc[ts]
     o, lo, c = _f(row["open"]), _f(row["low"]), _f(row["close"])
     return (o, lo, c) if None not in (o, lo, c) and o > 0 else None
+
+
+def _ratio(bars: dict[str, pd.DataFrame], t: str, day: str) -> float | None:
+    """The 収縮 ratio at ``day``'s close (None without highs or 50 sessions)."""
+    g = bars.get(t)
+    if g is None or "high" not in g:
+        return None
+    g = g[g.index <= pd.Timestamp(day)].tail(50)
+    return _f(range_ratio(g["high"].astype(float), g["low"].astype(float)).iloc[-1]) if len(g) == 50 else None
 
 
 def _ema_until(bars: dict[str, pd.DataFrame], t: str, day: str) -> float | None:
@@ -271,8 +280,11 @@ def step(pf: dict, day: str, prev: str, q: dict, signal: dict | None, bars: dict
                 continue
         for n, lvl in enumerate(ADDS):
             if n not in p["triggered"] and round(b[2] / p["entry"] - 1, 9) >= lvl:
-                p["triggered"].append(n)
-                p["pending_add"] = int(p.get("pending_add", 0)) + 1
+                p["triggered"].append(n)  # a dropped add does not come back
+                if add_allowed(day, _ratio(bars, t, day)):
+                    p["pending_add"] = int(p.get("pending_add", 0)) + 1
+                else:
+                    p["adds_dropped"] = int(p.get("adds_dropped", 0)) + 1
     pf["equity"].append([day, _value(pf, closes, q_close), bench_close])
     pf["last_day"] = day
 
@@ -290,7 +302,8 @@ def advance(pf: dict, sessions: dict[str, dict], frame: pd.DataFrame, qqq: dict[
         return pf
     if pf["equity"][0][2] is None:
         pf["equity"][0][2] = _f((qqq.get(pf["start"]) or {}).get("close"))
-    bars = {t: g.set_index("date")[["open", "low", "close"]].sort_index() for t, g in frame.groupby("ticker")}
+    cols = [c for c in ("open", "high", "low", "close") if c in frame.columns]
+    bars = {t: g.set_index("date")[cols].sort_index() for t, g in frame.groupby("ticker")}
     prev = pf["last_day"]
     for day in days:
         q = qqq.get(day) or {}

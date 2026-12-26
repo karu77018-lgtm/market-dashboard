@@ -51,7 +51,7 @@ import pandas as pd
 import track_portfolio as tp
 import tqqq_rule
 from swing_allocation import (RULE_ID, MAX_NAMES, EFFECTIVE_DATE, INITIAL_LABEL, SIZE_FROM, SIZE_LABEL, SLEEVE_NORMAL, SLEEVE_WEAK,
-                              SLEEVE_NEAR_HIGH, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
+                              SLEEVE_NEAR_HIGH, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL, add_allowed, range_ratio)
 
 LEDGER = Path("track-record/signals.json")
 SCHEMA = "mc57-track-record.2"
@@ -229,6 +229,7 @@ def advance(state: dict, bars: pd.DataFrame | None, qqq: dict[str, dict]) -> dic
         state["last_day"] = session
     state.pop("stale", None)
     last_day = state["last_day"]
+    ratio = range_ratio(bars["high"].astype(float), bars["low"].astype(float)) if "high" in bars else None
     for k, day in enumerate(dates):
         if day <= last_day:
             continue
@@ -266,7 +267,8 @@ def advance(state: dict, bars: pd.DataFrame | None, qqq: dict[str, dict]) -> dic
         for n, lvl in enumerate(ADDS):
             if n not in state["triggered"] and _reached(c, state["entry"], lvl):
                 state["triggered"].append(n)
-                state["pending_add"] = int(state.get("pending_add", 0)) + 1
+                if add_allowed(day, _f(ratio.iloc[k]) if ratio is not None else None):
+                    state["pending_add"] = int(state.get("pending_add", 0)) + 1
     return state
 
 
@@ -685,7 +687,7 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
     return (
         f'<section id="{TAB_ID}"><div class="card" id="track-record-card" data-rule="{RULE_ID}">'
         '<div class="chd"><h2>運用成績（ルールどおりの売買）<span class="h2en">Track Record</span></h2></div>'
-        f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・'
+        f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で値幅が縮んでいれば同額買い増し・'
         f'1銘柄40%まで・個別株は総資産の{STOCK_CAP_NOW_LABEL}まで（12/25までは{STOCK_CAP_LABEL}）・余剰資金はTQQQルール枠）で売買した場合のモデル記録。実口座ではありません。</div>'
         + warn + '<div class="tr-sec" style="border-top:0;padding-top:0;margin-top:10px">ルール運用の記録（公開後）</div>'
         + current_inventory_html(ledger) + backtest_html(ledger) + history_html(ledger)
@@ -696,7 +698,7 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
         '<div class="tr-note">資金や銘柄数の枠を考えず、本命を1件ずつ追った成績（銘柄選びそのものの強さを見る用）。</div></details>'
         '<div class="tr-note"><b>約定</b>：本命は引け後に公開するので<b>翌営業日の始値</b>で買う（Rulesタブ・成績タブの検証も同じく翌営業日の寄り）。'
         '枠が足りない日は189日リターンの高い順、保有中の銘柄は重ねて買わない。損切りは買値−8%（窓で下回ればその始値）。'
-        '安値21EMA割れは引けで確定し<b>翌営業日の始値</b>で売り。買い増しは終値が買値+10%・+20%に届いた翌営業日の始値で最初と同じ金額、'
+        '安値21EMA割れは引けで確定し<b>翌営業日の始値</b>で売り。買い増しは終値が買値+10%・+20%に届いた翌営業日の始値で最初と同じ金額（12月28日の終値からは、その日の値幅が10日÷50日で0.9以下の時だけ）、'
         f'ただし1銘柄が資金の40%を超えない範囲。{EFFECTIVE_DATE}の公開分からは、新規・買い増しで個別株の合計が総資産の{STOCK_CAP_LABEL}を超えない範囲（売って減らしはしない）。12月28日の公開分からは{STOCK_CAP_NOW_LABEL}まで。'
         f'{tp.GUARD_DATE}の売買からは、<b>利益保護</b>（終値が買ってからの最高値の−15%を下回ったら翌営業日の始値で売り）と'
         f'<b>守りモード</b>（前日の引けで成立なら新規停止・始値で個別株を総資産の{tp.GUARD_STOCK:.0%}まで比例で売る）も執行する（守りモードは{tp.GUARD_OFF_FROM}の公開分から廃止）。<br/>'
@@ -875,6 +877,8 @@ def backtest_html(ledger: dict | None = None) -> str:
         "手元の計算で年率76.0%→76.2%とほぼ同じまま、最大DDは−39.5%→−35.4%、高値から−20%より深い日は519日→164日（Rulesタブ7）",
         f"<b>株の上限と枠（10/13）</b>：個別株を総資産の{STOCK_CAP_LABEL}までにして、余った分を枠60%でTQQQルールに回すと、上限なし・枠50%より年率が上がり（10/13時点の計算で{_n(bt.ALT['株の上限なし・枠50%/100%（10月12日までの設定）'][0])}→{_n(bt.V6['cagr'])}）、前半・後半とも上、最大DDも少し浅い。"
         "株が満杯の日に新しい本命を買えない代わりに、指数側（TQQQルール）の比重が上がる。ただし最悪の年（2022年）は−12.3%→−15.4%と深くなる",
+        "<b>12/28の見直し（買い増し）</b>：足すのは、届いた日の値幅が縮んでいる時（0.9以下）だけに。設定を400通りにずらした税引き後の計算で年率39.6%→40.1%とほぼ同じまま、"
+        "買い増しした売買は73件→48件、−2R以下の負けは3.1%→0.4%（Rulesタブ4）。下の過去検証の数字は、この条件を入れる前のもの",
         "<b>1銘柄の大きさ</b>：2026年12月28日の判定から、QQQが52週高値から2%以内の日は1/12、それ以外は20%（個別株だけの検証で年率22.5%→25.5%・最大DD−27.0%→−23.8%、Rulesタブ4）。10月の計算では、一律の5銘柄×20%は「本命の日の終値で買える」前提でだけ上で、実際に買える翌日の寄りでは下回った。8銘柄・10銘柄は下がる",
         f"<b>余剰資金の置き先</b>：TQQQルール枠が年率でQQQより約{round(cur['cagr'] - cur['qqq_cagr'])}pt上",
         f"<b>枠外の現金</b>：DDを浅くする役。枠を増やすほど年率は上がるがDDも深くなる（現金なしで{_n(bt.ALT['株は80%まで・枠100%（枠外の現金なし）'][1])}）。"
@@ -986,7 +990,7 @@ def rules_block(ledger: dict | None, error: str | None = None) -> str:
                         f'<td class="n">{_p(a - b) if b is not None else "—"}</td></tr>' for m, a, b in reversed(months))
         mtable = ('<table class="rtb"><tr><th>月</th><th>ルール運用</th><th>QQQ</th><th>差</th></tr>' + mrows + '</table>')
     return (head + summary + mtable
-            + f'<div class="rnote">毎日公開した本命を、このルールどおり（最大{MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で同額買い増し・40%上限・'
+            + f'<div class="rnote">毎日公開した本命を、このルールどおり（最大{MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で値幅が縮んでいれば同額買い増し・40%上限・'
             f'個別株は総資産の{STOCK_CAP_NOW_LABEL}まで（12/25までは{STOCK_CAP_LABEL}）・余剰資金はTQQQルール枠）に売買した場合。約定は翌営業日の始値、手数料・税金なし。下の「成績（単年）」は過去データでの検証。詳細は{link}。</div></div>')
 
 

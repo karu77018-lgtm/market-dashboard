@@ -56,6 +56,13 @@ SLEEVE_NEAR_HIGH = 75
 SLEEVE_NEAR_CUT = 0.03
 STOCK_CAP_NOW = 1.0
 STOCK_CAP_NOW_LABEL = "100%"
+# 2026-12-28, third change (same rule id; closes from ADD_VC_FROM on): an add at +10% / +20% is bought only when the
+# range is contracted at that close (10-day / 50-day mean of high/low-1 at or below ADD_MAX_VC, the entry rule's own
+# 収縮 check).  Otherwise that add is dropped for good; the +20% add is judged on its own day.
+# research/add-condition-2026-12: account 39.6 -> 40.1% a year after tax (median of 400 shifted settings), adds 73 -> 48,
+# trades at -2R or worse 3.1 -> 0.4%.
+ADD_VC_FROM = "2026-12-28"
+ADD_MAX_VC = 0.90
 SLEEVE_NORMAL = 0    # 2026-10-30: idle money stays cash while breakout health is 好調
 SLEEVE_V6 = 60       # publications 2026-10-13 .. 2026-10-28
 SLEEVE_V7 = 50       # publication 2026-10-29
@@ -104,6 +111,17 @@ def weak_share(session: str | None, dist: float | None) -> int:
     if session and str(session) < DD_FROM:
         return SLEEVE_WEAK
     return SLEEVE_NEAR_HIGH if dist is not None and dist >= -SLEEVE_NEAR_CUT else SLEEVE_WEAK
+
+
+def range_ratio(high, low):
+    """10-day / 50-day mean of the daily range (high/low - 1): the 収縮 ratio of the swing screener."""
+    r = high / low - 1
+    return r.rolling(10).mean() / r.rolling(50).mean()
+
+
+def add_allowed(day: str, ratio: float | None) -> bool:
+    """May the add that ``day``'s close triggered be bought next morning?  An unknown ratio does not pass."""
+    return str(day) < ADD_VC_FROM or (ratio is not None and ratio <= ADD_MAX_VC)
 
 
 def stock_cap(session: str | None) -> float:
