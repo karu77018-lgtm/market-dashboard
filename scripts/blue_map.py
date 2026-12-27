@@ -390,7 +390,7 @@ def stock_list(st: dict) -> str:
     return out + ("</details>" if len(by) > shown else "")
 
 
-def section_html(st: dict, page: str, root: Path) -> str:
+def section_html(st: dict, page: str, root: Path, rs: str = "") -> str:
     f = facts(st, root)
     b, n = st["count"]["1"], st["n"]
     tone = "" if f["on"] is None else ('<span class="bm-tag on">濃い青（新規OK）</span>' if f["on"] else '<span class="bm-tag">すべて薄い青（新規停止中）</span>')
@@ -424,9 +424,9 @@ def section_html(st: dict, page: str, root: Path) -> str:
     c8 = card("bm-list", f"青の銘柄一覧（{b[0]}）", stock_list(st))
     return (f'{SEC_START}<section id="{TAB_ID}"><div class="sub tab-intro" id="{TAB_ID}-intro" style="margin:2px 0 8px">上昇トレンドがそろった銘柄（<b>青</b>）の数とテーマを見て、相場の中身をつかむタブ。{_e(st["session"])}終値。</div>'
             + msec("①", "全体", "Breadth of Up-trends", "強い銘柄は増えているか、減っているか") + c1 + c2 + idx_card(st)
-            + msec("②", "テーマ", "Theme Map", "強さはどこにあり、どこへ移っているか") + c3 + c4 + c5
-            + msec("③", "入れ替わりと銘柄", "In &amp; Out", "タップで銘柄の詳細") + c6 + c7 + c8
-            + msec("④", "投稿用", "Share", "note・X用の画像と文案") + share_html(st, f, page)
+            + msec("②", "テーマ", "Theme Map", "強さはどこにあり、どこへ移っているか") + c3 + c4 + c5 + rs
+            + msec("④" if rs else "③", "入れ替わりと銘柄", "In &amp; Out", "タップで銘柄の詳細") + c6 + c7 + c8
+            + msec("⑤" if rs else "④", "投稿用", "Share", "note・X用の画像と文案") + share_html(st, f, page)
             + f"</section>{SEC_END}")
 
 
@@ -585,14 +585,20 @@ def apply(text: str, root: Path, state: dict | None = None) -> str:
         return text
     raw = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     out = STYLE_RE.sub("", _strip(_strip(text, NAV_START, NAV_END), SEC_START, SEC_END))
-    body = section_html(json.loads(json.dumps(st)), out, root).replace(
+    rs, css = "", ""
+    try:  # ③ RS線の更新: its own state, never blocks the tab
+        import rsline_map
+        rs, css = rsline_map.section(rsline_map.current(text, root), out, root), rsline_map.STYLE
+    except Exception as exc:
+        print(f"blue map: RS line section skipped: {exc!r}", flush=True)
+    body = section_html(json.loads(json.dumps(st)), out, root, rs).replace(
         f"</section>{SEC_END}", f'<script id="{STATE_ID}" type="application/json">{raw}</script></section>{SEC_END}')
     nav = f'{NAV_START}<a class="tabx" href="#{TAB_ID}" onclick="tab(\'{TAB_ID}\',this);return false;">青の地図</a>{NAV_END}'
     m = re.search(r'<a class="tabx"[^>]*href="#t-themes"[^>]*>.*?</a>', out, re.S)
     at = m.end() if m else out.find("</nav>")
     out = out[:at] + nav + out[at:]
     out = out.replace(footer, body + footer, 1)
-    return out.replace("</head>", STYLE + "</head>", 1)
+    return out.replace("</head>", STYLE.replace("</style>", css + "</style>") + "</head>", 1)
 
 
 def rerender(text: str, root: Path) -> str:
@@ -606,6 +612,11 @@ def run(text: str, frame: pd.DataFrame, root: Path, session: str) -> str:
         print("blue map: not enough history for the session; keeping the stored tab", flush=True)
         return apply(text, root)
     st["gate"] = gate_line(st["days"], root)
+    try:  # RS線の更新 (section ③): state and ledger; the rest of the tab does not depend on it
+        import rsline_map
+        rsline_map.run(frame, page_det(text), root, session, st["days"], st["gate"])
+    except Exception as exc:
+        print(f"RS line map skipped: {exc!r}", flush=True)
     try:
         import decline_anatomy
         import index_color

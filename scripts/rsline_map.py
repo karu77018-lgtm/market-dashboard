@@ -1,0 +1,335 @@
+"""RS線の更新 (section of the 青の地図 tab, display only): which stocks and themes set a new high against SPY.
+
+RS line = close / SPY close; an update = the RS line at its 252-session high.  Counted among liquid names (close >= $10,
+50-day average dollar volume >= $20M, a full year of history).  RS21 / RS63 / RS189 = percentile of the 21 / 63 / 189-session
+return among the same names.
+
+It is a map, not an entry signal.  Local study (research/rsline-map-2026-12, 2014-2026, current listings): updates made while
+QQQ was more than 10% under its high did not lead afterwards, neither did the sectors with the most updates, and the share of
+updating names said almost nothing about QQQ.  Never changes MC57, the swing rules or publication logic.
+
+State: seed/rsline-map-state.json (also embedded in the page).  seed/rsline-map-history.json: daily share since 2014.
+track-record/rsline-reopen.json: on the session QQQ is back over its 200-day line after a stop, the strong names that kept
+updating during the stop are frozen next to the strong names that did not, and both are followed for 20 / 60 / 120 sessions.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+STATE_ID = "rsline-map-state"
+SEED, HISTORY = "seed/rsline-map-state.json", "seed/rsline-map-history.json"
+LEDGER = "track-record/rsline-reopen.json"
+WINDOW, RECENT, NEAR = 252, 5, .03
+PERIODS = (21, 63, 189)
+SPANS = (60, 20, 5, 1)
+MIN_PRICE, MIN_DV = 10.0, 20e6
+MIN_SEC, MIN_STH = 20, 5
+STRONG, KEEP_DAYS = 80, 40            # RS189 of the 粘った銘柄 / sessions looked back for an update
+OFF_OF, OFF_MIN = 20, 15              # a reopening = first session over the line after 15 of 20 under it
+HORIZONS = (20, 60, 120)
+STATE_RE = re.compile(rf'<script id="{STATE_ID}" type="application/json">(.*?)</script>', re.S)
+
+
+def _e(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def _json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+# ---------------------------------------------------------------- compute (daily refresh)
+def spy_line(root: Path) -> pd.Series | None:
+    import rsline_lead
+    s = rsline_lead.spy_close(root)
+    if s is not None and len(s) >= 2 * WINDOW:
+        return s
+    d = _json(root / "market-history" / "indices-10y.json")
+    v = (d.get("series") or {}).get("SPY")
+    if v and len(v) == len(d.get("dates") or []):
+        h = pd.Series(pd.to_numeric(pd.Series(v), errors="coerce").to_numpy(), index=pd.to_datetime(d["dates"])).dropna()
+        return h if s is None or len(h) > len(s) else s
+    return s
+
+
+def panel(frame: pd.DataFrame, spy: pd.Series, tickers=None) -> dict[str, pd.DataFrame]:
+    f = frame if tickers is None else frame[frame["ticker"].isin(tickers)]
+    f = f.dropna(subset=["close"]).drop_duplicates(["date", "ticker"], keep="last")
+    c, h, v = (f.pivot(index="date", columns="ticker", values=k).sort_index() for k in ("close", "high", "volume"))
+    c = c.where(c > 0)
+    dv = (c * v).rolling(50, min_periods=40).mean()
+    rsl = c.div(spy.reindex(c.index), axis=0)
+    top = rsl.rolling(WINDOW, min_periods=WINDOW).max()
+    liquid = (c >= MIN_PRICE) & (dv >= MIN_DV) & top.notna()
+    s50, s150, s200 = (c.rolling(n).mean() for n in (50, 150, 200))
+    tt = (c > s50) & (s50 > s150) & (s150 > s200) & (s200 > s200.shift(20)) & (c >= .75 * h.rolling(WINDOW, min_periods=200).max())
+    return {"c": c, "liquid": liquid, "new": (rsl >= top) & top.notna(), "gap": rsl / top - 1, "tt": tt,
+            "hi": c / c.rolling(WINDOW, min_periods=200).max() - 1}
+
+
+def rank(p: dict, n: int, i: int = -1) -> pd.Series:
+    c = p["c"]
+    i = len(c) + i if i < 0 else i
+    if i < n:
+        return pd.Series(np.nan, index=c.columns)
+    return (c.iloc[i] / c.iloc[i - n] - 1).where(p["liquid"].iloc[i]).rank(pct=True) * 100
+
+
+def strong_groups(p: dict, i: int) -> tuple[list[str], list[str]]:
+    """Strong names (trend template, RS189 80+) on session i: updated within KEEP_DAYS / did not."""
+    r = rank(p, 189, i)
+    s = p["liquid"].iloc[i] & p["tt"].iloc[i] & (r >= STRONG)
+    kept = p["new"].iloc[max(0, i - KEEP_DAYS + 1):i + 1].any()
+    order = r[s].sort_values(ascending=False).index
+    return [t for t in order if kept[t]], [t for t in order if not kept[t]]
+
+
+def reopenings(days: list[str], gate: str) -> list[str]:
+    return [days[i] for i in range(OFF_OF, len(days))
+            if gate[i] == "1" and gate[i - 1] == "0" and gate[i - OFF_OF:i].count("0") >= OFF_MIN]
+
+
+def follow(led: dict, p: dict, days: list[str], gate: str) -> dict:
+    """Freeze a reopening seen in the last sessions once; fill each horizon once it is complete."""
+    idx = [str(d.date()) for d in p["c"].index]
+    for day in reopenings(days, gate):
+        if day in idx[-RECENT:] and day not in led["events"]:
+            i = idx.index(day)
+            kept, none = strong_groups(p, i)
+            led["events"][day] = {"kept": kept, "none": none, "all": sorted(p["liquid"].columns[p["liquid"].iloc[i]]), "ret": {}}
+    for day, ev in led["events"].items():
+        for h in HORIZONS:
+            i = idx.index(day) if day in idx else None
+            if str(h) in ev["ret"] or i is None or i + h >= len(idx):
+                continue
+            r = (p["c"].iloc[i + h] / p["c"].iloc[i] - 1) * 100
+            m = lambda k: (lambda x: None if x.empty else round(float(x.mean()), 2))(r.reindex(ev[k]).dropna())  # noqa: E731
+            ev["ret"][str(h)] = {k: m(k) for k in ("kept", "none", "all")}
+    return led
+
+
+def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str, days: list[str], gate: str) -> tuple[dict | None, dict | None]:
+    if spy is None or spy.empty or str(spy.index[-1].date()) < session:
+        return None, None
+    p = panel(frame, spy, list(det))
+    c = p["c"]
+    if len(c) < WINDOW + RECENT or str(c.index[-1].date()) != session:
+        return None, None
+    liq, new = p["liquid"], p["new"]
+    now = liq.iloc[-1]
+    n5 = new.rolling(RECENT, min_periods=1).max().astype(bool) & liq
+    cnt = liq.sum(axis=1)
+    share = (n5.sum(axis=1) / cnt.where(cnt > 0) * 100).round(2)
+    share = share[cnt >= max(cnt.iloc[-1] / 2, 1)].iloc[-WINDOW:]
+    cols = list(now.index[now])
+    sec = {t: re.sub(r"^\d+\.\s*", "", str(det[t].get("sec") or "")).strip() or "その他" for t in cols}
+    sth = {t: str(det[t].get("sth") or "").strip() or "その他" for t in cols}
+    hit = {k: new[cols].iloc[-k:].any() for k in SPANS}
+
+    def rows(members: list[str], label: dict, least: int) -> list[dict]:
+        by: dict[str, list[str]] = {}
+        for t in members:
+            by.setdefault(label[t], []).append(t)
+        out = [{"g": g, "n": len(v), "u": [int(hit[k][v].sum()) for k in SPANS]} for g, v in by.items() if len(v) >= least and g != "その他"]
+        return sorted(out, key=lambda r: (-r["u"][2] / r["n"], -r["u"][1] / r["n"], r["g"]))
+
+    groups = rows(cols, sec, MIN_STH)
+    for r in groups:
+        r["sub"] = rows([t for t in cols if sec[t] == r["g"]], sth, MIN_STH)
+    rs = {n: rank(p, n) for n in PERIODS}
+    back = {t: int(np.argmax(new[t].to_numpy()[::-1][:RECENT])) for t in cols if hit[RECENT][t]}
+    num = lambda x: None if pd.isna(x) else int(round(x))  # noqa: E731
+    item = lambda t: {"t": t, "g": sth[t], "rs": [num(rs[n][t]) for n in PERIODS],  # noqa: E731
+                      "hi": round(float(p["hi"][t].iloc[-1]) * 100, 1), "d60": int(new[t].iloc[-60:].sum())}
+    order = lambda r: (-(r["rs"][1] or 0), r["t"])  # noqa: E731
+    stocks = sorted(({**item(t), "b": b} for t, b in back.items()), key=order)
+    on = gate[-1:] == "1" if gate and days and days[-1] == session and gate[-1] != "-" else None
+    kept = [item(t) for t in strong_groups(p, len(c) - 1)[0]] if on is False else []
+    kept.sort(key=lambda r: (-r["d60"], -(r["rs"][2] or 0), r["t"]))
+    st = {"session": session, "n": int(now.sum()), "today": int(hit[1].sum()), "near": int(((p["gap"].iloc[-1] >= -NEAR) & now).sum()),
+          "days": [str(d.date()) for d in share.index], "share": share.tolist(), "sec": groups, "stocks": stocks, "kept": kept,
+          "on": on, "gate": dict(zip(days, gate))}
+    return st, p
+
+
+# ---------------------------------------------------------------- reading
+def percentile(st: dict, root: Path) -> float | None:
+    h = _json(root / HISTORY)
+    vals = list(h.get("share") or []) + [v for d, v in zip(st["days"], st["share"]) if d > str(h.get("end") or "9999")]
+    return round(sum(v < st["share"][-1] for v in vals) / len(vals) * 100, 1) if len(vals) > 500 else None
+
+
+def top(st: dict, k: int, least: int = 1) -> list[dict]:
+    r = [x for x in st["sec"] if x["n"] >= MIN_SEC and x["u"][k] >= least]
+    return sorted(r, key=lambda x: -x["u"][k] / x["n"])[:2]
+
+
+def reading(st: dict, p: float | None) -> list[str]:
+    five = len(st["stocks"])
+    pos = "" if p is None else "2014年以降で最も少ない。" if p == 0 else "2014年以降で下から1%以内の少なさ。" if p <= 1 else f"2014年以降で下から{p:.0f}%の位置。"
+    out = [f"RS線を5営業日以内に更新したのは{five}銘柄（{st['share'][-1]:.1f}%）。{pos}"]
+    name = lambda rows, k: "、".join(f"{r['g']}（{r['u'][k]}/{r['n']}）" for r in rows)  # noqa: E731
+    old = top(st, 0, 3)
+    new = [r for r in top(st, 2, 3) if r["u"][2] / r["n"] * 100 >= 2 * st["share"][-1]]
+    if old:
+        out.append(f"過去60日で更新した割合が高い分野は、{name(old, 0)}。")
+    if new:
+        tail = "" if not old else "60日で見た顔ぶれと同じ分野が続いている。" if new[0]["g"] in {r["g"] for r in old} else "60日で見た顔ぶれから入れ替わっている。"
+        out.append(f"直近5日は、{name(new, 2)}。{tail}")
+    else:
+        out.append("直近5日は、まとまって更新した分野がない。")
+    return out
+
+
+# ---------------------------------------------------------------- drawing
+def marks(page: str) -> dict[str, str]:
+    """Overlap with the site's own lists (本命 / 次の候補 on Positions, RSライン先行 on Setups)."""
+    out: dict[str, str] = {}
+    m = re.search(r'id="rsline-lead">.*?data-tk="([^"]*)"', page, re.S)
+    lead = page.find('id="rsline-lead"')
+    if m and lead >= 0 and "RSライン先行" in m.group(0)[:200]:
+        out.update({t: "RS先行" for t in m.group(1).split(",") if t})
+    a = page.find('id="mc57-swing-screener"')
+    if a >= 0:
+        for s in re.finditer(r'<div class="sw-sec[^"]*"><span>([^<（]+)(.*?)(?=<div class="sw-sec|<details|$)', page[a:a + 60000], re.S):
+            tag = {"本命": "本命", "まだ入れる": "本命", "次の候補": "次の候補"}.get(s.group(1).strip())
+            b = re.search(r'data-tk="([^"]*)"', s.group(2)) if tag else None
+            for t in (b.group(1).split(",") if b else []):
+                if t and out.get(t) != "本命":
+                    out[t] = tag
+    return out
+
+
+def _copy(rows: list[dict]) -> str:
+    tk = ",".join(r["t"] for r in rows)
+    return f'<button class="cp" data-tk="{_e(tk)}" onclick="copyTk(event,this)">コピー <span class="n">{len(rows)}</span></button>' if rows else ""
+
+
+def table(rows: list[dict], mk: dict[str, str], last: str, first: int = 20) -> str:
+    def tr(r: dict) -> str:
+        tag = f'<em>{mk[r["t"]]}</em>' if r["t"] in mk else ""
+        rs = "".join(f'<td class="{"s" if (x or 0) >= 80 else "w" if x is not None and x < 50 else ""}">{"—" if x is None else x}</td>' for x in r["rs"])
+        end = f'{r["d60"]}日' if last == "d60" else "今日" if r["b"] == 0 else f'{r["b"]}日前'
+        hi = "高値" if r["hi"] > -.05 else f'{r["hi"]:.1f}%'.replace("-", "−")
+        return (f'<tr data-tkone="{_e(r["t"])}"><td>{_e(r["t"])}{tag}<small>{_e(r["g"])}</small></td>{rs}<td>{hi}</td><td>{end}</td></tr>')
+    if not rows:
+        return '<div class="bm-sub">該当なし</div>'
+    head = ('<tr><th>銘柄</th><th>RS21</th><th>RS63</th><th>RS189</th><th>株価</th>'
+            f'<th>{"60日で" if last == "d60" else "更新"}</th></tr>')
+    wrap = lambda v: f'<table class="rm-t">{head}{"".join(tr(r) for r in v)}</table>'  # noqa: E731
+    more = f'<details class="bm-more"><summary>ほか{len(rows) - first}銘柄</summary>{wrap(rows[first:])}</details>' if len(rows) > first else ""
+    return wrap(rows[:first]) + more
+
+
+def flow(st: dict, tint) -> str:
+    def cells(r: dict) -> str:
+        out = ""
+        for u in r["u"]:
+            v = u / r["n"] * 100
+            bg, fg = tint(v)
+            out += f'<i style="background:{bg};color:{fg}">{v:.0f}<small>{u}</small></i>'
+        return out
+    row = lambda r: f'<div class="rm-f"><span>{_e(r["g"])}<small>{r["n"]}銘柄</small></span>{cells(r)}</div>'  # noqa: E731
+    body = "".join(f'<details class="rm-sec"><summary>{row(r)}</summary>{"".join(row(x) for x in r["sub"]) or "<div class=bm-sub>5銘柄以上の小分類なし</div>"}</details>'
+                   for r in st["sec"])
+    return f'<div class="rm-f rm-h"><span>タップで小分類</span><b>60日</b><b>20日</b><b>5日</b><b>今日</b></div>{body}'
+
+
+def reopen_html(led: dict) -> str:
+    ev = led.get("events") or {}
+    if not ev:
+        return '<div class="rm-rec">成績：再開の日に一覧を固定し、更新がなかった強い銘柄と20・60・120日後を比べます。記録はまだありません。</div>'
+    f = lambda v: "—" if v is None else f"{v:+.1f}%".replace("-", "−")  # noqa: E731
+    out = ""
+    for day in sorted(ev, reverse=True)[:4]:
+        r = ev[day]["ret"]
+        res = "／".join(f'{h}日後 粘った{f(r[str(h)]["kept"])}・更新なし{f(r[str(h)]["none"])}・全体{f(r[str(h)]["all"])}' for h in HORIZONS if str(h) in r)
+        out += f'<div class="rm-rec"><b>{_e(day)}再開</b>（粘った{len(ev[day]["kept"])}・更新なし{len(ev[day]["none"])}）{res or "20日後を待っています"}</div>'
+    return out
+
+
+def section(st: dict | None, page: str, root: Path) -> str:
+    """The cards between the theme map and the stock lists of the 青の地図 tab ('' without a state)."""
+    if not st or not st.get("share"):
+        return ""
+    import blue_map as bm
+    p = percentile(st, root)
+    gate = {d: g == "1" for d, g in st["gate"].items() if g != "-"}
+    mk = marks(page)
+    today, rest = [r for r in st["stocks"] if r["b"] == 0], [r for r in st["stocks"] if r["b"]]
+    five = len(st["stocks"])
+    kpi = "".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in (("今日更新", st["today"]), ("5日以内", five), ("高値まで3%", st["near"]), ("対象", f'{st["n"]:,}')))
+    line = bm.line_svg({"share": st["share"], "days": st["days"]}, {"gate": gate}, 680, 200, 15).replace("上昇トレンド銘柄の割合", "RS線を更新した銘柄の割合")
+    c1 = bm.card("rm-sum", "RS線を更新した銘柄", f'<div class="bm-kpi">{kpi}</div><ul class="bm-ul">{"".join(f"<li>{_e(x)}</li>" for x in reading(st, p))}</ul>'
+                 f'<div class="bm-h">5日以内に更新した割合・1年（%）<small>赤い帯＝QQQが200日線の下</small></div>{line}',
+                 "RS線＝株価÷SPY。過去252営業日の高値を付けた日を「更新」と数えます。対象は株価$10以上・50日平均売買代金$20M以上で、上場から1年分のデータがある銘柄。"
+                 "2014〜2026年の検証（今も上場している銘柄のみ）では、この割合とQQQの先行きの関係はほぼありませんでした。相場の予測ではなく、資金がどこに残っているかの地図です。")
+    c2 = bm.card("rm-flow", "分野ごとの更新の移り変わり", flow(st, bm.tint) ,
+                 "大きい数字＝その期間に更新した銘柄の割合（%）、小さい数字＝銘柄数。左から右へ新しくなります。大分類をタップすると小分類が開きます。更新が多い分野が、その後に勝つ傾向は検証では見つかっていません（地合いが悪い時はむしろ弱め）。買う分野を選ぶ表ではなく、守りから攻めへなどの入れ替わりを見る表です。")
+    c3 = bm.card("rm-new", f"更新した銘柄（5営業日以内・{five}）", f'<div class="bm-h rm-ch">今日<small>RS63の高い順</small>{_copy(today)}</div>{table(today, mk, "b")}'
+                 f'<div class="bm-h rm-ch">1〜4営業日前{_copy(rest)}</div>{table(rest, mk, "b")}',
+                 "RS21・63・189＝21・63・189営業日の騰落率が、対象銘柄の中で下から何%か（青＝80以上、灰＝50未満）。株価＝52週の終値高値からの距離。"
+                 "検証では、更新した銘柄のうちRSが高い3分の1は、60日後に全体の上位10%へ入る割合が15〜17%、低い3分の1は5〜7%。ただし平均の差は主に2020年以降で、"
+                 "中央値は逆に少し低く、地合い停止中は効きませんでした。大きく伸びる銘柄が混ざりやすい一方、外れも多いという意味です。"
+                 "期間による差は小さく、21日だけ高いものは一時的な急騰のことがあるので、63日と189日もそろっているかを見ます。")
+    if st["on"] is False:
+        c4 = bm.card("rm-kept", f'停止中に粘った銘柄（{len(st["kept"])}）', f'<div class="bm-h rm-ch">更新日数の多い順{_copy(st["kept"])}</div>{table(st["kept"], mk, "d60", 15)}{reopen_html(_json(root / LEDGER))}',
+                     "QQQが200日線の下の間だけ表示。トレンドテンプレート○・RS189が80以上で、40営業日以内にRS線を更新した銘柄。右端は60日のうち更新した日数。"
+                     "過去9回の再開日では、20日後の平均が全体より+1.0%、更新がなかった強い銘柄は−1.4%。回数が少ないので参考程度です。新規は本命のルールで判断します。")
+    else:
+        c4 = bm.card("rm-kept", "停止中に粘った銘柄", '<div class="bm-sub">QQQが200日線の下にある間だけ、一覧を表示します。</div>' + reopen_html(_json(root / LEDGER)))
+    raw = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (bm.msec("③", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + c2 + c3 + c4
+            + f'<script id="{STATE_ID}" type="application/json">{raw}</script>')
+
+
+STYLE = """
+#t-blue .rm-f{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,46px);gap:3px;align-items:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums}#t-blue .rm-f>span{line-height:1.25;overflow-wrap:anywhere}#t-blue .rm-f>span small{display:block;font-size:10px;font-weight:400;color:var(--ds-muted,#6b685e)}
+#t-blue .rm-f i{font-style:normal;font-weight:700;text-align:center;border-radius:4px;padding:5px 0}#t-blue .rm-f i small{font-weight:400;font-size:10px;margin-left:3px;opacity:.85}#t-blue .rm-h b{font-size:10.5px;color:var(--ds-muted,#6b685e);text-align:center}
+#t-blue .rm-sec{border-top:1px solid var(--ds-line,#dedbd2)}#t-blue .rm-sec summary{display:block;list-style:none;cursor:pointer;font-weight:700}#t-blue .rm-sec summary::-webkit-details-marker{display:none}#t-blue .rm-sec>.rm-f{padding-left:10px}
+#t-blue .rm-rec{font-size:12px;line-height:1.5;margin:8px 0;color:var(--ds-ink-2,#46443d)}#t-blue .rm-h span{font-size:10.5px;color:var(--ds-muted,#6b685e)}
+#t-blue .rm-ch{display:flex;align-items:center;gap:4px}#t-blue .rm-ch .cp{margin-left:auto}
+#t-blue .rm-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}#t-blue .rm-t th,#t-blue .rm-t td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--ds-line,#dedbd2);white-space:nowrap}#t-blue .rm-t th{font-size:10.5px;font-weight:600;color:var(--ds-muted,#6b685e)}
+#t-blue .rm-t th:first-child,#t-blue .rm-t td:first-child{text-align:left;width:34%;white-space:normal;font-weight:700}#t-blue .rm-t td small{display:block;font-size:10px;font-weight:400;line-height:1.25;color:var(--ds-muted,#6b685e)}#t-blue .rm-t td em{font-style:normal;font-size:10px;margin-left:5px;border-radius:5px;padding:1px 5px;background:#e3eaf6;color:#23508f}
+#t-blue .rm-t td.s{font-weight:700;color:#2f62c9}#t-blue .rm-t td.w{color:#8a8778}#t-blue .rm-t tr[data-tkone]{cursor:pointer}
+"""
+
+
+# ---------------------------------------------------------------- state
+def embedded_state(text: str) -> dict | None:
+    m = STATE_RE.search(text)
+    try:
+        return json.loads(m.group(1).replace("<\\/", "</")) if m else None
+    except ValueError:
+        return None
+
+
+def current(text: str, root: Path) -> dict | None:
+    st, seed = embedded_state(text), _json(root / SEED)
+    return seed if seed and (not st or seed.get("session", "") >= st.get("session", "")) else st
+
+
+def run(frame: pd.DataFrame, det: dict, root: Path, session: str, days: list[str], gate: str) -> None:
+    """Daily refresh: writes the seed and the reopening ledger; blue_map draws them."""
+    st, p = compute(frame, det, spy_line(root), session, days, gate)
+    if st is None:
+        print("RS line map: inputs do not reach the session; keeping the stored cards", flush=True)
+        return
+    path = root / LEDGER
+    led = _json(path)
+    if path.is_file() and "events" not in led:
+        raise RuntimeError(f"{LEDGER} is unreadable; not overwritten")
+    led = follow(led or {"schema": "rsline-reopen.1", "events": {}}, p, days, gate)
+    for f, d in ((SEED, st), (LEDGER, led)):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"RS line map: {st['today']} today, {len(st['stocks'])}/{st['n']} within {RECENT} sessions", flush=True)
