@@ -979,7 +979,9 @@ def _opt_line(r: dict) -> str:
     from option_layout import judge
     good = ('<div class="sw-ogood">オプション配置◎ 上に壁なし・損切りより上に支え（Setupsで検証中）</div>'
             if judge(o)[0] else "")
-    return f'<div class="sw-opt">{"".join(cells)}</div>{low}{good}'
+    import fold
+    return fold.sub("sw-opt", "OP（参考）", "検証で効果は確認できず",
+                    f'<div class="sw-opt">{"".join(cells)}</div>{low}{good}')
 
 
 def _foot(r: dict) -> str:
@@ -1249,4 +1251,7 @@ def apply(text: str, frame: pd.DataFrame, walls_fn=None, regime: dict | None = N
     if found:
         from options_walls import update_det
         text = update_det(text, found)
+    if 'data-fold="sw-opt"' in card:
+        import fold
+        text = fold.ensure(text)
     return text

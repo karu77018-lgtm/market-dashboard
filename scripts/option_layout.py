@@ -226,8 +226,16 @@ def card_html(rows: list[dict] | None, summ: dict | None, session: str | None) -
     copy = (f'<button class="cp" data-tk="{e(tickers)}" onclick="copyTk(event,this)">コピー '
             f'<span class="n">{tickers.count(",") + 1}</span></button>') if tickers else ""
     asof = f"（{e(session)} 終値・建玉は前営業日）" if session else ""
+    import fold
+    if summ and (summ.get("ok") or {}).get("n"):
+        ok = summ["ok"]
+        key = (f'検証で効果は確認できず、参考表示（該当 {ok["n"]}件・20日後の平均{_pct(ok["avg"])}）。'
+               f'今日の該当 {sum(1 for r in rows if r.get("ok"))}件')
+    else:
+        key = f'検証で効果は確認できず、参考表示。今日の該当 {sum(1 for r in rows if r.get("ok"))}件'
+    title = f'<h2>オプション配置の良い候補</h2>{copy}'
     return (
-        f'<div class="card ds-merged" id="{CARD_ID}"><div class="hdr"><h2>オプション配置の良い候補</h2>{copy}</div>'
+        f'<div class="card ds-merged" id="{CARD_ID}">' + fold.card("option-layout", title, e(key),
         f'<div class="sub">Positionsタブの候補とRS上位のうち、上に壁がなく、損切りより上に支えがあるもの{asof}。'
         '<b>検証中</b>：建玉の過去データがないので、毎日記録して成績を確かめている。買う・買わないはPositionsタブのルールで決める。</div>'
         f'{body}{rec}'
@@ -237,7 +245,9 @@ def card_html(rows: list[dict] | None, summ: dict | None, session: str | None) -
         '下値の支え（プット建玉が最大の価格）が0〜−8%（−8%の損切りより上）／'
         '性質の境目（ディーラーのガンマが正負に入れ替わる価格）より上（値動きが落ち着きやすい側）／建玉が十分。'
         '45日以内の満期が対象。壁は値動きに合わせて動くので日々変わる。'
-        '20営業日後の騰落を、該当した候補と外れた候補で比べ、差が続けて出るかで残すか決める。</div></details></div>'
+        '20営業日後の騰落を、該当した候補と外れた候補で比べ、差が続けて出るかで残すか決める。'
+        '週次の検証（上値の壁が+5%以内だと10日後の成績が悪いか）では効果が確認できなかったため、折りたたんで参考表示にしている。'
+        '記録は続ける。</div></details>') + '</div>'
     )
 
 
@@ -297,7 +307,8 @@ def apply(text: str, rows: list[dict] | None, summ: dict | None, session: str | 
              '<div class="msec-q">候補とRS上位のうち、上に壁がなく下に支えがあるもの</div></div>'
              + card_html(rows, summ, session))
     text = text[:pos] + block + text[pos:]
-    return text.replace("</head>", STYLE + "</head>", 1)
+    import fold
+    return fold.ensure(text.replace("</head>", STYLE + "</head>", 1))
 
 
 def run(text: str, frame: pd.DataFrame, session: str, root: Path,
