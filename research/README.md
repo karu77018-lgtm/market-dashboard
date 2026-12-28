@@ -26,6 +26,7 @@ Not kept = tried and dropped; listed so it is not tested again without a new ide
 | `earnings-gate-2026-12` | 本命, Rules tab 3, `earnings_gate.py` | no new buy when the next report trades within 7 sessions: account CAGR unchanged (39.4%), fewer opens 8%+ under the entry |
 | `rsline-map-2026-12` | map of RS line highs (RS tab, display only); reopening lists followed live; sessions since the stop / reopening and the attack - defence balance of the updates as a fall warning | RS line highs in weak markets as the next leaders, sectors by update count, update share as a market gauge, combining RS periods |
 | `confluence-2026-12` | (none yet; candidate: RS line within 3% of its high as a recorded mark on 本命) | stage 2 on top of the trend template (99% the same names), counting conditions as a score, volume surge, any stack while the gate is off |
+| `ma-lines-2026-12` | (TradingView "MA まとめ") IPO VWAP as above / below for names listed under 2 years | short EMAs as an entry filter, any average or VWAP as support |
 | `swing-context-2026-11` | (none yet) | pausing entries by the market phase; earnings timing. Candidate: skipping signals from the hottest sectors (better in both halves per signal and 11 of 13 years; in the engine beats random drops in 2021-26 only) |
 
 Also tried in `phase-starts-2026-11`: S&P 500 share above the 50-day line (TradingView S5FI, weekly from 2007) at
