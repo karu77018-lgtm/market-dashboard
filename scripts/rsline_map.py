@@ -530,4 +530,6 @@ def run(frame: pd.DataFrame, det: dict, root: Path, session: str, days: list[str
         (root / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     spy = spy_line(root)
     (root / CHART).write_text(json.dumps(chart_data(frame, panel(frame, spy), spy, session, days, gate), separators=(",", ":")), encoding="utf-8")
+    import tv_links
+    tv_links.write(root)
     print(f"RS line map: {st['today']} today, {len(st['stocks'])}/{st['n']} within {RECENT} sessions", flush=True)
