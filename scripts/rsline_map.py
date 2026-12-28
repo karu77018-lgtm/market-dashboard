@@ -31,6 +31,7 @@ PERIODS = (21, 63, 189)
 SPANS = (60, 20, 5, 1)
 MIN_PRICE, MIN_DV = 10.0, 20e6
 MIN_SEC, MIN_STH = 20, 5
+SMALL, ALL = "その他の小分類", "この分野の銘柄"
 STRONG, KEEP_DAYS = 80, 40            # RS189 of the 粘った銘柄 / sessions looked back for an update
 OFF_OF, OFF_MIN = 20, 15              # a reopening = first session over the line after 15 of 20 under it
 HORIZONS = (20, 60, 120)
@@ -172,10 +173,24 @@ def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str,
         out = [{"g": g, "n": len(v), "u": [int(hit[k][v].sum()) for k in SPANS]} for g, v in by.items() if len(v) >= least and g != "その他"]
         return sorted(out, key=lambda r: (-r["u"][2] / r["n"], -r["u"][1] / r["n"], r["g"]))
 
+    rs = {n: rank(p, n) for n in PERIODS}
+    look = new[cols].iloc[-SPANS[0]:].to_numpy()[::-1]
+    age = {t: int(look[:, j].argmax()) if look[:, j].any() else None for j, t in enumerate(cols)}    # sessions since the last update
+
+    def members(names: list[str]) -> list[list]:
+        m = [[t, age[t], None if pd.isna(rs[63][t]) else int(round(rs[63][t]))] for t in names]
+        return sorted(m, key=lambda x: (99 if x[1] is None else x[1], -(x[2] or 0), x[0]))
+
     groups = rows(cols, sec, MIN_STH)
     for r in groups:
-        r["sub"] = rows([t for t in cols if sec[t] == r["g"]], sth, MIN_STH)
-    rs = {n: rank(p, n) for n in PERIODS}
+        mine = [t for t in cols if sec[t] == r["g"]]
+        r["sub"] = rows(mine, sth, MIN_STH)
+        for s in r["sub"]:
+            s["m"] = members([t for t in mine if sth[t] == s["g"]])
+        seen = {s["g"] for s in r["sub"]}
+        rest = [t for t in mine if sth[t] not in seen]
+        if rest:                          # every name of the group can be reached
+            r["sub"].append({"g": SMALL if seen else ALL, "n": len(rest), "u": [int(hit[k][rest].sum()) for k in SPANS], "m": members(rest)})
     back = {t: int(np.argmax(new[t].to_numpy()[::-1][:RECENT])) for t in cols if hit[RECENT][t]}
     num = lambda x: None if pd.isna(x) else int(round(x))  # noqa: E731
     item = lambda t: {"t": t, "g": sth[t], "rs": [num(rs[n][t]) for n in PERIODS],  # noqa: E731
@@ -264,6 +279,17 @@ def table(rows: list[dict], mk: dict[str, str], last: str, first: int = 20) -> s
     return wrap(rows[:first]) + more
 
 
+def names_html(m: list[list]) -> str:
+    """The names of one 小分類 by the session of their last update (number = RS63)."""
+    out = ""
+    for lab, lo, hi in (("今日", 0, 0), ("5日以内", 1, 4), ("20日以内", 5, 19), ("60日以内", 20, 59), ("60日更新なし", None, None)):
+        g = [x for x in m if (x[1] is None if lo is None else x[1] is not None and lo <= x[1] <= hi)]
+        if g:
+            chips = "".join(f'<span class="rm-n" data-tkone="{_e(t)}">{_e(t)}<em>{"—" if r is None else r}</em></span>' for t, _, r in g)
+            out += f'<div class="rm-g"><b>{lab}<small>{len(g)}銘柄</small></b><p>{chips}</p></div>'
+    return f'<div class="rm-m"><div class="rm-mh"><span>最後に更新した時期・数字はRS63</span>{_copy([{"t": x[0]} for x in m])}</div>{out}</div>'
+
+
 def flow(st: dict, tint) -> str:
     def cells(r: dict) -> str:
         out = ""
@@ -274,9 +300,9 @@ def flow(st: dict, tint) -> str:
             out += f'<i style="background:{bg};color:{fg}">{pct}<u>%</u><small>{u}銘柄</small></i>'
         return out
     row = lambda r: f'<div class="rm-f"><span>{_e(r["g"])}<small>全{r["n"]}銘柄</small></span>{cells(r)}</div>'  # noqa: E731
-    body = "".join(f'<details class="rm-sec"><summary>{row(r)}</summary>{"".join(row(x) for x in r["sub"]) or "<div class=rm-none>この分野は、5銘柄以上ある小分類がありません</div>"}</details>'
-                   for r in st["sec"])
-    return f'<div class="rm-f rm-h"><span>タップで小分類</span><b>60日</b><b>20日</b><b>5日</b><b>今日</b></div>{body}'
+    sub = lambda x: (f'<details class="rm-sth"><summary>{row(x)}</summary>{names_html(x["m"])}</details>' if x.get("m") else row(x))  # noqa: E731
+    body = "".join(f'<details class="rm-sec"><summary>{row(r)}</summary>{"".join(sub(x) for x in r["sub"])}</details>' for r in st["sec"])
+    return f'<div class="rm-f rm-h"><span>タップで小分類→銘柄</span><b>60日</b><b>20日</b><b>5日</b><b>今日</b></div>{body}'
 
 
 def reopen_html(led: dict) -> str:
@@ -364,7 +390,7 @@ def section(st: dict | None, page: str, root: Path) -> str:
                  "RS線＝株価÷SPY。過去252営業日の高値を付けた日を「更新」と数えます。対象は株価$10以上・50日平均売買代金$20M以上で、上場から1年分のデータがある銘柄。"
                  "2014〜2026年の検証（今も上場している銘柄のみ）では、この割合とQQQの先行きの関係はほぼありませんでした。相場の予測ではなく、資金がどこに残っているかの地図です。")
     c2 = bm.card("rm-flow", "分野ごとの更新の移り変わり", flow(st, bm.tint) ,
-                 "%＝その分野のうち、期間内にRS線を1回以上更新した銘柄の割合。下はその銘柄数。左から右へ新しくなります。大分類をタップすると小分類が開きます。更新が多い分野が、その後に勝つ傾向は検証では見つかっていません（地合いが悪い時はむしろ弱め）。買う分野を選ぶ表ではなく、守りから攻めへなどの入れ替わりを見る表です。")
+                 "%＝その分野のうち、期間内にRS線を1回以上更新した銘柄の割合。下はその銘柄数。左から右へ新しくなります。大分類をタップすると小分類、小分類をタップすると入っている銘柄が開きます。銘柄をタップすると詳細が出ます。5銘柄未満の小分類は「その他の小分類」にまとめています。更新が多い分野が、その後に勝つ傾向は検証では見つかっていません（地合いが悪い時はむしろ弱め）。買う分野を選ぶ表ではなく、守りから攻めへなどの入れ替わりを見る表です。")
     c3 = bm.card("rm-new", f"更新した銘柄（5営業日以内・{five}）", f'<div class="bm-h rm-ch">今日<small>RS63の高い順</small>{_copy(today)}</div>{table(today, mk, "b")}'
                  f'<div class="bm-h rm-ch">1〜4営業日前{_copy(rest)}</div>{table(rest, mk, "b")}',
                  "RS21・63・189＝21・63・189営業日の騰落率が、対象銘柄の中で下から何%か（青＝80以上、灰＝50未満）。株価＝52週の終値高値からの距離。"
@@ -384,7 +410,11 @@ def section(st: dict | None, page: str, root: Path) -> str:
 
 STYLE = """
 #rs-lines .rm-f{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,50px);gap:3px;align-items:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums}#rs-lines .rm-f>span{line-height:1.25;overflow-wrap:anywhere}#rs-lines .rm-f>span small{display:block;font-size:10px;font-weight:400;color:var(--ds-muted,#6b685e)}
-#rs-lines .rm-f i{font-style:normal;font-weight:700;text-align:center;border-radius:4px;padding:4px 0;font-size:14px;line-height:1.2}#rs-lines .rm-f i u{text-decoration:none;font-size:10px;font-weight:600;margin-left:1px}#rs-lines .rm-f i small{display:block;font-weight:400;font-size:10px}#rs-lines .rm-none{font-size:11px;color:var(--ds-muted,#6b685e);padding:2px 0 8px 10px}#rs-lines .rm-h b{font-size:10.5px;color:var(--ds-muted,#6b685e);text-align:center}
+#rs-lines .rm-f i{font-style:normal;font-weight:700;text-align:center;border-radius:4px;padding:4px 0;font-size:14px;line-height:1.2}#rs-lines .rm-f i u{text-decoration:none;font-size:10px;font-weight:600;margin-left:1px}#rs-lines .rm-f i small{display:block;font-weight:400;font-size:10px}
+#rs-lines .rm-sth{padding-left:10px}#rs-lines .rm-sth>summary{font-weight:400}#rs-lines summary>.rm-f>span>small::after{content:" ▸"}#rs-lines details[open]>summary>.rm-f>span>small::after{content:" ▾"}
+#rs-lines .rm-m{background:var(--ds-inset,#efede7);border-radius:8px;padding:8px 10px;margin:4px 0 8px}#rs-lines .rm-mh{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ds-muted,#6b685e)}#rs-lines .rm-mh .cp{margin-left:auto}
+#rs-lines .rm-g{margin-top:8px}#rs-lines .rm-g>b{font-size:12px}#rs-lines .rm-g>b small{font-weight:400;margin-left:6px;color:var(--ds-muted,#6b685e)}#rs-lines .rm-g p{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 0}
+#rs-lines .rm-n{background:var(--ds-card,#f8f7f3);border-radius:6px;padding:5px 8px;font-size:12.5px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}#rs-lines .rm-n em{font-style:normal;font-weight:400;font-size:10.5px;margin-left:4px;color:var(--ds-muted,#6b685e)}#rs-lines .rm-h b{font-size:10.5px;color:var(--ds-muted,#6b685e);text-align:center}
 #rs-lines .rm-sec{border-top:1px solid var(--ds-line,#dedbd2)}#rs-lines .rm-sec summary{display:block;list-style:none;cursor:pointer;font-weight:700}#rs-lines .rm-sec summary::-webkit-details-marker{display:none}#rs-lines .rm-sec>.rm-f{padding-left:10px}
 #rs-lines .rm-rec{font-size:12px;line-height:1.5;margin:8px 0;color:var(--ds-ink-2,#46443d)}#rs-lines .rm-h span{font-size:10.5px;color:var(--ds-muted,#6b685e)}
 #rs-lines .rm-ch{display:flex;align-items:center;gap:4px}#rs-lines .rm-ch .cp{margin-left:auto}

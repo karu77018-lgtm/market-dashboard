@@ -99,3 +99,14 @@ def test_balance_and_gate_age():
     assert "停止中" in card and "攻め優勢" in card and card.count("class=now") == 1
     st.pop("bal")
     assert "停止から20日以内" in rm.climate(st, bm) and "攻め−守り<small>" not in rm.climate(st, bm)
+
+
+def test_every_name_of_a_theme_is_reachable_by_the_age_of_its_update():
+    det = {t: dict(v, sth="小さい" if t in ("T10", "T11") else v["sth"]) for t, v in DET.items()}
+    st = rm.compute(frame(stop=3), det, SPY, SESSION, *days_gate())[0]
+    a = st["sec"][0]
+    assert [s["g"] for s in a["sub"]] == ["上がる", rm.SMALL] and sum(len(s["m"]) for s in a["sub"]) == a["n"] == 12
+    assert {t: k for t, k, _ in a["sub"][0]["m"]}["T00"] == 3 and a["sub"][0]["m"][0][1] == 0
+    assert all(k is None for s in st["sec"][1]["sub"] for _, k, _ in s["m"])
+    out = rm.flow(st, bm.tint)
+    assert out.count('class="rm-n"') == 24 and "60日更新なし" in out and "5日以内<small>1銘柄" in out
