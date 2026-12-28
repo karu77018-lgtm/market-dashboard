@@ -419,6 +419,11 @@ def main() -> int:
         text = blue_map.run(text, frame, html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"blue map skipped: {exc!r}", flush=True)
+    try:  # RS tab: RS線の更新 (display only; state written by blue_map.run just above)
+        import rsline_map
+        text = rsline_map.rerender(text, html_path.resolve().parent)
+    except Exception as exc:
+        print(f"RS line map skipped: {exc!r}", flush=True)
     try:  # ステージ tab: Weinstein stages of the Nasdaq-100 and the site's other lists (display only; after 青の地図)
         import stage_map
         text = stage_map.run(text, frame, html_path.resolve().parent, args.session)

@@ -67,18 +67,15 @@ def test_a_reopening_is_frozen_once_and_followed_later():
     assert set(out) == {"20"} and out["20"]["kept"] > out["20"]["all"] and out["20"]["none"] is None
 
 
-def test_section_sits_in_the_blue_tab_once_and_redraws_from_the_page(tmp_path):
-    from test_blue_map import DET as BD, PAGE, frame as bf
+def test_section_sits_at_the_end_of_the_rs_tab_once(tmp_path):
+    page = '<html><head></head><body><section id="t-rs"><div class="card">RANK</div></section><section id="t-x"></section></body></html>'
     st = rm.compute(frame(), DET, SPY, SESSION, *days_gate())[0]
-    (tmp_path / "seed").mkdir()
-    (tmp_path / rm.SEED).write_text(json.dumps(st), encoding="utf-8")
-    b = bm.compute(bf(), BD, SESSION)
-    b["gate"] = "0" * len(b["days"])
-    once = bm.apply(PAGE, tmp_path, b)
-    (tmp_path / rm.SEED).unlink()
-    assert bm.apply(once, tmp_path) == once and once.count('id="rm-new"') == 1 and "④ 入れ替わり" in once
+    once = rm.apply(page, tmp_path, st)
+    assert rm.apply(once, tmp_path) == once and once.count('id="rm-new"') == 1
+    assert once.index("① RSの順位") < once.index("RANK") < once.index("② RS線の更新") < once.index('id="t-x"')
+    assert "#t-blue" not in once and "<u>%</u><small>12銘柄</small>" in once
     assert rm.embedded_state(once)["session"] == SESSION
-    assert 'id="rm-new"' not in bm.apply(PAGE, tmp_path, b) and "③ 入れ替わり" in bm.apply(PAGE, tmp_path, b)
+    assert rm.apply(page, tmp_path) == page
 
 
 def test_overlap_marks_come_from_the_sites_own_lists():

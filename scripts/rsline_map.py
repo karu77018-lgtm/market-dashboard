@@ -1,4 +1,4 @@
-"""RS線の更新 (section of the 青の地図 tab, display only): which stocks and themes set a new high against SPY.
+"""RS線の更新 (second half of the RS tab, display only): which stocks and themes set a new high against SPY.
 
 RS line = close / SPY close; an update = the RS line at its 252-session high.  Counted among liquid names (close >= $10,
 50-day average dollar volume >= $20M, a full year of history).  RS21 / RS63 / RS189 = percentile of the 21 / 63 / 189-session
@@ -22,7 +22,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-STATE_ID = "rsline-map-state"
+STATE_ID, STYLE_ID, BOX_ID, TAB_ID = "rsline-map-state", "rsline-map-style", "rs-lines", "t-rs"
+MARKS = ("<!-- rs-lines-head -->", "<!-- /rs-lines-head -->"), ("<!-- rs-lines -->", "<!-- /rs-lines -->")
 SEED, HISTORY = "seed/rsline-map-state.json", "seed/rsline-map-history.json"
 LEDGER = "track-record/rsline-reopen.json"
 WINDOW, RECENT, NEAR = 252, 5, .03
@@ -269,10 +270,11 @@ def flow(st: dict, tint) -> str:
         for u in r["u"]:
             v = u / r["n"] * 100
             bg, fg = tint(v)
-            out += f'<i style="background:{bg};color:{fg}">{v:.0f}<small>{u}</small></i>'
+            pct = f"{v:.1f}" if 0 < v < 1 else f"{v:.0f}"
+            out += f'<i style="background:{bg};color:{fg}">{pct}<u>%</u><small>{u}銘柄</small></i>'
         return out
-    row = lambda r: f'<div class="rm-f"><span>{_e(r["g"])}<small>{r["n"]}銘柄</small></span>{cells(r)}</div>'  # noqa: E731
-    body = "".join(f'<details class="rm-sec"><summary>{row(r)}</summary>{"".join(row(x) for x in r["sub"]) or "<div class=bm-sub>5銘柄以上の小分類なし</div>"}</details>'
+    row = lambda r: f'<div class="rm-f"><span>{_e(r["g"])}<small>全{r["n"]}銘柄</small></span>{cells(r)}</div>'  # noqa: E731
+    body = "".join(f'<details class="rm-sec"><summary>{row(r)}</summary>{"".join(row(x) for x in r["sub"]) or "<div class=rm-none>この分野は、5銘柄以上ある小分類がありません</div>"}</details>'
                    for r in st["sec"])
     return f'<div class="rm-f rm-h"><span>タップで小分類</span><b>60日</b><b>20日</b><b>5日</b><b>今日</b></div>{body}'
 
@@ -346,7 +348,7 @@ def climate(st: dict, bm) -> str:
 
 
 def section(st: dict | None, page: str, root: Path) -> str:
-    """The cards between the theme map and the stock lists of the 青の地図 tab ('' without a state)."""
+    """The cards under the RS rankings ('' without a state)."""
     if not st or not st.get("share"):
         return ""
     import blue_map as bm
@@ -362,7 +364,7 @@ def section(st: dict | None, page: str, root: Path) -> str:
                  "RS線＝株価÷SPY。過去252営業日の高値を付けた日を「更新」と数えます。対象は株価$10以上・50日平均売買代金$20M以上で、上場から1年分のデータがある銘柄。"
                  "2014〜2026年の検証（今も上場している銘柄のみ）では、この割合とQQQの先行きの関係はほぼありませんでした。相場の予測ではなく、資金がどこに残っているかの地図です。")
     c2 = bm.card("rm-flow", "分野ごとの更新の移り変わり", flow(st, bm.tint) ,
-                 "大きい数字＝その期間に更新した銘柄の割合（%）、小さい数字＝銘柄数。左から右へ新しくなります。大分類をタップすると小分類が開きます。更新が多い分野が、その後に勝つ傾向は検証では見つかっていません（地合いが悪い時はむしろ弱め）。買う分野を選ぶ表ではなく、守りから攻めへなどの入れ替わりを見る表です。")
+                 "%＝その分野のうち、期間内にRS線を1回以上更新した銘柄の割合。下はその銘柄数。左から右へ新しくなります。大分類をタップすると小分類が開きます。更新が多い分野が、その後に勝つ傾向は検証では見つかっていません（地合いが悪い時はむしろ弱め）。買う分野を選ぶ表ではなく、守りから攻めへなどの入れ替わりを見る表です。")
     c3 = bm.card("rm-new", f"更新した銘柄（5営業日以内・{five}）", f'<div class="bm-h rm-ch">今日<small>RS63の高い順</small>{_copy(today)}</div>{table(today, mk, "b")}'
                  f'<div class="bm-h rm-ch">1〜4営業日前{_copy(rest)}</div>{table(rest, mk, "b")}',
                  "RS21・63・189＝21・63・189営業日の騰落率が、対象銘柄の中で下から何%か（青＝80以上、灰＝50未満）。株価＝52週の終値高値からの距離。"
@@ -376,20 +378,20 @@ def section(st: dict | None, page: str, root: Path) -> str:
     else:
         c4 = bm.card("rm-kept", "停止中に粘った銘柄", '<div class="bm-sub">QQQが200日線の下にある間だけ、一覧を表示します。</div>' + reopen_html(_json(root / LEDGER)))
     raw = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (bm.msec("③", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + climate(st, bm) + c2 + c3 + c4
+    return (bm.msec("②", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + climate(st, bm) + c2 + c3 + c4
             + f'<script id="{STATE_ID}" type="application/json">{raw}</script>')
 
 
 STYLE = """
-#t-blue .rm-f{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,46px);gap:3px;align-items:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums}#t-blue .rm-f>span{line-height:1.25;overflow-wrap:anywhere}#t-blue .rm-f>span small{display:block;font-size:10px;font-weight:400;color:var(--ds-muted,#6b685e)}
-#t-blue .rm-f i{font-style:normal;font-weight:700;text-align:center;border-radius:4px;padding:5px 0}#t-blue .rm-f i small{font-weight:400;font-size:10px;margin-left:3px;opacity:.85}#t-blue .rm-h b{font-size:10.5px;color:var(--ds-muted,#6b685e);text-align:center}
-#t-blue .rm-sec{border-top:1px solid var(--ds-line,#dedbd2)}#t-blue .rm-sec summary{display:block;list-style:none;cursor:pointer;font-weight:700}#t-blue .rm-sec summary::-webkit-details-marker{display:none}#t-blue .rm-sec>.rm-f{padding-left:10px}
-#t-blue .rm-rec{font-size:12px;line-height:1.5;margin:8px 0;color:var(--ds-ink-2,#46443d)}#t-blue .rm-h span{font-size:10.5px;color:var(--ds-muted,#6b685e)}
-#t-blue .rm-ch{display:flex;align-items:center;gap:4px}#t-blue .rm-ch .cp{margin-left:auto}
-#t-blue .rm-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}#t-blue .rm-t th,#t-blue .rm-t td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--ds-line,#dedbd2);white-space:nowrap}#t-blue .rm-t th{font-size:10.5px;font-weight:600;color:var(--ds-muted,#6b685e)}
-#t-blue .rm-t th:first-child,#t-blue .rm-t td:first-child{text-align:left;width:34%;white-space:normal;font-weight:700}#t-blue .rm-t td small{display:block;font-size:10px;font-weight:400;line-height:1.25;color:var(--ds-muted,#6b685e)}#t-blue .rm-t td em{font-style:normal;font-size:10px;margin-left:5px;border-radius:5px;padding:1px 5px;background:#e3eaf6;color:#23508f}
-#t-blue .rm-c th:first-child,#t-blue .rm-c td:first-child{width:42%}#t-blue .rm-c tr.now td{background:#e3eaf6;font-weight:700}#t-blue .rm-b{grid-template-columns:repeat(3,1fr)}#t-blue .rm-b .now{background:#e3eaf6;box-shadow:inset 0 0 0 1.5px #2f62c9}
-#t-blue .rm-t td.s{font-weight:700;color:#2f62c9}#t-blue .rm-t td.w{color:#8a8778}#t-blue .rm-t tr[data-tkone]{cursor:pointer}
+#rs-lines .rm-f{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,50px);gap:3px;align-items:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums}#rs-lines .rm-f>span{line-height:1.25;overflow-wrap:anywhere}#rs-lines .rm-f>span small{display:block;font-size:10px;font-weight:400;color:var(--ds-muted,#6b685e)}
+#rs-lines .rm-f i{font-style:normal;font-weight:700;text-align:center;border-radius:4px;padding:4px 0;font-size:14px;line-height:1.2}#rs-lines .rm-f i u{text-decoration:none;font-size:10px;font-weight:600;margin-left:1px}#rs-lines .rm-f i small{display:block;font-weight:400;font-size:10px}#rs-lines .rm-none{font-size:11px;color:var(--ds-muted,#6b685e);padding:2px 0 8px 10px}#rs-lines .rm-h b{font-size:10.5px;color:var(--ds-muted,#6b685e);text-align:center}
+#rs-lines .rm-sec{border-top:1px solid var(--ds-line,#dedbd2)}#rs-lines .rm-sec summary{display:block;list-style:none;cursor:pointer;font-weight:700}#rs-lines .rm-sec summary::-webkit-details-marker{display:none}#rs-lines .rm-sec>.rm-f{padding-left:10px}
+#rs-lines .rm-rec{font-size:12px;line-height:1.5;margin:8px 0;color:var(--ds-ink-2,#46443d)}#rs-lines .rm-h span{font-size:10.5px;color:var(--ds-muted,#6b685e)}
+#rs-lines .rm-ch{display:flex;align-items:center;gap:4px}#rs-lines .rm-ch .cp{margin-left:auto}
+#rs-lines .rm-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}#rs-lines .rm-t th,#rs-lines .rm-t td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--ds-line,#dedbd2);white-space:nowrap}#rs-lines .rm-t th{font-size:10.5px;font-weight:600;color:var(--ds-muted,#6b685e)}
+#rs-lines .rm-t th:first-child,#rs-lines .rm-t td:first-child{text-align:left;width:34%;white-space:normal;font-weight:700}#rs-lines .rm-t td small{display:block;font-size:10px;font-weight:400;line-height:1.25;color:var(--ds-muted,#6b685e)}#rs-lines .rm-t td em{font-style:normal;font-size:10px;margin-left:5px;border-radius:5px;padding:1px 5px;background:#e3eaf6;color:#23508f}
+#rs-lines .rm-c th:first-child,#rs-lines .rm-c td:first-child{width:42%}#rs-lines .rm-c tr.now td{background:#e3eaf6;font-weight:700}#rs-lines .rm-b{grid-template-columns:repeat(3,1fr)}#rs-lines .rm-b .now{background:#e3eaf6;box-shadow:inset 0 0 0 1.5px #2f62c9}
+#rs-lines .rm-t td.s{font-weight:700;color:#2f62c9}#rs-lines .rm-t td.w{color:#8a8778}#rs-lines .rm-t tr[data-tkone]{cursor:pointer}
 """
 
 
@@ -407,8 +409,37 @@ def current(text: str, root: Path) -> dict | None:
     return seed if seed and (not st or seed.get("session", "") >= st.get("session", "")) else st
 
 
+def _strip(text: str) -> str:
+    for a, b in MARKS:
+        text = re.sub(re.escape(a) + ".*?" + re.escape(b), "", text, flags=re.S)
+    return re.sub(rf'<style id="{STYLE_ID}">.*?</style>', "", text, flags=re.S)
+
+
+def apply(text: str, root: Path, state: dict | None = None) -> str:
+    """Put the section at the end of the RS tab (idempotent; unchanged page without a state or the tab)."""
+    import blue_map as bm
+    st = state or current(text, root)
+    out = _strip(text)
+    m = re.search(rf'<section[^>]*id="{TAB_ID}"[^>]*>', out)
+    end = out.find("</section>", m.end()) if m else -1
+    body = section(st, out, root) if end >= 0 else ""
+    if not body:
+        print("RS line map: no state or RS tab; section not inserted", flush=True)
+        return text
+    (h0, h1), (b0, b1) = MARKS
+    head = h0 + bm.msec("①", "RSの順位", "RS Ranking", "全銘柄の中で、いま一番強いのは誰か") + h1
+    out = out[:m.end()] + head + out[m.end():end] + f'{b0}<div id="{BOX_ID}">{body}</div>{b1}' + out[end:]
+    base = re.sub(r"</?style[^>]*>", "", bm.STYLE).replace("#t-blue", f"#{BOX_ID}")
+    base = "\n".join(x for x in base.split("\n") if not re.match(rf"#{BOX_ID} \.bm-(stack|leg|ix|strip|row|heat|kind|th|grp|tk|draft|copy)\b", x))
+    return out.replace("</head>", f'<style id="{STYLE_ID}">{base}{STYLE}</style></head>', 1)
+
+
+def rerender(text: str, root: Path) -> str:
+    return apply(text, root)
+
+
 def run(frame: pd.DataFrame, det: dict, root: Path, session: str, days: list[str], gate: str) -> None:
-    """Daily refresh: writes the seed and the reopening ledger; blue_map draws them."""
+    """Daily refresh: writes the seed and the reopening ledger; rerender draws them."""
     st, p = compute(frame, det, spy_line(root), session, days, gate, _json(root / SECTORS).get("sectors"))
     if st is None:
         print("RS line map: inputs do not reach the session; keeping the stored cards", flush=True)

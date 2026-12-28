@@ -14,7 +14,7 @@ Update = RS line at its 252-session high within 5 sessions.
 | RS percentile inside the updating names, top minus bottom third, 60 sessions | mean +0.7 to +1.2 points for 21 / 63 / 126 / 189 / 252 sessions, about 0 in 2014-19, median negative, negative while the gate is off; top tenth 15-17% vs 5-7% |
 | combining periods (average, all >= 80) or acceleration (21 or 63 minus 189) | no better than one period |
 
-Shown as a map in the 青の地図 tab (`scripts/rsline_map.py`); no rule changed. Reopenings are followed live in `track-record/rsline-reopen.json`.
+Shown as a map on the RS tab (`scripts/rsline_map.py`); no rule changed. Reopenings are followed live in `track-record/rsline-reopen.json`.
 Run: `base.py` needs price pickles in `p/`; then `study.py` (groups), `s2.py` (lows, market, sectors), `s3.py` (reopenings), `s4.py` (RS periods).
 
 ## With the market gate (2026-12-28, `s5.py`-`s8.py`)
