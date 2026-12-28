@@ -10,7 +10,7 @@ the 21EMA of lows, one position per name, no adds.
   (about 8 names a day, 10 of 13 years). Gate off: every stack loses (-1 to -2.8), more conditions do not protect.
 - As trades over all liquid names: TT + RS line + RS80 PF 1.14, with contraction 1.22, with dry-up as well 1.20.
 - Inside 本命 (240 trades, PF 2.16): RS line update within 5 sessions 37 trades PF 4.80 against 1.80; within 3% of the RS line high 49 trades
-  PF 4.26 against 1.81. Permutation p .07 / .20, seven features tried; 15 of the 37 come from April-May 2026. The 90% interval of the
+  PF 4.26 against 1.81. Permutation p .07 / .20, seven features tried; 12 of the 37 come from April-May 2026. The 90% interval of the
   difference (quarters resampled) includes 0.
 - Same split on seven looser versions of 本命: within 3% has the higher PF in all seven, but in one the mean is not higher; only one interval excludes 0.
 
