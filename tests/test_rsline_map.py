@@ -110,3 +110,20 @@ def test_every_name_of_a_theme_is_reachable_by_the_age_of_its_update():
     assert all(k is None for s in st["sec"][1]["sub"] for _, k, _ in s["m"])
     out = rm.flow(st, bm.tint)
     assert out.count('class="rm-n"') == 24 and "60日更新なし" in out and "5日以内<small>1銘柄" in out
+
+
+def test_chart_file_and_the_reference_chip_on_positions():
+    f = frame(stop=3)
+    p = rm.panel(f, SPY)
+    d = rm.chart_data(f, p, SPY, SESSION, *days_gate())
+    assert len(d["dates"]) == len(d["spy"]) == len(d["gate"]) == 260 and d["dates"][-1] == SESSION and d["gate"][-1] == "0"
+    assert d["t"]["T01"]["m"][-1] == 259 and d["t"]["T00"]["m"][-1] == 256 and d["t"]["T20"]["m"] == []
+    assert set(d["t"]["T01"]["b"]) <= set("-1234") and len(d["t"]["T01"]["b"]) == 260
+    last = f[(f.ticker == "T00") & (f.date == IDX[-1])].close.iloc[0] / SPY.iloc[-1]
+    assert abs(last / d["t"]["T00"]["x"] - 1 - p["gap"]["T00"].iloc[-1]) < 1e-4
+    chip = '<span class="sw-c">RS21 9・63 9</span>'
+    page = (f'<div id="mc57-swing-screener"><div class="sw-t" data-tkone="AAA">{chip}</div><div class="sw-t nx" data-tkone="BBB">{chip}</div></div></section>'
+            f'<div class="sw-t" data-tkone="AAA">{chip}</div>')
+    out = rm.chip_positions(page, {"AAA": -1.5})
+    assert out.count("RS線 高値まで1.5%") == 1 and rm.chip_positions(out, {"AAA": -1.5}) == out
+    assert rm.chip_positions(out, {}) == page

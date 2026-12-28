@@ -26,6 +26,7 @@ STATE_ID, STYLE_ID, BOX_ID, TAB_ID = "rsline-map-state", "rsline-map-style", "rs
 MARKS = ("<!-- rs-lines-head -->", "<!-- /rs-lines-head -->"), ("<!-- rs-lines -->", "<!-- /rs-lines -->")
 SEED, HISTORY = "seed/rsline-map-state.json", "seed/rsline-map-history.json"
 LEDGER = "track-record/rsline-reopen.json"
+CHART, CHART_BARS = "chart-data/rsline.json", 260   # the tapped chart: SPY closes, update days, Trend Color v3 background
 WINDOW, RECENT, NEAR = 252, 5, .03
 PERIODS = (21, 63, 189)
 SPANS = (60, 20, 5, 1)
@@ -202,12 +203,37 @@ def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str,
     kept.sort(key=lambda r: (-r["d60"], -(r["rs"][2] or 0), r["t"]))
     st = {"session": session, "n": int(now.sum()), "today": int(hit[1].sum()), "near": int(((p["gap"].iloc[-1] >= -NEAR) & now).sum()),
           "days": [str(d.date()) for d in share.index], "share": share.tolist(), "sec": groups, "stocks": stocks, "kept": kept,
-          "on": on, "gate": dict(zip(days, gate))}
+          "on": on, "gate": dict(zip(days, gate)),
+          "gap": {t: round(float(p["gap"][t].iloc[-1]) * 100, 1) for t in cols if p["gap"][t].iloc[-1] >= -NEAR}}
     if sectors:
         b = balance(n5, liq, sectors).reindex(share.index)
         if pd.notna(b.iloc[-1]):
             st["bal"] = [None if pd.isna(x) else round(float(x), 2) for x in b]
     return st, p
+
+
+def chart_data(frame: pd.DataFrame, p: dict, spy: pd.Series, session: str, days: list[str], gate: str) -> dict:
+    """What the tapped chart cannot work out from its 260 bars: the days the RS line was at its 252-session high (needs
+    the year before), today's high of the RS line, and the background of Trend Color v3 (1 blue 4 green 2 yellow 3 red)."""
+    import blue_map
+    idx = p["c"].index[-CHART_BARS:]
+    k = {d: g for d, g in zip(days, gate)}
+    dates = [str(d.date()) for d in idx]
+    sp = spy.reindex(idx)
+    st = blue_map.states(frame, list(p["c"].columns), CHART_BARS)[0].reindex(idx)
+    top = p["c"].iloc[-1] / sp.iloc[-1] / (1 + p["gap"].iloc[-1])
+    new = p["new"].iloc[-CHART_BARS:]
+    out = {}
+    for t in p["c"].columns:
+        d = {"m": np.flatnonzero(new[t].to_numpy()).tolist()}
+        if pd.notna(top[t]):
+            d["x"] = float(f"{top[t]:.6g}")
+        if t in st.columns and st[t].notna().any():
+            d["b"] = "".join("-" if pd.isna(x) else str(int(x)) for x in st[t])
+        if len(d) > 1:
+            out[t] = d
+    return {"schema": "rsline-chart.1", "session": session, "dates": dates, "spy": [None if pd.isna(x) else round(float(x), 4) for x in sp],
+            "gate": "".join(k.get(d, "-") for d in dates), "t": out}
 
 
 # ---------------------------------------------------------------- reading
@@ -445,11 +471,31 @@ def _strip(text: str) -> str:
     return re.sub(rf'<style id="{STYLE_ID}">.*?</style>', "", text, flags=re.S)
 
 
+def chip_positions(text: str, gap: dict[str, float]) -> str:
+    """参考の印 on the Positions cards: the RS line is within 3% of its 52-week high (never a condition)."""
+    text = re.sub(r'<span class="sw-c rsl"[^>]*>[^<]*</span>', "", text)
+    a = text.find('id="mc57-swing-screener"')
+    b = text.find("</section>", a)
+    if a < 0 or b < 0 or not gap:
+        return text
+    parts = re.split(r'(?=<div class="sw-t[^"]*" data-tkone=")', text[a:b])
+    for i, x in enumerate(parts):
+        m = re.match(r'<div class="sw-t[^"]*" data-tkone="([^"]+)"', x)
+        if m and m.group(1) in gap:
+            g = gap[m.group(1)]
+            lab = "RS線 高値更新" if g > -.05 else f"RS線 高値まで{abs(g):.1f}%"
+            parts[i] = re.sub(r'(<span class="sw-c">RS21 [^<]*</span>)',
+                              rf'\1<span class="sw-c rsl" style="background:#d9f3f8;color:#0b6478">{lab}</span>', x, count=1)
+    return text[:a] + "".join(parts) + text[b:]
+
+
 def apply(text: str, root: Path, state: dict | None = None) -> str:
     """Put the section at the top of the RS tab, above the rankings (idempotent; unchanged page without a state or the tab)."""
     import blue_map as bm
     st = state or current(text, root)
     out = _strip(text)
+    if st:
+        out = chip_positions(out, st.get("gap") or {})
     m = re.search(rf'<section[^>]*id="{TAB_ID}"[^>]*>', out)
     end = out.find("</section>", m.end()) if m else -1
     body = section(st, out, root) if end >= 0 else ""
@@ -482,4 +528,6 @@ def run(frame: pd.DataFrame, det: dict, root: Path, session: str, days: list[str
     for f, d in ((SEED, st), (LEDGER, led)):
         (root / f).parent.mkdir(parents=True, exist_ok=True)
         (root / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    spy = spy_line(root)
+    (root / CHART).write_text(json.dumps(chart_data(frame, panel(frame, spy), spy, session, days, gate), separators=(",", ":")), encoding="utf-8")
     print(f"RS line map: {st['today']} today, {len(st['stocks'])}/{st['n']} within {RECENT} sessions", flush=True)

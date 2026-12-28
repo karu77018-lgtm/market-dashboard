@@ -138,14 +138,14 @@ def write_candle_shards(frame: pd.DataFrame, out_dir: Path, session: str) -> dic
 
 STYLE = r'''
 <style id="mc57-candle-style">
-.mc57-candle{margin:2px 0 12px;border:1px solid #d8d6cd;border-radius:9px;background:#f8f7f3;padding:8px;min-height:300px;box-sizing:border-box}
-.mc57-candle-h{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#565243;margin-bottom:5px}
-.mc57-candle-btns{display:flex;gap:4px}.mc57-candle-btns button{border:1px solid #c9c6bc;background:#efeee9;color:#35332e;border-radius:5px;font-size:10px;padding:3px 8px}.mc57-candle-btns button.on{background:#2457a6;color:white}
-.mc57-candle svg{width:100%;height:auto;display:block}.mc57-candle-msg{height:280px;display:flex;align-items:center;justify-content:center;color:#747167;font-size:11px}
-.mc57-candle-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:#565243;margin-top:4px}
-.mc57-candle-lg i{display:inline-block;width:14px;height:0;border-top:2px dashed #2457a6;vertical-align:middle;margin-right:3px}
-.mc57-candle-lg i.hl{border-top:2px solid #c0761a}.mc57-candle-lg i.z{height:8px;border:0;background:rgba(35,130,77,.22)}
-.mc57-candle-lg b{color:#1f6b3f}
+.mc57-candle{margin:2px 0 12px;border:1px solid #2b2e36;border-radius:9px;background:#0f0f0f;padding:0;min-height:300px;box-sizing:border-box;overflow:hidden}
+.mc57-candle-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#f1f2f4;padding:7px 8px 3px}
+.mc57-candle-btns{display:flex;gap:4px}.mc57-candle-btns button{border:1px solid #3a3e48;background:#17191e;color:#d5d8de;border-radius:5px;font-size:12px;padding:5px 11px}.mc57-candle-btns button.on{background:#2457a6;color:white}
+.mc57-candle svg{width:100%;height:auto;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none}.mc57-candle-msg{height:280px;display:flex;align-items:center;justify-content:center;color:#a3a8b3;font-size:11px}
+.mc57-candle-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;line-height:1.4;color:#b9bdc6;padding:5px 8px 7px}
+.mc57-candle-lg i{display:inline-block;width:14px;height:0;border-top:2px dashed #6fa3f5;vertical-align:middle;margin-right:3px}
+.mc57-candle-lg i.hl{border-top:2px solid #d98a2b}.mc57-candle-lg i.wt{border-top:2px solid #fff}.mc57-candle-lg i.or{border-top:2px solid #ff9800}.mc57-candle-lg i.rd{width:7px;height:7px;border:0;border-radius:50%;background:#22d3ee}
+.mc57-candle-lg b{color:#5fe0b8}
 .dov-spark{cursor:pointer}
 .dov-spark.mini{height:26px!important;padding:0 9px!important;overflow:hidden}
 .dov-spark.mini>*:not(.lbl){display:none!important}
@@ -157,41 +157,78 @@ STYLE = r'''
 SCRIPT = r'''
 <script id="mc57-candle-script">
 (function(){
-var IDX=null,SH={},BARS={},RANGE=65,ST=null,CUR=null;
+var IDX=null,SH={},BARS={},RANGE=65,ST=null,RS=null,CUR=null,RSC='#22d3ee',BGC={1:['#5b8cff','#2a6bff'],2:['#f5b800','#f5b800'],3:['#ff1f1f','#ff1f1f'],4:['#16b356','#16b356']},BGA={1:[.2,.42],2:[.42,.42],3:[.38,.38],4:[.42,.42]};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(v){return '$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function num(v){return Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function stLoad(){if(ST)return Promise.resolve(ST);return fetch('chart-data/structure.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(x){ST=x||{};return ST})}
-function chart(tk,n){var el=document.getElementById('mc57-candle');if(!el)return;var a=(BARS[tk]||[]).slice(-n);if(!a.length){el.innerHTML='<div class="mc57-candle-msg">ローソク足データなし</div>';return;}
-var s=(ST||{})[tk];var W=Math.max(300,Math.round((el.clientWidth||656)-16)),H=Math.round(Math.min(340,Math.max(240,W*.62))),L=6,R=86,T=10,B=18;
+function rsLoad(){if(RS)return Promise.resolve(RS);return fetch('chart-data/rsline.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(x){RS=x||{};RS.at={};(RS.dates||[]).forEach(function(d,i){RS.at[d]=i});return RS})}
+function ema(v,n){var k=2/(n+1),o=[],e=null;v.forEach(function(x,i){e=e===null?x:e+k*(x-e);o.push(i<n?null:e)});return o}
+// TradingViewの画面に寄せた黒背景のチャート：背景色＝Trend Color v3、下段＝出来高とRS線（株価÷SPY）
+function chart(tk,n){var el=document.getElementById('mc57-candle');if(!el)return;var all=BARS[tk]||[],a=all.slice(-n),off=all.length-a.length;if(!a.length){el.innerHTML='<div class="mc57-candle-msg">ローソク足データなし</div>';return;}
+var s=(ST||{})[tk],q=((RS||{}).t||{})[tk]||{},W=Math.max(300,Math.round((el.clientWidth||656)-2)),L=2,R=W<480?64:76,PT=24,PH=Math.round(Math.min(340,Math.max(230,W*.62))),VH=46,GAP=8;
+var rs=all.map(function(b){var i=RS&&RS.at?RS.at[b[0]]:undefined;return i===undefined||!RS.spy[i]?null:b[4]/RS.spy[i]}),hasRs=rs.slice(off).filter(function(v){return v!==null}).length>20&&rs[rs.length-1]!==null;
+var RH=hasRs?84:0,P1=PT+PH,V0=P1+GAP,V1=V0+VH,R0=V1+GAP+(hasRs?12:0),R1=R0+RH,H=(hasRs?R1:V1)+18,PW=W-R,bw=(PW-L)/a.length,cw=Math.max(1,Math.min(11,bw*.7));
+var hit={};(q.m||[]).forEach(function(i){hit[RS.dates[i]]=1});
+var e1=ema(all.map(function(b){return b[4]}),21).slice(off),e2=ema(all.map(function(b){return b[3]}),21).slice(off);
 var hi=Math.max.apply(null,a.map(function(x){return x[2]})),lo=Math.min.apply(null,a.map(function(x){return x[3]}));
 if(s){hi=Math.max(hi,s.line);lo=Math.min(lo,s.hl)}
-var last0=a[a.length-1][4],opt=((window.DET||{})[tk]||{}).opt,ol=[],ofar=[];
-if(opt){[['cw','OP上値の壁','#7b3fb3','上値壁'],['pw','OP下値の支え','#0f7d7d','支え'],['gf','OP境目','#8a8577','境目']].forEach(function(k){var v=+opt[k[0]];if(!(v>0))return;var d=v/last0-1;if(Math.abs(d)<=.25){ol.push([v,k[1],k[2],d,k[3]]);hi=Math.max(hi,v);lo=Math.min(lo,v)}else ofar.push(k[1]+' '+money(v))})}
-var span=(hi-lo)||1,bw=(W-L-R)/a.length,cw=Math.max(1,Math.min(7,bw*.66)),z=[],tags=[];
-function y(v){return T+(hi-v)/span*(H-T-B)}
+var last=a[a.length-1][4],opt=((window.DET||{})[tk]||{}).opt,ol=[],ofar=[];
+if(opt){[['cw','OP上値の壁','#c08bf0','上値壁'],['pw','OP下値の支え','#35c4c4','支え'],['gf','OP境目','#a8a496','境目']].forEach(function(k){var v=+opt[k[0]];if(!(v>0))return;var d=v/last-1;if(Math.abs(d)<=.25){ol.push([v,k[1],k[2],d,k[3]]);hi=Math.max(hi,v);lo=Math.min(lo,v)}else ofar.push(k[1]+' '+money(v))})}
+var pad=(hi-lo)*.04||1;hi+=pad;lo-=pad;var z=[],tags=[];
+function X(i){return L+(i+.5)*bw}
+function y(v){return PT+(hi-v)/(hi-lo)*PH}
+function f(v){return v.toFixed(1)}
 function xi(d){if(d<a[0][0])return -1;for(var i=0;i<a.length;i++){if(a[i][0]>=d)return i}return -1}
-if(s){var hx=xi(s.hld),lx=xi(s.lld),x0=L+(Math.max(lx,0))*bw,xh=L+(Math.max(hx,0))*bw,xe=W-R;
-var z0=s.hl+(s.line-s.hl)*.5,z1=s.hl+(s.line-s.hl)*.75;
-z.push('<rect x="'+xh.toFixed(1)+'" y="'+y(z1).toFixed(1)+'" width="'+(xe-xh).toFixed(1)+'" height="'+(y(z0)-y(z1)).toFixed(1)+'" fill="rgba(35,130,77,.16)"/>');
-z.push('<text x="'+(xh+3).toFixed(1)+'" y="'+((y(z0)+y(z1))/2+3).toFixed(1)+'" font-size="9" font-weight="700" fill="#1f6b3f">好位置</text>');
-z.push('<line x1="'+x0.toFixed(1)+'" y1="'+y(s.line).toFixed(1)+'" x2="'+xe+'" y2="'+y(s.line).toFixed(1)+'" stroke="#2457a6" stroke-width="1.4" stroke-dasharray="5 3"/>');
-tags.push([y(s.line),'ライン '+num(s.line),'#2457a6',600]);
-z.push('<line x1="'+xh.toFixed(1)+'" y1="'+y(s.hl).toFixed(1)+'" x2="'+xe+'" y2="'+y(s.hl).toFixed(1)+'" stroke="#c0761a" stroke-width="1.4"/>');
-tags.push([y(s.hl),'HL '+num(s.hl),'#c0761a',600]);
-if(lx>=0)z.push('<text x="'+(L+(lx+.5)*bw).toFixed(1)+'" y="'+Math.min(H-B+11,y(s.ll)+12).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6f6c62">LL</text>');
-if(hx>=0)z.push('<text x="'+(L+(hx+.5)*bw).toFixed(1)+'" y="'+Math.min(H-B+11,y(s.hl)+12).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0761a">HL</text>')}
-for(var m=0;m<ol.length;m++){z.push('<line x1="'+L+'" y1="'+y(ol[m][0]).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(ol[m][0]).toFixed(1)+'" stroke="'+ol[m][2]+'" stroke-width="1.3" stroke-dasharray="2 3"/>');tags.push([y(ol[m][0]),ol[m][4]+' '+num(ol[m][0]),ol[m][2],600])}
-for(var i=0;i<a.length;i++){var x=L+(i+.5)*bw,o=y(a[i][1]),h=y(a[i][2]),l=y(a[i][3]),c=y(a[i][4]),up=a[i][4]>=a[i][1],col=up?'#239a55':'#c64e4e';z.push('<line x1="'+x.toFixed(1)+'" y1="'+h.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+l.toFixed(1)+'" stroke="'+col+'"/>');z.push('<rect x="'+(x-cw/2).toFixed(1)+'" y="'+Math.min(o,c).toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+Math.max(1,Math.abs(c-o)).toFixed(1)+'" fill="'+col+'"/>')}
-var last=a[a.length-1][4];tags.push([y(last),'株価 '+num(last),'#1c1b19',800]);
-tags.sort(function(p,q){return p[0]-q[0]});for(var k=1;k<tags.length;k++){if(tags[k][0]-tags[k-1][0]<11)tags[k][0]=tags[k-1][0]+11}
-for(var k2=0;k2<tags.length;k2++){z.push('<text x="'+(W-R+3)+'" y="'+(tags[k2][0]+3).toFixed(1)+'" font-size="9.5" font-weight="'+tags[k2][3]+'" fill="'+tags[k2][2]+'">'+tags[k2][1]+'</text>')}
-var d0=a[0][0].slice(2,7).replace('-','/'),d1=a[a.length-1][0].slice(2,7).replace('-','/');
-var lg='';if(s){var pos=(last-s.hl)/(s.line-s.hl);var ptxt=(last>s.line)?'ライン上抜け':(last<s.hl?'HL割れ':'位置 '+Math.round(pos*100)+'%'+((pos>=.5&&pos<=.75)?' <b>好位置</b>':''));lg='<div class="mc57-candle-lg"><span><i></i>ライン</span><span><i class="hl"></i>HL（割れたら崩れ）</span><span><i class="z"></i>好位置 50〜75%</span><span>'+ptxt+'</span></div>'}
-else{lg='<div class="mc57-candle-lg"><span>HL構造なし（安値の切り上げ未確認）</span></div>'}
-if(ol.length||ofar.length){var pc=function(d){return (d>=0?'+':'−')+Math.abs(d*100).toFixed(1)+'%'};lg+='<div class="mc57-candle-lg mc57-candle-op">'+ol.map(function(q){return '<span><i style="border-top:2px dotted '+q[2]+'"></i>'+q[1]+' '+money(q[0])+'（'+pc(q[3])+'）</span>'}).join('')+(ofar.length?'<span>範囲外：'+esc(ofar.join('・'))+'</span>':'')+'<span>建玉は前営業日・45日以内の満期</span></div>'}
-el.innerHTML='<div class="mc57-candle-h"><b>'+esc(tk)+' ローソク足</b><span class="mc57-candle-btns"><button data-n="65">3M</button><button data-n="130">6M</button><button data-n="260">1Y</button></span></div><svg viewBox="0 0 '+W+' '+H+'">'+z.join('')+'<text x="'+L+'" y="'+(H-3)+'" font-size="9.5" fill="#747167">'+d0+'</text><text x="'+(W-R)+'" y="'+(H-3)+'" text-anchor="end" font-size="9.5" fill="#747167">'+d1+'</text></svg>'+lg;var bs=el.querySelectorAll('button');for(var j=0;j<bs.length;j++){if(+bs[j].getAttribute('data-n')===n)bs[j].classList.add('on');bs[j].onclick=function(){RANGE=+this.getAttribute('data-n');chart(tk,RANGE)}}}
-function load(tk){CUR=tk;var el=document.getElementById('mc57-candle');if(!el)return;el.innerHTML='<div class="mc57-candle-msg">ローソク足を読み込み中…</div>';var p=IDX?Promise.resolve(IDX):fetch('chart-data/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(x){IDX=x;return x});Promise.all([p.then(function(x){var s=x.ticker_to_shard[tk];if(s===undefined)throw Error('ticker');if(SH[s])return SH[s];return fetch('chart-data/shard-'+String(s).padStart(2,'0')+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(q){SH[s]=q;return q})}),stLoad()]).then(function(r){BARS[tk]=r[0][tk]||[];if(CUR===tk)chart(tk,RANGE)}).catch(function(){el.innerHTML='<div class="mc57-candle-msg">ローソク足を取得できませんでした。再度開いてください。</div>'})}
+function path(v,yy,col,w,dash){var o='',on=false;v.forEach(function(p,i){if(p===null||p===undefined){on=false;return}o+=(on?'L':'M')+f(X(i))+' '+f(yy(p));on=true});return '<path d="'+o+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+function text(x,yy,t,col,o){o=o||{};return '<text x="'+f(x)+'" y="'+f(yy)+'" font-size="'+(o.s||10)+'" fill="'+col+'"'+(o.b?' font-weight="'+o.b+'"':'')+(o.a?' text-anchor="'+o.a+'"':'')+'>'+t+'</text>'}
+// 背景（同じ色の日はまとめて1枚）
+if(q.b){var run=null,flush=function(e){if(run)z.push('<rect x="'+f(L+run[1]*bw)+'" y="'+PT+'" width="'+f((e-run[1])*bw)+'" height="'+PH+'" fill="'+BGC[run[0][0]][+run[0][1]]+'" fill-opacity="'+BGA[run[0][0]][+run[0][1]]+'"/>');run=null};
+a.forEach(function(b,i){var j=RS.at[b[0]],c=j===undefined?'-':q.b.charAt(j)||'-',g=j===undefined?'1':RS.gate.charAt(j),k=c==='-'?null:c+((c!=='1'||g!=='0')?'1':'0');if(run&&run[0]!==k)flush(i);if(k&&!run)run=[k,i]});flush(a.length)}
+// 目盛り
+var raw=(hi-lo)/5,mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),step=[1,2,2.5,5,10].map(function(m){return m*mag}).filter(function(m){return m>=raw})[0]||raw,grid=[];
+for(var g0=Math.ceil(lo/step)*step;g0<hi;g0+=step){grid.push(g0);z.push('<line x1="'+L+'" y1="'+f(y(g0))+'" x2="'+PW+'" y2="'+f(y(g0))+'" stroke="#fff" stroke-opacity=".07"/>')}
+var lm='',lx0=-99;a.forEach(function(b,i){var m=b[0].slice(0,7);if(lm&&m!==lm&&X(i)-lx0>34&&X(i)<PW-14){z.push('<line x1="'+f(X(i))+'" y1="'+PT+'" x2="'+f(X(i))+'" y2="'+(H-18)+'" stroke="#fff" stroke-opacity=".06"/>');z.push(text(X(i),H-5,m.slice(5)==='01'?m.slice(0,4):+m.slice(5)+'月','#a3a8b3',{a:'middle'}));lx0=X(i)}lm=m});
+if(s){var hx=xi(s.hld),lx=xi(s.lld),x0=L+Math.max(lx,0)*bw,xh=L+Math.max(hx,0)*bw,z0=s.hl+(s.line-s.hl)*.5,z1=s.hl+(s.line-s.hl)*.75;
+z.push('<rect x="'+f(xh)+'" y="'+f(y(z1))+'" width="'+f(PW-xh)+'" height="'+f(y(z0)-y(z1))+'" fill="#12b886" fill-opacity=".2"/>');z.push(text(xh+3,(y(z0)+y(z1))/2+3,'好位置','#5fe0b8',{s:9,b:700}));
+z.push('<line x1="'+f(x0)+'" y1="'+f(y(s.line))+'" x2="'+PW+'" y2="'+f(y(s.line))+'" stroke="#6fa3f5" stroke-width="1.4" stroke-dasharray="6 4"/>');tags.push([y(s.line),num(s.line),'#6fa3f5',0,'ライン']);
+z.push('<line x1="'+f(xh)+'" y1="'+f(y(s.hl))+'" x2="'+PW+'" y2="'+f(y(s.hl))+'" stroke="#d98a2b" stroke-width="1.4"/>');tags.push([y(s.hl),num(s.hl),'#e8a24c',0,'HL']);
+if(hx>=0)z.push(text(X(hx),Math.min(P1-2,y(s.hl)+12),'HL','#e8a24c',{s:9.5,b:700,a:'middle'}));if(lx>=0)z.push(text(X(lx),Math.min(P1-2,y(s.ll)+12),'LL','#a3a8b3',{s:9.5,b:700,a:'middle'}))}
+ol.forEach(function(o){z.push('<line x1="'+L+'" y1="'+f(y(o[0]))+'" x2="'+PW+'" y2="'+f(y(o[0]))+'" stroke="'+o[2]+'" stroke-width="1.2" stroke-dasharray="2 3"/>');tags.push([y(o[0]),num(o[0]),o[2],0,o[4]])});
+z.push('<g clip-path="url(#mc57-clip)">'+path(e1,y,'#ffffff',1.4)+path(e2,y,'#ff9800',2.2)+'</g>');
+var vm=Math.max.apply(null,a.map(function(b){return b[5]||0}))||1,av=all.map(function(b,i){if(i<49)return null;var t=0;for(var j=i-49;j<=i;j++)t+=all[j][5]||0;return t/50}).slice(off);
+a.forEach(function(b,i){var up=b[4]>=b[1],col=up?'#089981':'#f23645',x=X(i),t=y(Math.max(b[1],b[4])),vh=(b[5]||0)/vm*VH;
+z.push('<line x1="'+f(x)+'" y1="'+f(y(b[2]))+'" x2="'+f(x)+'" y2="'+f(y(b[3]))+'" stroke="'+col+'"/><rect x="'+f(x-cw/2)+'" y="'+f(t)+'" width="'+f(cw)+'" height="'+f(Math.max(1,Math.abs(y(b[1])-y(b[4]))))+'" fill="'+col+'"/><rect x="'+f(x-cw/2)+'" y="'+f(V1-vh)+'" width="'+f(cw)+'" height="'+f(vh)+'" fill="'+col+'" fill-opacity=".75"/>');
+if(hasRs&&hit[b[0]])z.push('<circle class="mc57-rsnew" cx="'+f(x)+'" cy="'+f(Math.max(PT+4,y(b[2])-7))+'" r="'+f(Math.max(1.8,Math.min(3.2,bw*.42)))+'" fill="'+RSC+'" stroke="#0f0f0f" stroke-width=".6"/>')});
+z.push(path(av,function(v){return V1-Math.min(v/vm,1)*VH},'#ff9800',1.2));z.push(text(L+3,V0+9,'出来高','#a3a8b3',{s:9}));
+var state='';
+if(hasRs){var r1=rs.slice(off),rm=rs.map(function(v,i){if(i<19)return null;var t=0;for(var j=i-19;j<=i;j++){if(rs[j]===null)return null;t+=rs[j]}return t/20}).slice(off),top=[],cur=null;
+all.forEach(function(b,i){if(hit[b[0]])cur=rs[i];if(i>=off)top.push(cur)});if(cur===null&&q.x)top=top.map(function(){return null});
+var vals=r1.concat(top,rm).filter(function(v){return v!==null}),rh=Math.max.apply(null,vals),rl=Math.min.apply(null,vals),ry=function(v){return R1-3-(v-rl)/((rh-rl)||1)*(RH-8)};
+z.push('<line x1="0" y1="'+(R0-13)+'" x2="'+W+'" y2="'+(R0-13)+'" stroke="#2b2e36"/>');
+z.push(path(top,ry,'#8a909c',1,'3 3'));z.push(path(rm,ry,'#ff9800',1.1));z.push(path(r1,ry,'#3d8bff',2));
+a.forEach(function(b,i){if(hit[b[0]])z.push('<circle cx="'+f(X(i))+'" cy="'+f(ry(r1[i]))+'" r="'+f(Math.max(2,Math.min(3.4,bw*.45)))+'" fill="'+RSC+'"/>')});
+var gap=q.x?Math.min(0,(r1[r1.length-1]/q.x-1)*100):null,cnt=0;all.slice(-60).forEach(function(b){if(hit[b[0]])cnt++});
+var today=!!hit[a[a.length-1][0]];state=today?'<b>今日更新</b>':gap===null?'':'高値まで '+Math.abs(gap).toFixed(1)+'%'+(gap>=-3?'（<b>3%以内</b>）':'');
+z.push(text(L+3,R0-3,'RS線（÷SPY）','#6fa3f5',{s:9.5,b:700}));if(gap!==null)z.push(text(PW+4,Math.max(R0+8,Math.min(R1,ry(r1[r1.length-1])+3)),today?'高値更新':'−'+Math.abs(gap).toFixed(1)+'%',today||gap>=-3?RSC:'#a3a8b3',{s:10,b:700}));
+state='<span><i class="rd"></i>RS線が52週高値（直近60日で'+cnt+'日）</span>'+(state?'<span>'+state+'</span>':'')}
+// 右の値札：株価は塗りつぶし、ほかは文字。重ならないようにずらす
+var lu=a.length<2||last>=a[a.length-2][4];tags.push([y(last),num(last),lu?'#089981':'#f23645',1,'']);if(e2[e2.length-1])tags.push([y(e2[e2.length-1]),num(e2[e2.length-1]),'#ff9800',2,'']);
+tags.sort(function(p,q){return p[0]-q[0]});for(var k=1;k<tags.length;k++)if(tags[k][0]-tags[k-1][0]<14)tags[k][0]=tags[k-1][0]+14;
+for(k=tags.length-1;k>=0;k--){var mx=k===tags.length-1?P1-4:tags[k+1][0]-14;if(tags[k][0]>mx)tags[k][0]=mx}
+grid.forEach(function(v){if(tags.every(function(t){return Math.abs(t[0]-y(v))>13}))z.push(text(PW+4,y(v)+3,num(v),'#787b86',{s:9.5}))});
+tags.forEach(function(t){if(t[3])z.push('<rect x="'+(PW+1)+'" y="'+f(t[0]-7)+'" width="'+(R-1)+'" height="14" rx="2" fill="'+t[2]+'"/>');z.push(text(PW+4,t[0]+3.5,(t[4]&&W>=480?t[4]+' ':'')+t[1],t[3]===1?'#fff':t[3]===2?'#0f0f0f':t[2],{s:10,b:700}))});
+var lg='';if(s){var pos=(last-s.hl)/(s.line-s.hl);lg='<span><i class="ln"></i>ライン</span><span><i class="hl"></i>HL（割れたら崩れ）</span><span>'+((last>s.line)?'ライン上抜け':(last<s.hl?'HL割れ':'位置 '+Math.round(pos*100)+'%'+((pos>=.5&&pos<=.75)?' <b>好位置</b>':'')))+'</span>'}else lg='<span>HL構造なし（安値の切り上げ未確認）</span>';
+lg='<div class="mc57-candle-lg">'+state+'<span><i class="wt"></i>21EMA</span><span><i class="or"></i>安値21EMA</span>'+lg+'</div>';
+if(ol.length||ofar.length){var pc=function(d){return (d>=0?'+':'−')+Math.abs(d*100).toFixed(1)+'%'};lg+='<div class="mc57-candle-lg mc57-candle-op">'+ol.map(function(o){return '<span><i style="border-top:2px dotted '+o[2]+'"></i>'+o[1]+' '+money(o[0])+'（'+pc(o[3])+'）</span>'}).join('')+(ofar.length?'<span>範囲外：'+esc(ofar.join('・'))+'</span>':'')+'<span>建玉は前営業日・45日以内の満期</span></div>'}
+el.innerHTML='<div class="mc57-candle-h"><b>'+esc(tk)+' 日足</b><span class="mc57-candle-btns"><button data-n="65">3M</button><button data-n="130">6M</button><button data-n="260">1Y</button></span></div><svg viewBox="0 0 '+W+' '+H+'"><rect width="'+W+'" height="'+H+'" fill="#0f0f0f"/><clipPath id="mc57-clip"><rect x="0" y="'+PT+'" width="'+PW+'" height="'+PH+'"/></clipPath>'+z.join('')+'<g class="mc57-x"></g></svg>'+lg;
+var sv=el.querySelector('svg'),xg=el.querySelector('.mc57-x');
+function show(i,pin){var b=a[i],p=i?a[i-1][4]:b[1],c=(b[4]/p-1)*100,t=b[0].slice(5).replace('-','/')+' 始'+num(b[1])+' 高'+num(b[2])+' 安'+num(b[3])+' 終'+num(b[4])+' '+(c>=0?'+':'−')+Math.abs(c).toFixed(1)+'%'+(hit[b[0]]?' ●':'');
+xg.innerHTML=(pin?'<line x1="'+f(X(i))+'" y1="'+PT+'" x2="'+f(X(i))+'" y2="'+(H-18)+'" stroke="#a3a8b3" stroke-dasharray="3 3"/>':'')+text(L+4,15,t,c>=0?'#3cc9ad':'#ff7280',{s:W<480?10:11,b:600})}
+show(a.length-1,false);function mv(e){var r=sv.getBoundingClientRect(),i=Math.floor(((e.clientX-r.left)*W/r.width-L)/bw);if(i>=0&&i<a.length)show(i,true)}
+sv.addEventListener('pointerdown',mv);sv.addEventListener('pointermove',mv);sv.addEventListener('pointerleave',function(){show(a.length-1,false)});
+var bs=el.querySelectorAll('button');for(var j=0;j<bs.length;j++){if(+bs[j].getAttribute('data-n')===n)bs[j].classList.add('on');bs[j].onclick=function(){RANGE=+this.getAttribute('data-n');chart(tk,RANGE)}}}
+function load(tk){CUR=tk;var el=document.getElementById('mc57-candle');if(!el)return;el.innerHTML='<div class="mc57-candle-msg">ローソク足を読み込み中…</div>';var p=IDX?Promise.resolve(IDX):fetch('chart-data/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(x){IDX=x;return x});Promise.all([p.then(function(x){var s=x.ticker_to_shard[tk];if(s===undefined)throw Error('ticker');if(SH[s])return SH[s];return fetch('chart-data/shard-'+String(s).padStart(2,'0')+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(q){SH[s]=q;return q})}),stLoad(),rsLoad()]).then(function(r){BARS[tk]=r[0][tk]||[];if(CUR===tk)chart(tk,RANGE)}).catch(function(){el.innerHTML='<div class="mc57-candle-msg">ローソク足を取得できませんでした。再度開いてください。</div>'})}
 function sparkPref(){try{return localStorage.getItem('mc57_spark_open')==='1'}catch(e){return false}}
 function sparkSetup(){var sp=document.getElementById('dov-spark');if(!sp)return;if(!sparkPref())sp.classList.add('mini');else sp.classList.remove('mini');if(!sp.getAttribute('data-tg')){sp.setAttribute('data-tg','1');sp.addEventListener('click',function(e){e.stopPropagation();var open=sp.classList.toggle('mini')?false:true;try{localStorage.setItem('mc57_spark_open',open?'1':'0')}catch(x){}})}}
 var old=window.showDet;if(typeof old==='function'){window.showDet=function(tk){old(tk);sparkSetup();load(tk)}}
