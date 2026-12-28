@@ -86,3 +86,19 @@ def test_overlap_marks_come_from_the_sites_own_lists():
             '<div class="sw-sec"><span>次の候補<small>x</small></span><button class="cp" data-tk="AAA,BBB"></button></div></div>'
             '<div class="card" id="rsline-lead"><div class="hdr"><h2>RSライン先行</h2><button class="cp" data-tk="CCC"></button></div></div>')
     assert rm.marks(page) == {"CCC": "RS先行", "AAA": "次の候補", "BBB": "次の候補"}
+
+
+def test_balance_and_gate_age():
+    lab = {f"T{k:02d}": "Technology" if k < 12 else "Utilities" for k in range(24)}
+    import pytest
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(rm, "MIN_SEC", 5)
+        st = rm.compute(frame(), DET, SPY, SESSION, *days_gate(), lab)[0]
+    assert st["bal"][-1] == 100 and len(st["bal"]) == len(st["days"])
+    assert [rm.side(x) for x in (-.1, 0, 3.8, 3.9)] == ["守り優勢", "中間", "中間", "攻め優勢"]
+    assert rm.gate_age(*days_gate(20)) == (False, 20, False) and rm.gate_age(*days_gate(20, 3)) == (True, 3, False)
+    assert rm.gate_age(["a", "b"], "11") == (True, 2, True) and rm.gate_age(["a"], "-") is None
+    card = rm.climate(st, bm)
+    assert "停止中" in card and "攻め優勢" in card and card.count("class=now") == 1
+    st.pop("bal")
+    assert "停止から20日以内" in rm.climate(st, bm) and "攻め−守り<small>" not in rm.climate(st, bm)

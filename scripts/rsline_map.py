@@ -33,6 +33,12 @@ MIN_SEC, MIN_STH = 20, 5
 STRONG, KEEP_DAYS = 80, 40            # RS189 of the 粘った銘柄 / sessions looked back for an update
 OFF_OF, OFF_MIN = 20, 15              # a reopening = first session over the line after 15 of 20 under it
 HORIZONS = (20, 60, 120)
+SECTORS = "seed/sector-map.json"      # Yahoo sectors, as in the study (the site's own 大分類 mix both sides)
+ATTACK = ("Technology", "Consumer Cyclical", "Communication Services", "Industrials", "Basic Materials")
+DEFENCE = ("Utilities", "Consumer Defensive", "Healthcare", "Real Estate")
+BAL_CUT = (-.1, 3.8)                  # thirds of 2014-2026 (points): 守り優勢 at or under / 攻め優勢 over
+BAL_FALL = {"守り優勢": 35, "中間": 25, "攻め優勢": 13}    # % of days followed by QQQ -8% within 60 sessions
+STAGE = 60, 20                        # sessions after a reopening / a stop that the study separated
 STATE_RE = re.compile(rf'<script id="{STATE_ID}" type="application/json">(.*?)</script>', re.S)
 
 
@@ -117,7 +123,30 @@ def follow(led: dict, p: dict, days: list[str], gate: str) -> dict:
     return led
 
 
-def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str, days: list[str], gate: str) -> tuple[dict | None, dict | None]:
+def balance(n5: pd.DataFrame, liquid: pd.DataFrame, sectors: dict[str, str]) -> pd.Series:
+    """Update share of the attacking sectors minus that of the defensive ones, points, 5-session mean."""
+    lab = pd.Series(sectors).reindex(n5.columns)
+    def rate(names: tuple) -> pd.Series:
+        k = lab.isin(names).to_numpy()
+        n = liquid.loc[:, k].sum(axis=1)
+        return n5.loc[:, k].sum(axis=1) / n.where(n >= MIN_SEC) * 100
+    return (rate(ATTACK) - rate(DEFENCE)).rolling(5).mean()
+
+
+def side(v: float) -> str:
+    return "守り優勢" if v <= BAL_CUT[0] else "攻め優勢" if v > BAL_CUT[1] else "中間"
+
+
+def gate_age(days: list[str], gate: str) -> tuple[bool, int, bool] | None:
+    """(over the 200-day line, sessions in this state, True when it began before the stored days)."""
+    if not gate or gate[-1] == "-":
+        return None
+    n = len(gate) - len(gate.rstrip(gate[-1]))
+    return gate[-1] == "1", n, n == len(gate) or gate[-n - 1] == "-"
+
+
+def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str, days: list[str], gate: str,
+            sectors: dict[str, str] | None = None) -> tuple[dict | None, dict | None]:
     if spy is None or spy.empty or str(spy.index[-1].date()) < session:
         return None, None
     p = panel(frame, spy, list(det))
@@ -158,6 +187,10 @@ def compute(frame: pd.DataFrame, det: dict, spy: pd.Series | None, session: str,
     st = {"session": session, "n": int(now.sum()), "today": int(hit[1].sum()), "near": int(((p["gap"].iloc[-1] >= -NEAR) & now).sum()),
           "days": [str(d.date()) for d in share.index], "share": share.tolist(), "sec": groups, "stocks": stocks, "kept": kept,
           "on": on, "gate": dict(zip(days, gate))}
+    if sectors:
+        b = balance(n5, liq, sectors).reindex(share.index)
+        if pd.notna(b.iloc[-1]):
+            st["bal"] = [None if pd.isna(x) else round(float(x), 2) for x in b]
     return st, p
 
 
@@ -257,6 +290,61 @@ def reopen_html(led: dict) -> str:
     return out
 
 
+def bal_svg(v: list, days: list[str], gate: dict[str, bool], w: int = 680, h: int = 190, fs: int = 15) -> str:
+    ok = [x for x in v if x is not None]
+    hi, lo = max(ok + [BAL_CUT[1]]) * 1.1, min(ok + [BAL_CUT[0]]) * 1.1
+    pl, pr, pt, pb, n = 40, 52, 6, 26, len(v)
+    X = lambda i: pl + (w - pl - pr) * i / max(n - 1, 1)  # noqa: E731
+    Y = lambda x: pt + (h - pt - pb) * (hi - x) / (hi - lo)  # noqa: E731
+    step = (w - pl - pr) / max(n - 1, 1)
+    out = ['<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="攻め−守りのバランスの1年推移">' % (w, h)]
+    out += [f'<rect x="{X(i) - step / 2:.1f}" y="{pt}" width="{step + .3:.1f}" height="{h - pt - pb}" fill="#b3362c" opacity=".1"/>'
+            for i, d in enumerate(days) if gate.get(d) is False]
+    for i, x in enumerate(v):
+        if x is not None:
+            c = {"攻め優勢": "#2f62c9", "中間": "#a9a698", "守り優勢": "#c98a2b"}[side(x)]
+            out.append(f'<rect x="{X(i) - step / 2:.1f}" y="{min(Y(x), Y(0)):.1f}" width="{step + .2:.1f}" height="{max(abs(Y(x) - Y(0)), .8):.1f}" fill="{c}"/>')
+    out.append(f'<line x1="{pl}" x2="{w - pr}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="#1c1b19" opacity=".5"/>'
+               f'<text x="{pl - 5}" y="{Y(0) + 5:.1f}" font-size="{fs}" fill="#6b685e" text-anchor="end">0</text>')
+    if v[-1] is not None:
+        out.append(f'<text x="{w - pr + 6}" y="{Y(v[-1]) + 5:.1f}" font-size="{fs}" font-weight="700" fill="#1c1b19">{_signed(v[-1])}</text>')
+    for i in range(1, n):
+        if days[i][:7] != days[i - 1][:7] and int(days[i][5:7]) % 3 == 1:
+            lab = f"{days[i][:4]}/1" if days[i][5:7] == "01" else f"{int(days[i][5:7])}月"
+            out.append(f'<text x="{X(i):.1f}" y="{h - 5}" font-size="{fs}" fill="#6b685e" text-anchor="middle">{lab}</text>')
+    return "".join(out) + "</svg>"
+
+
+def _signed(v: float) -> str:
+    return f"{v:+.1f}".replace("-", "−")
+
+
+def climate(st: dict, bm) -> str:
+    """地合いとの関係: sessions since the stop / the reopening, and the attack - defence balance."""
+    age = gate_age(list(st["gate"]), "".join(st["gate"].values()))
+    out = ""
+    if age:
+        on, n, more = age
+        k = 0 if on and n <= STAGE[0] else 1 if on else 2 if n <= STAGE[1] else 3
+        rows = (("再開から60日以内", "+0.7%", "8/9"), ("再開から61日以降", "±0", "6/13"), ("停止から20日以内", "−0.2%", "2/8"), ("停止から21日以降", "−1.9%", "0/5"))
+        say = ("更新銘柄が最も効きやすかった時期。", "更新銘柄に平均での優位はない時期。", "更新銘柄に優位はない時期。監視だけ。", "更新銘柄が最も負けやすかった時期。監視だけ。")[k]
+        out += (f'<div class="bm-big"><b>{n}</b><span>日目{"以上" if more else ""}</span><span class="bm-tag{" on" if on else ""}">{"再開中（200日線の上）" if on else "停止中（200日線の下）"}</span></div>'
+                f'<div class="rm-rec">{say}</div><table class="rm-t rm-c"><tr><th>時期</th><th>20日後・全体との差</th><th>プラスの年</th></tr>'
+                + "".join(f'<tr{" class=now" if i == k else ""}><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for i, (a, b, c) in enumerate(rows)) + "</table>")
+    if st.get("bal"):
+        v = st["bal"][-1]
+        s = side(v)
+        gate = {d: g == "1" for d, g in st["gate"].items() if g != "-"}
+        cells = "".join(f'<div class="{"now" if k == s else ""}"><span>{k}</span><b>{BAL_FALL[k]}%</b></div>' for k in ("攻め優勢", "中間", "守り優勢"))
+        out += (f'<div class="bm-h">更新の中身：攻め−守り<small>{_signed(v)}pt・<b>{s}</b></small></div>{bal_svg(st["bal"], st["days"], gate)}'
+                f'<div class="bm-h">その後60日以内にQQQが8%超下げた割合<small>2014〜2026年</small></div><div class="bm-kpi rm-b">{cells}</div>')
+    return bm.card("rm-climate", "地合いとの関係", out,
+                   "攻め＝テック・一般消費・通信・資本財・素材、守り＝ヘルスケア・公益・生活必需品・不動産（Yahooのセクター）。それぞれの「5日以内に更新した割合」の差を5日平均したもの。"
+                   "−0.1pt以下を守り優勢、+3.8pt超を攻め優勢とします（2014〜2026年の3分割）。青＝攻め優勢、灰＝中間、黄土＝守り優勢、赤い帯＝QQQが200日線の下。"
+                   "急落の割合の差は前半・後半とも同じ向きでしたが、QQQの高値からの距離や変動の大きさと重なる部分があり、上乗せの効果は微妙です。上げを当てる力は安定しません。"
+                   "攻め優勢でも2026年の1〜2月と5〜6月は急落しました。時期別の差は60日後ではほぼ消えます。今も上場している銘柄だけの検証で、売買ルールは変えません。") if out else ""
+
+
 def section(st: dict | None, page: str, root: Path) -> str:
     """The cards between the theme map and the stock lists of the 青の地図 tab ('' without a state)."""
     if not st or not st.get("share"):
@@ -288,7 +376,7 @@ def section(st: dict | None, page: str, root: Path) -> str:
     else:
         c4 = bm.card("rm-kept", "停止中に粘った銘柄", '<div class="bm-sub">QQQが200日線の下にある間だけ、一覧を表示します。</div>' + reopen_html(_json(root / LEDGER)))
     raw = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (bm.msec("③", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + c2 + c3 + c4
+    return (bm.msec("③", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + climate(st, bm) + c2 + c3 + c4
             + f'<script id="{STATE_ID}" type="application/json">{raw}</script>')
 
 
@@ -300,6 +388,7 @@ STYLE = """
 #t-blue .rm-ch{display:flex;align-items:center;gap:4px}#t-blue .rm-ch .cp{margin-left:auto}
 #t-blue .rm-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}#t-blue .rm-t th,#t-blue .rm-t td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--ds-line,#dedbd2);white-space:nowrap}#t-blue .rm-t th{font-size:10.5px;font-weight:600;color:var(--ds-muted,#6b685e)}
 #t-blue .rm-t th:first-child,#t-blue .rm-t td:first-child{text-align:left;width:34%;white-space:normal;font-weight:700}#t-blue .rm-t td small{display:block;font-size:10px;font-weight:400;line-height:1.25;color:var(--ds-muted,#6b685e)}#t-blue .rm-t td em{font-style:normal;font-size:10px;margin-left:5px;border-radius:5px;padding:1px 5px;background:#e3eaf6;color:#23508f}
+#t-blue .rm-c th:first-child,#t-blue .rm-c td:first-child{width:42%}#t-blue .rm-c tr.now td{background:#e3eaf6;font-weight:700}#t-blue .rm-b{grid-template-columns:repeat(3,1fr)}#t-blue .rm-b .now{background:#e3eaf6;box-shadow:inset 0 0 0 1.5px #2f62c9}
 #t-blue .rm-t td.s{font-weight:700;color:#2f62c9}#t-blue .rm-t td.w{color:#8a8778}#t-blue .rm-t tr[data-tkone]{cursor:pointer}
 """
 
@@ -320,7 +409,7 @@ def current(text: str, root: Path) -> dict | None:
 
 def run(frame: pd.DataFrame, det: dict, root: Path, session: str, days: list[str], gate: str) -> None:
     """Daily refresh: writes the seed and the reopening ledger; blue_map draws them."""
-    st, p = compute(frame, det, spy_line(root), session, days, gate)
+    st, p = compute(frame, det, spy_line(root), session, days, gate, _json(root / SECTORS).get("sectors"))
     if st is None:
         print("RS line map: inputs do not reach the session; keeping the stored cards", flush=True)
         return
