@@ -47,7 +47,17 @@ GroupedFetcher = Callable[[list[str]], dict[str, dict[str, dict[str, float | int
 
 
 def _ny_date_from_ms(ms: float) -> str:
-    return datetime.fromtimestamp(ms / 1000, timezone.utc).astimezone(NY).date().isoformat()
+    """Session date of a Massive daily bar.
+
+    A daily bar's ``t`` marks the start of its session day, but the exact
+    offset is not stable: it has been midnight ET (04:00/05:00 UTC) and is
+    also observed at 02:00 UTC of the session date.  Converting 02:00 UTC to
+    New York time lands on the previous evening, which shifted every bar one
+    day back (Mon->Sun, Thu->Wed) and made the calendar fallback report
+    Sundays as sessions.  Daily bars are always stamped within a few hours of
+    midnight UTC of their session date, so take the nearest UTC midnight.
+    """
+    return (datetime.fromtimestamp(ms / 1000, timezone.utc) + timedelta(hours=12)).date().isoformat()
 
 
 def massive_daily_bars(api_key: str, ticker: str, start: str, end: str,

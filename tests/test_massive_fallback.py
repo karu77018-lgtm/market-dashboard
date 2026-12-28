@@ -170,3 +170,27 @@ def test_page_badge_marks_provisional_morning_publication(tmp_path: Path):
         "publication_state": "provisional", "massive_confirmation": "unavailable"}}))
     out = provisional_badge(page, manifest)
     assert "速報（Massive照合なし）" in out and "午後に" not in out
+
+
+@pytest.mark.parametrize("stamp", [
+    datetime(2026, 12, 24, 2, 0, tzinfo=timezone.utc),   # observed 2026-12-28 for the 12/24 bar
+    datetime(2026, 12, 24, 5, 0, tzinfo=timezone.utc),   # midnight ET (EST)
+    datetime(2026, 12, 24, 0, 0, tzinfo=timezone.utc),   # midnight UTC
+])
+def test_massive_daily_bar_keeps_its_session_date(monkeypatch, stamp):
+    ms = stamp.timestamp() * 1000
+    payload = {"status": "DELAYED", "results": [{"t": ms, "o": 679.05, "h": 683.49, "l": 678.54,
+                                                 "c": 680.84, "v": 1.8e7}]}
+    monkeypatch.setattr(mf, "_get_json", lambda *a, **k: payload)
+    bars = mf.massive_daily_bars("k", "QQQ", "2026-12-17", "2026-12-28")
+    assert list(bars) == ["2026-12-24"]  # a Thursday bar, never Wednesday 12/23
+
+
+def test_massive_calendar_has_no_weekend_sessions(monkeypatch):
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-11-02", "2026-12-24")]
+    results = [{"t": datetime.fromisoformat(d).replace(hour=2, tzinfo=timezone.utc).timestamp() * 1000,
+                "o": 1, "h": 1, "l": 1, "c": 1, "v": 1} for d in days]
+    monkeypatch.setattr(mf, "_get_json", lambda *a, **k: {"status": "DELAYED", "results": results})
+    got = mf.massive_completed_sessions("k", 20, now_utc=datetime(2026, 12, 28, 22, 54, tzinfo=timezone.utc))
+    assert got[-1] == "2026-12-24"
+    assert all(pd.Timestamp(d).weekday() < 5 for d in got)
