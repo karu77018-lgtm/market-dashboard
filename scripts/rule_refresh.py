@@ -136,6 +136,11 @@ def main() -> int:
                        if p.is_file()), None)
         regime = swing_screener.regime_from_market(market, session) if market else None
         text = regenerate(text, frame, regime, root)
+        try:  # the reference chip (RS line near its high) goes back on the rebuilt cards
+            import rsline_map
+            text = rsline_map.chip_positions(text, (rsline_map.current(text, root) or {}).get("gap") or {})
+        except Exception as exc:
+            print(f"RS line chip skipped: {exc!r}", flush=True)
         page.write_text(text, encoding="utf-8")
         print(f"re-rendered rule cards for {session} with {rules_tab.RULE_ID}", flush=True)
     problems = rules_tab.rule_problems(text)
