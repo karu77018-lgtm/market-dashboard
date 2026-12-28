@@ -146,6 +146,8 @@ STYLE = r'''
 .mc57-candle-lg i{display:inline-block;width:14px;height:0;border-top:2px dashed #6fa3f5;vertical-align:middle;margin-right:3px}
 .mc57-candle-lg i.hl{border-top:2px solid #d98a2b}.mc57-candle-lg i.wt{border-top:2px solid #fff}.mc57-candle-lg i.or{border-top:2px solid #ff9800}.mc57-candle-lg i.m5{border-top:2px solid #ff8fd0}.mc57-candle-lg i.rd{width:7px;height:7px;border:0;border-radius:50%;background:#22d3ee}
 .mc57-candle-lg b{color:#5fe0b8}
+#dov-week{display:block;width:100%;min-height:40px;margin:0 0 12px;font:inherit;font-size:13px;font-weight:700;color:#1c1b19;background:#f7f6f2;border:1px solid #cfcbc0;border-radius:9px;cursor:pointer}#dov-week[hidden]{display:none}
+.rgchip,.nv-nm b,.opl-bad b,.w30row-h b,#t-port td.l.tk{cursor:pointer}
 .dov-spark{cursor:pointer}
 .dov-spark.mini{height:26px!important;padding:0 9px!important;overflow:hidden}
 .dov-spark.mini>*:not(.lbl){display:none!important}
@@ -234,7 +236,13 @@ var bs=el.querySelectorAll('button');for(var j=0;j<bs.length;j++){if(+bs[j].getA
 function load(tk){CUR=tk;var el=document.getElementById('mc57-candle');if(!el)return;el.innerHTML='<div class="mc57-candle-msg">ローソク足を読み込み中…</div>';var p=IDX?Promise.resolve(IDX):fetch('chart-data/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(x){IDX=x;return x});Promise.all([p.then(function(x){var s=x.ticker_to_shard[tk];if(s===undefined)throw Error('ticker');if(SH[s])return SH[s];return fetch('chart-data/shard-'+String(s).padStart(2,'0')+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error(r.status);return r.json()}).then(function(q){SH[s]=q;return q})}),stLoad(),rsLoad()]).then(function(r){BARS[tk]=r[0][tk]||[];if(CUR===tk)chart(tk,RANGE)}).catch(function(){el.innerHTML='<div class="mc57-candle-msg">ローソク足を取得できませんでした。再度開いてください。</div>'})}
 function sparkPref(){try{return localStorage.getItem('mc57_spark_open')==='1'}catch(e){return false}}
 function sparkSetup(){var sp=document.getElementById('dov-spark');if(!sp)return;if(!sparkPref())sp.classList.add('mini');else sp.classList.remove('mini');if(!sp.getAttribute('data-tg')){sp.setAttribute('data-tg','1');sp.addEventListener('click',function(e){e.stopPropagation();var open=sp.classList.toggle('mini')?false:true;try{localStorage.setItem('mc57_spark_open',open?'1':'0')}catch(x){}})}}
-var old=window.showDet;if(typeof old==='function'){window.showDet=function(tk){old(tk);sparkSetup();load(tk);tvFix(document.getElementById('dov-tv'))}}
+var old=window.showDet;if(typeof old==='function'){window.showDet=function(tk){old(tk);sparkSetup();load(tk);tvFix(document.getElementById('dov-tv'));weekBtn(tk)}}
+// 30週線の週足（ステージタブと同じもの）を開くボタン。どのタブから開いても同じ場所に出す
+function weekBtn(tk){var c=document.getElementById('mc57-candle'),b=document.getElementById('dov-week'),S=window.stageWeek;if(!c)return;if(!b){b=document.createElement('button');b.type='button';b.id='dov-week';b.textContent='週足と30週線（ステージ）を見る';c.parentNode.insertBefore(b,c.nextSibling)}
+b.hidden=!(S&&window.DET&&window.DET[tk]&&S.has(tk));b.onclick=function(e){e.stopPropagation();S.show(tk)}}
+// data-tkone が付いていない銘柄名も、ほかと同じ銘柄詳細を開く
+var PLAIN='.rgchip,.nv-nm b,.opl-bad b,.w30row-h b,#t-port td.l.tk';
+document.addEventListener('click',function(e){var x=e.target.closest?e.target.closest(PLAIN):null;if(!x||x.closest('[data-tkone],[data-i],a,button'))return;for(var n=x.firstChild;n;n=n.nextSibling){var t=n.nodeType===3?n.nodeValue.trim():'';if(t&&window.DET&&Object.prototype.hasOwnProperty.call(window.DET,t))return window.showDet(t)}});
 // TradingView：iPhone・iPadでは、アプリで開く対象の銘柄ページ（/symbols/）に差し替える。ほかは今まで通りWebのチャート
 var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),TVX=null;
 function tvFix(a){if(!IOS||!a||!a.href)return;var m=a.href.match(/tradingview\.com\/chart\/\?symbol=([^&#]+)/);if(!m)return;var s=decodeURIComponent(m[1]).toUpperCase(),p=s.split(':');if(p.length===1&&TVX&&TVX[s])p=[TVX[s],s];a.href='https://www.tradingview.com/symbols/'+p.map(encodeURIComponent).join('-')+'/'}

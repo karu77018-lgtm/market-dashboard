@@ -288,10 +288,14 @@ function chart(J,hk){var v=$('pv'),c=J&&J.c[D.t[sel]];if(!c||J.session!==D.sessi
 function show(i){var r=rows()[i];if(!r)return;sel=i;var s=r[0],m=usd(r[5]),t=D.t[i];$('pt').textContent=t;$('ps').className='s'+s;$('ps').textContent=NM[s]+'・'+PH[ph(r)];
  $('pd').innerHTML=[['週終値',usd(r[6])],['30週線との差',pct(r[3])],['線の傾き（4週）',pct(r[4])],['このステージ',r[1]+'週目']].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
  $('pn').textContent={1:'30週線が上向きに変われば「上昇」、週終値が線（'+m+'）以下なら「下落」へ。',2:'週終値が30週線（'+m+'）以下になると「天井圏」へ。',3:'週終値が30週線（'+m+'）を上回れば「上昇」、線が下向きに変われば「下落」へ。',4:'週終値が30週線（'+m+'）を上回ると「底固め」へ。'}[s];
- $('pm').hidden=!(window.DET&&window.DET[t]&&window.showDet);$('pop').hidden=false;$('pv').innerHTML='';$('pl').textContent='週足を読み込み中…';$('px').focus();load().then(function(J){if(sel===i&&!$('pop').hidden)chart(J)})}
+ $('pm').hidden=!det(t)||opened();$('pop').hidden=false;$('pv').innerHTML='';$('pl').textContent='週足を読み込み中…';$('px').focus();load().then(function(J){if(sel===i&&!$('pop').hidden)chart(J)})}
 function hide(){$('pop').hidden=true;sel=-1}
+// 銘柄を押したら、ほかのタブと同じ銘柄詳細を開く。30週線のチャートは詳細の中のボタンから。詳細がない銘柄（外国籍など）だけ直接こちらを出す
+function det(t){return !!(window.DET&&window.DET[t]&&window.showDet)}
+function opened(){var b=document.getElementById('dov-bg');return !!b&&b.classList.contains('open')}
+window.stageWeek={has:function(t){return t in pos&&!!rows()[pos[t]]},show:function(t){if(t in pos)show(pos[t])}};
 document.addEventListener('click',function(e){var x=e.target.closest?e.target.closest('#t-stage [data-i],#t-stage [data-l],#t-stage [data-w],#t-stage [data-o],.cfs-ov [data-i],.cfs-ov [data-l],.cfs-ov .sg-more'):null;if(e.target===$('pop'))return hide();if(!x)return;
- if(x.dataset.i!=null)return show(+x.dataset.i);if(x.dataset.o)open[x.dataset.o]=1;else if(x.dataset.l){cur=x.dataset.l;open={}}else{when=x.dataset.w;open={}}draw()});
+ if(x.dataset.i!=null){var i=+x.dataset.i;return det(D.t[i])?window.showDet(D.t[i]):show(i)}if(x.dataset.o)open[x.dataset.o]=1;else if(x.dataset.l){cur=x.dataset.l;open={}}else{when=x.dataset.w;open={}}draw()});
 $('go').onclick=function(){mine=parse($('in').value);try{localStorage.setItem('stage-map-mine',$('in').value)}catch(e){}draw()};
 $('px').onclick=hide;$('pm').onclick=function(){var t=D.t[sel];hide();window.showDet(t)};document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
 document.body.appendChild($('pop'));
