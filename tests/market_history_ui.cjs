@@ -29,8 +29,13 @@ async function verify(page,width){
     await page.locator('nav a[href="#t-stage"]').click();
     assert(await page.locator('#t-stage #sg-board .sg-tk').count()>50,'stage board lists the stocks');
     await page.locator('#t-stage #sg-board .sg-tk').first().click();
+    // same ticker detail as every other tab; the weekly chart with the 30-week line opens from its button
+    await page.waitForFunction(()=>document.getElementById('dov-bg').classList.contains('open')&&document.querySelector('#mc57-candle svg'));
+    assert.equal(await page.locator('#dov-tk').textContent(),await page.locator('#t-stage #sg-board .sg-tk').first().textContent(),'stage name opens its own detail');
+    await page.locator('#dov-week').click();
     await page.waitForFunction(()=>document.querySelectorAll('#sg-pv path').length===2);
     await page.locator('#sg-px').click();
+    await page.evaluate(()=>hideDet());
     for(const b of await page.locator('#t-stage .sg-tabs button').all()){
       await b.click();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'stage lists fit the width '+width);
