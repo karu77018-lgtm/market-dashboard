@@ -140,11 +140,11 @@ STYLE = r'''
 <style id="mc57-candle-style">
 .mc57-candle{margin:2px 0 12px;border:1px solid #2b2e36;border-radius:9px;background:#0f0f0f;padding:0;min-height:300px;box-sizing:border-box;overflow:hidden}
 .mc57-candle-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#f1f2f4;padding:7px 8px 3px}
-.mc57-candle-btns{display:flex;gap:4px}.mc57-candle-btns button{border:1px solid #3a3e48;background:#17191e;color:#d5d8de;border-radius:5px;font-size:12px;padding:5px 11px}.mc57-candle-btns button.on{background:#2457a6;color:white}
+.mc57-candle-btns{display:flex;gap:4px}.mc57-candle-btns button{border:1px solid #3a3e48!important;background:#17191e!important;color:#d5d8de!important;border-radius:5px;font-size:12px;padding:5px 11px}.mc57-candle-btns button.on{background:#2457a6!important;color:#fff!important}
 .mc57-candle svg{width:100%;height:auto;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none}.mc57-candle-msg{height:280px;display:flex;align-items:center;justify-content:center;color:#a3a8b3;font-size:11px}
 .mc57-candle-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;line-height:1.4;color:#b9bdc6;padding:5px 8px 7px}
 .mc57-candle-lg i{display:inline-block;width:14px;height:0;border-top:2px dashed #6fa3f5;vertical-align:middle;margin-right:3px}
-.mc57-candle-lg i.hl{border-top:2px solid #d98a2b}.mc57-candle-lg i.wt{border-top:2px solid #fff}.mc57-candle-lg i.or{border-top:2px solid #ff9800}.mc57-candle-lg i.rd{width:7px;height:7px;border:0;border-radius:50%;background:#22d3ee}
+.mc57-candle-lg i.hl{border-top:2px solid #d98a2b}.mc57-candle-lg i.wt{border-top:2px solid #fff}.mc57-candle-lg i.or{border-top:2px solid #ff9800}.mc57-candle-lg i.m5{border-top:2px solid #ff8fd0}.mc57-candle-lg i.rd{width:7px;height:7px;border:0;border-radius:50%;background:#22d3ee}
 .mc57-candle-lg b{color:#5fe0b8}
 .dov-spark{cursor:pointer}
 .dov-spark.mini{height:26px!important;padding:0 9px!important;overflow:hidden}
@@ -171,6 +171,9 @@ var rs=all.map(function(b){var i=RS&&RS.at?RS.at[b[0]]:undefined;return i===unde
 var RH=hasRs?84:0,P1=PT+PH,V0=P1+GAP,V1=V0+VH,R0=V1+GAP+(hasRs?12:0),R1=R0+RH,H=(hasRs?R1:V1)+18,PW=W-R,bw=(PW-L)/a.length,cw=Math.max(1,Math.min(11,bw*.7));
 var hit={};(q.m||[]).forEach(function(i){hit[RS.dates[i]]=1});
 var e1=ema(all.map(function(b){return b[4]}),21).slice(off),e2=ema(all.map(function(b){return b[3]}),21).slice(off);
+// 50日線と、そこからの距離（ATR14の何本分か。Trend Color v3の箱と同じ式）
+var m50=all.map(function(b,i){if(i<49)return null;var t=0;for(var j=i-49;j<=i;j++)t+=all[j][4];return t/50}),atr=null,trs=[];all.forEach(function(b,i){var pc=i?all[i-1][4]:b[4],tr=Math.max(b[2]-b[3],Math.abs(b[2]-pc),Math.abs(b[3]-pc));if(i<14){trs.push(tr);if(i===13)atr=trs.reduce(function(p,v){return p+v},0)/14}else atr=(atr*13+tr)/14});
+var mL=m50[m50.length-1],cL=all[all.length-1][4],dist=mL&&atr?(cL/mL-1)/(atr/cL):null;m50=m50.slice(off);
 var hi=Math.max.apply(null,a.map(function(x){return x[2]})),lo=Math.min.apply(null,a.map(function(x){return x[3]}));
 if(s){hi=Math.max(hi,s.line);lo=Math.min(lo,s.hl)}
 var last=a[a.length-1][4],opt=((window.DET||{})[tk]||{}).opt,ol=[],ofar=[];
@@ -195,7 +198,7 @@ z.push('<line x1="'+f(x0)+'" y1="'+f(y(s.line))+'" x2="'+PW+'" y2="'+f(y(s.line)
 z.push('<line x1="'+f(xh)+'" y1="'+f(y(s.hl))+'" x2="'+PW+'" y2="'+f(y(s.hl))+'" stroke="#d98a2b" stroke-width="1.4"/>');tags.push([y(s.hl),num(s.hl),'#e8a24c',0,'HL']);
 if(hx>=0)z.push(text(X(hx),Math.min(P1-2,y(s.hl)+12),'HL','#e8a24c',{s:9.5,b:700,a:'middle'}));if(lx>=0)z.push(text(X(lx),Math.min(P1-2,y(s.ll)+12),'LL','#a3a8b3',{s:9.5,b:700,a:'middle'}))}
 ol.forEach(function(o){z.push('<line x1="'+L+'" y1="'+f(y(o[0]))+'" x2="'+PW+'" y2="'+f(y(o[0]))+'" stroke="'+o[2]+'" stroke-width="1.2" stroke-dasharray="2 3"/>');tags.push([y(o[0]),num(o[0]),o[2],0,o[4]])});
-z.push('<g clip-path="url(#mc57-clip)">'+path(e1,y,'#ffffff',1.4)+path(e2,y,'#ff9800',2.2)+'</g>');
+z.push('<g clip-path="url(#mc57-clip)">'+path(m50,y,'#ff8fd0',1.6)+path(e1,y,'#ffffff',1.4)+path(e2,y,'#ff9800',2.2)+'</g>');
 var vm=Math.max.apply(null,a.map(function(b){return b[5]||0}))||1,av=all.map(function(b,i){if(i<49)return null;var t=0;for(var j=i-49;j<=i;j++)t+=all[j][5]||0;return t/50}).slice(off);
 a.forEach(function(b,i){var up=b[4]>=b[1],col=up?'#089981':'#f23645',x=X(i),t=y(Math.max(b[1],b[4])),vh=(b[5]||0)/vm*VH;
 z.push('<line x1="'+f(x)+'" y1="'+f(y(b[2]))+'" x2="'+f(x)+'" y2="'+f(y(b[3]))+'" stroke="'+col+'"/><rect x="'+f(x-cw/2)+'" y="'+f(t)+'" width="'+f(cw)+'" height="'+f(Math.max(1,Math.abs(y(b[1])-y(b[4]))))+'" fill="'+col+'"/><rect x="'+f(x-cw/2)+'" y="'+f(V1-vh)+'" width="'+f(cw)+'" height="'+f(vh)+'" fill="'+col+'" fill-opacity=".75"/>');
@@ -219,7 +222,7 @@ for(k=tags.length-1;k>=0;k--){var mx=k===tags.length-1?P1-4:tags[k+1][0]-14;if(t
 grid.forEach(function(v){if(tags.every(function(t){return Math.abs(t[0]-y(v))>13}))z.push(text(PW+4,y(v)+3,num(v),'#787b86',{s:9.5}))});
 tags.forEach(function(t){if(t[3])z.push('<rect x="'+(PW+1)+'" y="'+f(t[0]-7)+'" width="'+(R-1)+'" height="14" rx="2" fill="'+t[2]+'"/>');z.push(text(PW+4,t[0]+3.5,(t[4]&&W>=480?t[4]+' ':'')+t[1],t[3]===1?'#fff':t[3]===2?'#0f0f0f':t[2],{s:10,b:700}))});
 var lg='';if(s){var pos=(last-s.hl)/(s.line-s.hl);lg='<span><i class="ln"></i>ライン</span><span><i class="hl"></i>HL（割れたら崩れ）</span><span>'+((last>s.line)?'ライン上抜け':(last<s.hl?'HL割れ':'位置 '+Math.round(pos*100)+'%'+((pos>=.5&&pos<=.75)?' <b>好位置</b>':'')))+'</span>'}else lg='<span>HL構造なし（安値の切り上げ未確認）</span>';
-lg='<div class="mc57-candle-lg">'+state+'<span><i class="wt"></i>21EMA</span><span><i class="or"></i>安値21EMA</span>'+lg+'</div>';
+lg='<div class="mc57-candle-lg">'+state+'<span><i class="wt"></i>21EMA</span><span><i class="or"></i>安値21EMA</span><span><i class="m5"></i>50日線'+(dist===null?'':'から'+(dist<0?'−':'')+Math.abs(dist).toFixed(1)+'ATR'+(dist<0?'（線の下）':dist>=8?'（伸びすぎ）':dist>=3?'（<b>良い位置</b>）':''))+'</span>'+lg+'</div>';
 if(ol.length||ofar.length){var pc=function(d){return (d>=0?'+':'−')+Math.abs(d*100).toFixed(1)+'%'};lg+='<div class="mc57-candle-lg mc57-candle-op">'+ol.map(function(o){return '<span><i style="border-top:2px dotted '+o[2]+'"></i>'+o[1]+' '+money(o[0])+'（'+pc(o[3])+'）</span>'}).join('')+(ofar.length?'<span>範囲外：'+esc(ofar.join('・'))+'</span>':'')+'<span>建玉は前営業日・45日以内の満期</span></div>'}
 el.innerHTML='<div class="mc57-candle-h"><b>'+esc(tk)+' 日足</b><span class="mc57-candle-btns"><button data-n="65">3M</button><button data-n="130">6M</button><button data-n="260">1Y</button></span></div><svg viewBox="0 0 '+W+' '+H+'"><rect width="'+W+'" height="'+H+'" fill="#0f0f0f"/><clipPath id="mc57-clip"><rect x="0" y="'+PT+'" width="'+PW+'" height="'+PH+'"/></clipPath>'+z.join('')+'<g class="mc57-x"></g></svg>'+lg;
 var sv=el.querySelector('svg'),xg=el.querySelector('.mc57-x');
