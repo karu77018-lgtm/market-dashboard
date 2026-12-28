@@ -196,6 +196,8 @@ def render(html_path: Path, ranking_path: Path) -> None:
         f"{NAV_END}"
     )
     text = text.replace(nav_anchor, nav + nav_anchor, 1)
+    from tab_order import apply as order_tabs
+    text = order_tabs(text)  # the last step that touches the navigation, before the page hash
     if "</head>" not in text:
         raise RuntimeError("dashboard head anchor not found")
     text = text.replace("</head>", STYLE + "</head>", 1)

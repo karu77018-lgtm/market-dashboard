@@ -1,4 +1,4 @@
-"""RS線の更新 (second half of the RS tab, display only): which stocks and themes set a new high against SPY.
+"""RS線の更新 (first half of the RS tab, display only): which stocks and themes set a new high against SPY.
 
 RS line = close / SPY close; an update = the RS line at its 252-session high.  Counted among liquid names (close >= $10,
 50-day average dollar volume >= $20M, a full year of history).  RS21 / RS63 / RS189 = percentile of the 21 / 63 / 189-session
@@ -348,7 +348,7 @@ def climate(st: dict, bm) -> str:
 
 
 def section(st: dict | None, page: str, root: Path) -> str:
-    """The cards under the RS rankings ('' without a state)."""
+    """The cards above the RS rankings ('' without a state)."""
     if not st or not st.get("share"):
         return ""
     import blue_map as bm
@@ -378,7 +378,7 @@ def section(st: dict | None, page: str, root: Path) -> str:
     else:
         c4 = bm.card("rm-kept", "停止中に粘った銘柄", '<div class="bm-sub">QQQが200日線の下にある間だけ、一覧を表示します。</div>' + reopen_html(_json(root / LEDGER)))
     raw = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (bm.msec("②", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + climate(st, bm) + c2 + c3 + c4
+    return (bm.msec("①", "RS線の更新", "RS Line Highs", "SPYに対する強さが1年の高値を更新したのは誰か") + c1 + climate(st, bm) + c2 + c3 + c4
             + f'<script id="{STATE_ID}" type="application/json">{raw}</script>')
 
 
@@ -416,7 +416,7 @@ def _strip(text: str) -> str:
 
 
 def apply(text: str, root: Path, state: dict | None = None) -> str:
-    """Put the section at the end of the RS tab (idempotent; unchanged page without a state or the tab)."""
+    """Put the section at the top of the RS tab, above the rankings (idempotent; unchanged page without a state or the tab)."""
     import blue_map as bm
     st = state or current(text, root)
     out = _strip(text)
@@ -427,8 +427,8 @@ def apply(text: str, root: Path, state: dict | None = None) -> str:
         print("RS line map: no state or RS tab; section not inserted", flush=True)
         return text
     (h0, h1), (b0, b1) = MARKS
-    head = h0 + bm.msec("①", "RSの順位", "RS Ranking", "全銘柄の中で、いま一番強いのは誰か") + h1
-    out = out[:m.end()] + head + out[m.end():end] + f'{b0}<div id="{BOX_ID}">{body}</div>{b1}' + out[end:]
+    head = h0 + bm.msec("②", "RSの順位", "RS Ranking", "全銘柄の中で、いま一番強いのは誰か") + h1
+    out = out[:m.end()] + f'{b0}<div id="{BOX_ID}">{body}</div>{b1}' + head + out[m.end():]
     base = re.sub(r"</?style[^>]*>", "", bm.STYLE).replace("#t-blue", f"#{BOX_ID}")
     base = "\n".join(x for x in base.split("\n") if not re.match(rf"#{BOX_ID} \.bm-(stack|leg|ix|strip|row|heat|kind|th|grp|tk|draft|copy)\b", x))
     return out.replace("</head>", f'<style id="{STYLE_ID}">{base}{STYLE}</style></head>', 1)

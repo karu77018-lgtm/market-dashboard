@@ -67,12 +67,12 @@ def test_a_reopening_is_frozen_once_and_followed_later():
     assert set(out) == {"20"} and out["20"]["kept"] > out["20"]["all"] and out["20"]["none"] is None
 
 
-def test_section_sits_at_the_end_of_the_rs_tab_once(tmp_path):
+def test_section_sits_at_the_top_of_the_rs_tab_once(tmp_path):
     page = '<html><head></head><body><section id="t-rs"><div class="card">RANK</div></section><section id="t-x"></section></body></html>'
     st = rm.compute(frame(), DET, SPY, SESSION, *days_gate())[0]
     once = rm.apply(page, tmp_path, st)
     assert rm.apply(once, tmp_path) == once and once.count('id="rm-new"') == 1
-    assert once.index("① RSの順位") < once.index("RANK") < once.index("② RS線の更新") < once.index('id="t-x"')
+    assert once.index("① RS線の更新") < once.index('id="rm-new"') < once.index("② RSの順位") < once.index("RANK") < once.index('id="t-x"')
     assert "#t-blue" not in once and "<u>%</u><small>12銘柄</small>" in once
     assert rm.embedded_state(once)["session"] == SESSION
     assert rm.apply(page, tmp_path) == page
