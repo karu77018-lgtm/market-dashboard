@@ -98,54 +98,54 @@
    "seen": "2026-12-29"
   },
   "jp_semi": {
-   "stage": "休眠",
-   "since": "2026-12-18",
-   "seen": "2026-12-29"
+   "stage": "疑い",
+   "since": "2026-12-30",
+   "seen": "2026-12-30"
   },
   "jp_power_cable": {
    "stage": "崩壊",
    "since": "2026-12-17",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_defense": {
    "stage": "崩壊",
    "since": "2026-10-26",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_megabank": {
    "stage": "疑い",
    "since": "2026-12-09",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_trading": {
-   "stage": "疑い",
-   "since": "2026-12-11",
-   "seen": "2026-12-29"
+   "stage": "休眠",
+   "since": "2026-12-30",
+   "seen": "2026-12-30"
   },
   "jp_inbound": {
    "stage": "疑い",
    "since": "2026-12-18",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_auto_yen": {
    "stage": "芽生え",
    "since": "2026-10-15",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_game_ip": {
    "stage": "浸透",
    "since": "2026-12-28",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_shipping": {
    "stage": "浸透",
    "since": "2026-12-24",
-   "seen": "2026-12-29"
+   "seen": "2026-12-30"
   },
   "jp_growth": {
-   "stage": "崩壊",
-   "since": "2026-12-03",
-   "seen": "2026-12-29"
+   "stage": "休眠",
+   "since": "2026-12-30",
+   "seen": "2026-12-30"
   }
  },
  "log": [
@@ -623,6 +623,39 @@
    "from": "崩壊",
    "to": "休眠",
    "rel_at": 0.000839,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-30",
+   "id": "jp_semi",
+   "market": "JP",
+   "name": "日本 半導体（AI）",
+   "from": "休眠",
+   "to": "疑い",
+   "rel_at": 0.017522,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-30",
+   "id": "jp_trading",
+   "market": "JP",
+   "name": "総合商社",
+   "from": "疑い",
+   "to": "休眠",
+   "rel_at": 0.016829,
+   "expect": 0,
+   "after": {}
+  },
+  {
+   "session": "2026-12-30",
+   "id": "jp_growth",
+   "market": "JP",
+   "name": "日本 新興グロース",
+   "from": "崩壊",
+   "to": "休眠",
+   "rel_at": 0.001433,
    "expect": 0,
    "after": {}
   }
