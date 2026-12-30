@@ -20,7 +20,8 @@
     "ZS",
     "CHKP",
     "QLYS"
-   ]
+   ],
+   "match": "post[- ]quantum|quantum[- ](?:resistant|safe|secure|resilient|encryption|cryptograph)|cryptograph"
   },
   {
    "name": "サイバーセキュリティ（総合）",
@@ -46,7 +47,8 @@
     "OSPN",
     "CVLT",
     "ATEN"
-   ]
+   ],
+   "match": "cyber ?security|cyber[- ]?(?:threat|attack|resilien|exposure|protect)|network security|endpoint (?:security|protection)|identity (?:security|and access|governance|platform|solutions)|zero trust|firewall|vulnerability|security (?:platform|cloud|software)|DDoS"
   },
   {
    "name": "ネオクラウド・AIデータセンター",
@@ -71,7 +73,8 @@
     "CLSK",
     "BTDR",
     "MARA"
-   ]
+   ],
+   "match": "GPU|AI cloud|cloud infrastructure for (?:AI|artificial)|bitcoin min|digital asset min|cryptocurrency min|mining of (?:bitcoin|digital)|(?:AI|HPC|high[- ]performance computing)[^.]{0,60}(?:data cent|infrastructure|hosting|colocation)|data cent[^.]{0,80}(?:HPC|high[- ]performance computing|artificial intelligence|AI )"
   },
   {
    "name": "AIメモリ・ストレージ",
@@ -84,7 +87,8 @@
     "P",
     "PENG",
     "RMBS"
-   ]
+   ],
+   "match": "\\bDRAM|\\bNAND|flash memory|memory (?:and storage|products|solutions|interface|chips|modules)|hard disk|solid[- ]state drive|data storage|storage (?:devices|technology|systems)"
   },
   {
    "name": "AI光通信・接続",
@@ -107,7 +111,8 @@
     "MRVL",
     "AXTI",
     "TSEM"
-   ]
+   ],
+   "match": "optical (?:network|component|transceiver|communicat|interconnect|connect|module|system|semiconductor)|photonic|transceiver|fiber[- ]optic|ethernet|connectivity (?:solutions|products|platform)|high[- ]speed (?:connect|interconnect|communication|data)|\\blasers?\\b[^.]{0,60}(?:commun|datacom)"
   },
   {
    "name": "データセンター電源・自家発電",
@@ -130,7 +135,8 @@
     "CMI",
     "GNRC",
     "VICR"
-   ]
+   ],
+   "match": "fuel cell|gas turbine|generator|switchgear|transformer|uninterruptible|power (?:distribution|management systems|generation equipment|conversion|quality)|electrical (?:distribution|equipment|products|components and systems)|gensets?|mobile power|distributed power|behind[- ]the[- ]meter"
   },
   {
    "name": "データセンター冷却",
@@ -145,7 +151,8 @@
     "JCI",
     "TT",
     "CARR"
-   ]
+   ],
+   "match": "liquid cooling|data cent[^.]{0,60}cool|cooling (?:solutions|systems|products|towers)|thermal management|HVAC|air[- ]conditioning|chillers?"
   },
   {
    "name": "データセンター建設・電設工事",
@@ -164,7 +171,8 @@
     "ECG",
     "MWH",
     "LGN"
-   ]
+   ],
+   "match": "electrical (?:construction|contract|infrastructure)|mechanical (?:and electrical )?(?:construction|contract|service)|(?:transmission|distribution)[^.]{0,80}(?:construct|install|infrastructure (?:services|solutions))|specialty contract|(?:engineering|infrastructure)[^.]{0,40}construction (?:services|company|contractor)|site development|fiber[^.]{0,40}(?:install|construct)|power plant[^.]{0,60}construct"
   },
   {
    "name": "電力半導体・800V",
@@ -178,7 +186,8 @@
     "VICR",
     "AOSL",
     "ALGM"
-   ]
+   ],
+   "match": "silicon carbide|\\bSiC\\b|gallium nitride|\\bGaN\\b|power (?:semiconductor|management (?:IC|integrated|solutions)|conversion|MOSFET|discrete|modules)|MOSFET|IGBT|high[- ]voltage (?:analog|power|integrated|semicond)"
   },
   {
    "name": "AIデータ基盤ソフト",
@@ -192,7 +201,8 @@
     "NET",
     "NTNX",
     "GTLB"
-   ]
+   ],
+   "match": "data(?:base| warehouse| lake| platform| cloud| streaming)|observability|vector|DevSecOps|DevOps|hyperconverged|serverless|search (?:platform|applications|technology)|streaming platform"
   },
   {
    "name": "フィジカルAI・ヒューマノイド",
@@ -213,7 +223,8 @@
     "ALNT",
     "INDI",
     "PDYN"
-   ]
+   ],
+   "match": "robot|humanoid|autonomous (?:driving|vehicle|mobile|machine)|self[- ]driving|lidar|machine vision|industrial automation|motion control|embodied"
   },
   {
    "name": "宇宙",
@@ -236,7 +247,8 @@
     "SPCE",
     "SPIR",
     "SIDU"
-   ]
+   ],
+   "match": "satellite|spacecraft|launch (?:vehicle|service)|lunar|\\bspace (?:systems|infrastructure|exploration|technolog|solutions|economy|vehicle)|spaceflight|space[- ]based|earth observation|orbital"
   },
   {
    "name": "ドローン・無人機",
@@ -251,7 +263,8 @@
     "SWMR",
     "DRS",
     "KRMN"
-   ]
+   ],
+   "match": "drone|unmanned|uncrewed|\\bUAS\\b|\\bUAV"
   },
   {
    "name": "航空エンジン・整備",
@@ -269,7 +282,8 @@
     "ATI",
     "CRS",
     "WWD"
-   ]
+   ],
+   "match": "aircraft engine|aero[- ]?engine|jet engine|aftermarket[^.]{0,80}(?:aircraft|aerospace|aviation)|(?:aircraft|aerospace|aviation)[^.]{0,80}aftermarket|maintenance, repair|\\bMRO\\b|(?:titanium|nickel|specialty alloy)[^.]{0,120}(?:aerospace|aircraft)|turbine engine|aircraft (?:component|maintenance)"
   },
   {
    "name": "重要鉱物・レアアース",
@@ -287,7 +301,8 @@
     "LAC",
     "ALB",
     "IE"
-   ]
+   ],
+   "match": "rare earth|critical (?:mineral|material|metal)|lithium|antimony|tungsten|niobium|scandium|neodymium|polymetallic|graphite|gallium"
   },
   {
    "name": "原子力・SMR・ウラン",
@@ -302,7 +317,8 @@
     "UEC",
     "UROY",
     "ASPI"
-   ]
+   ],
+   "match": "uranium|nuclear (?:fuel|power|reactor|energy|technolog|component)|small modular|microreactor|reactor|enrichment"
   },
   {
    "name": "量子コンピューター",
@@ -316,7 +332,8 @@
     "QNT",
     "XNDU",
     "PSQL"
-   ]
+   ],
+   "match": "quantum (?:comput|process|system|annea|sens|photonic|information|hardware|technolog|network|machine)"
   },
   {
    "name": "ステーブルコイン・トークン化",
@@ -330,7 +347,8 @@
     "GLXY",
     "BLSH",
     "BKKT"
-   ]
+   ],
+   "match": "stablecoin|tokeni[sz]|USDC|digital asset (?:platform|exchange|trading)|crypto(?:currency)?[- ](?:asset )?(?:exchange|trading|platform)|crypto(?:currenc| asset)|blockchain"
   },
   {
    "name": "暗号資産の保有会社",
@@ -342,7 +360,8 @@
     "SBET",
     "PURR",
     "CYPH"
-   ]
+   ],
+   "match": "(?:bitcoin|ethereum|ether|solana|digital asset|crypto\\w*)[^.]{0,40}(?:treasury|reserve|holding|accumulat)|(?:treasury|holds?|acquir\\w+|accumulat\\w+)[^.]{0,60}(?:bitcoin|ethereum|ether\\b|ETH\\b|BTC\\b|solana)"
   },
   {
    "name": "BNPL・AI融資",
@@ -358,7 +377,8 @@
     "CHYM",
     "ENVA",
     "OPFI"
-   ]
+   ],
+   "match": "buy now,? pay later|(?:pay over time|installment)|(?:AI|artificial intelligence|machine learning)[^.]{0,80}(?:lend|loan|credit|underwrit)|(?:lending|loan|credit) (?:marketplace|platform)|online (?:lend|financial|bank)|consumer (?:loan|lending)|digital bank|neobank|cash advance|personal loans"
   },
   {
    "name": "AI創薬",
@@ -370,7 +390,8 @@
     "SDGR",
     "CERT",
     "ABCL"
-   ]
+   ],
+   "match": "(?:artificial intelligence|\\bAI\\b|machine learning|computational)[^.]{0,80}(?:drug|therapeutic|discover|antibod|molecul|protein)|(?:drug|antibod|protein|therapeutic)[^.]{0,80}(?:artificial intelligence|\\bAI\\b|machine learning|computational)|biosimulation"
   },
   {
    "name": "タンカー",
@@ -384,7 +405,8 @@
     "NAT",
     "ECO",
     "ASC"
-   ]
+   ],
+   "match": "tanker|crude oil[^.]{0,60}(?:transport|vessel)|(?:product|chemical) carrier"
   }
  ]
 }

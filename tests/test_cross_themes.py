@@ -53,3 +53,16 @@ def test_moving_together_is_measured_and_the_card_is_idempotent():
     assert once == ct.apply(once, st) and once.index("mc57-theme-gate") < once.index(f'id="{ct.CARD_ID}"') < once.index('id="next"')
     assert "b&lt;" in once and ct.apply(PAGE, None) == PAGE
     assert ct.compute(frame(), "2026-12-24", themes, {}) is None
+
+
+def test_one_card_on_themes_after_the_refresh_split_and_a_display_run():
+    from rotation_split import apply as split
+    from trend_leaders import _find_div
+    page = ('<html><head></head><body><nav><a class="tabx" href="#t-rotation">Rotation</a></nav><section id="t-rotation">'
+            '<div class="card" id="mc57-theme-gate"><h2>テーマ判定（3条件）</h2></div><div class="card"><h2>主導セクター・業種</h2></div>'
+            '</section><footer class="disc">f</footer></body></html>')
+    st = ct.compute(frame(), "2026-12-23", [{"name": "塊", "note": "a", "members": [f"T{i}" for i in range(6)]}], {})
+    refreshed = split(ct.apply(page, st))
+    for p in (refreshed, ct.apply(refreshed, st), ct.apply(ct.apply(refreshed, st), st)):
+        assert p.count(f'id="{ct.CARD_ID}"') == 1
+        assert p.index('id="t-themes"') < p.index("mc57-theme-gate\"") < _find_div(p, ct.CARD_ID) < p.index("主導セクター")

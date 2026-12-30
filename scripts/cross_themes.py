@@ -10,7 +10,7 @@ which feeds the sector / sub-theme displays.  Neither file touches MC57, the swi
 
 Move-together check: mean pairwise correlation of 60-day returns after removing the market (equal-weight liquid names)
 and the technology group.  Random groups of ten sit near 0 (95th percentile 0.05 over 180 days, 2026-12-24 study).
-State: seed/cross-themes-state.json.
+State: seed/cross-themes-state.json.  Members are swapped once a month by theme_review.py (seed/cross-themes-auto.json).
 """
 from __future__ import annotations
 
@@ -105,28 +105,39 @@ def _p(v: float | None) -> str:
 
 def card_html(st: dict) -> str:
     e = html.escape
-    rows = []
+    rows, rv = [], st.get("review") or {}
     for x in sorted(st["themes"], key=lambda r: -(r["m"] if r["m"] is not None else -999)):
         coh = x["coh"]
         lab, cls = (("連動 強い", "a"), ("連動 中くらい", "b"), ("連動 弱い", "k"))[0 if (coh or 0) >= STRONG else 1 if (coh or 0) >= MID else 2]
         gate = f'<em class="g">3条件 {x["gate"]}</em>' if x["gate"] else ""
         num = "".join(f'<span><small>{n}</small><b class="{"up" if (x[k] or 0) >= 0 else "dn"}">{_p(x[k])}</b></span>'
                       for k, n in (("w", "1週"), ("m", "1ヶ月"), ("q", "3ヶ月")))
-        chips = "".join(f'<button type="button" class="s{s}" data-tkone="{e(t)}"><b>{e(t)}</b>{_p(m)}</button>' for t, m, s in x["mem"])
+        added, off = (rv.get("auto") or {}).get(x["name"]) or {}, (rv.get("paused") or {}).get(x["name"]) or {}
+        chips = "".join(f'<button type="button" class="s{s}" data-tkone="{e(t)}"><b>{e(t)}{"<i>自動</i>" if t in added else ""}</b>{_p(m)}</button>'
+                        for t, m, s in x["mem"])
+        rest = f'<p>休止中（連動が切れた銘柄。戻れば自動で復帰）：{e("・".join(off))}</p>' if off else ""
         srt = " ".join(f'data-{k}="{x[k] if x[k] is not None else -999}"' for k in ("w", "m", "q"))
         rows.append(f'<details class="ct-r" {srt}><summary><span class="n">{e(x["name"])}<small>{len(x["mem"])}銘柄</small></span>'
                     f'<span class="v">{num}<span><small>上昇</small><b>{x["up"]}/{x["judged"]}</b></span></span>'
                     f'<span class="t"><em class="{cls}">{lab}</em>{gate}</span></summary>'
-                    f'<p>{e(x["note"])}</p><div class="c">{chips}</div></details>')
+                    f'<p>{e(x["note"])}</p><div class="c">{chips}</div>{rest}</details>')
+    done = ""
+    if rv.get("session"):
+        by: dict[str, list[str]] = {}
+        for th, t, act in rv.get("changes") or []:
+            by.setdefault(act, []).append(f"{e(t)}（{e(th)}）")
+        lines = "".join(f"<p><b>{a}</b>　{'、'.join(by[a])}</p>" for a in ("追加", "外す", "休止", "復帰") if a in by)
+        num = "・".join(f"{a}{len(by[a])}" for a in ("追加", "外す", "休止", "復帰") if a in by) or "変更なし"
+        done = f'<details class="ct-x ct-rv"><summary>構成銘柄の自動見直し {e(rv["session"])}（{num}）</summary>{lines or "<p>変更はありません。</p>"}</details>'
     return (f'{START}<div class="card" id="{CARD_ID}" data-noxfold="1"><h2>横断テーマ（{len(rows)}）</h2>'
             '<p class="ct-l">業種の枠をまたぐテーマ。1つの銘柄が複数のテーマに入ります。タップで構成銘柄。</p>'
             '<div class="ct-s" role="group" aria-label="並べ替え"><button type="button" data-k="w">1週</button>'
             '<button type="button" data-k="m" aria-pressed="true">1ヶ月</button><button type="button" data-k="q">3ヶ月</button></div>'
-            f'<div id="ct-list">{"".join(rows)}</div>'
+            f'<div id="ct-list">{"".join(rows)}</div>{done}'
             '<details class="ct-x"><summary>説明</summary>騰落率は構成銘柄の中央値。「上昇」は、ステージ2（30週線より上で、線も上向き）の銘柄数と、判定できた銘柄数。'
             '「連動」は、市場全体とテック株の動きを除いたうえで、直近60日に構成銘柄どうしが一緒に動いた度合い（平均相関が0.30以上で強い、0.15以上で中くらい）。'
             '弱いテーマは名前でくくっただけに近く、テーマではなく銘柄ごとに見ます。「3条件」は上のテーマ判定と同じ基準（着火・広がり・過熱でない）で、当てはまるものだけに付きます。'
-            '構成銘柄は2026年12月に選んだもので、過去の成績は検証していません。売買の合図ではなく、売買はPositionsタブのルールで判断します。</details>'
+            '構成銘柄は2026年12月に選んだものを土台に、毎月最初の更新で自動で見直します。追加＝テーマと強く連動し（目安0.50以上・1か月前も同様）、事業内容もテーマに合う銘柄（「自動」の印）。休止＝60日・120日とも連動がほぼない状態（0.10未満）が1か月前から続く銘柄。テーマそのものの新設・廃止は自動ではしません。見直しは「一緒に動くか」を見るもので、成績は検証していません。売買の合図ではなく、売買はPositionsタブのルールで判断します。</details>'
             f'<script>{JS}</script></div>{END}')
 
 
@@ -142,7 +153,7 @@ STYLE = f"""<style id="{STYLE_ID}">
 #cross-themes .v{{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-variant-numeric:tabular-nums}}#cross-themes .v small{{display:block;font-size:11px;color:#6b685e}}#cross-themes .v b{{font-size:14px}}#cross-themes .up{{color:#126b34}}#cross-themes .dn{{color:#a12d24}}
 #cross-themes .t{{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-start}}#cross-themes em{{font-style:normal;font-size:11px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap}}#cross-themes em.a{{background:#e2eee4;color:#126b34}}#cross-themes em.b{{background:#e9e6de;color:#46443d}}#cross-themes em.k{{background:#f6ecd6;color:#855606}}#cross-themes em.g{{background:#e6ebf2;color:#3a5987}}
 #cross-themes .ct-r p{{font-size:12.5px;line-height:1.6;margin:0 0 8px;color:#46443d}}#cross-themes .c{{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}}
-#cross-themes .c button{{font:inherit;font-size:11.5px;line-height:1.25;min-height:38px;padding:3px 8px;border-radius:7px;background:#f7f6f2;color:#46443d;border:1.5px solid #cfcbc0;cursor:pointer;font-variant-numeric:tabular-nums}}#cross-themes .c b{{display:block;font-size:12.5px;color:#1c1b19}}#cross-themes .c .s1{{border-color:#3d6db8}}#cross-themes .c .s2{{border-color:#17803f}}#cross-themes .c .s3{{border-color:#c98a1b}}#cross-themes .c .s4{{border-color:#b3362c}}
+#cross-themes .c button{{font:inherit;font-size:11.5px;line-height:1.25;min-height:38px;padding:3px 8px;border-radius:7px;background:#f7f6f2;color:#46443d;border:1.5px solid #cfcbc0;cursor:pointer;font-variant-numeric:tabular-nums}}#cross-themes .c b i{{font-style:normal;font-size:10px;font-weight:700;color:#3a5987;margin-left:4px}}#cross-themes .ct-rv p{{margin:4px 0}}#cross-themes .c b{{display:block;font-size:12.5px;color:#1c1b19}}#cross-themes .c .s1{{border-color:#3d6db8}}#cross-themes .c .s2{{border-color:#17803f}}#cross-themes .c .s3{{border-color:#c98a1b}}#cross-themes .c .s4{{border-color:#b3362c}}
 #cross-themes .ct-x{{font-size:12px;line-height:1.65;color:#46443d;margin-top:8px;border-top:1px solid #dedbd2;padding-top:8px}}#cross-themes .ct-x summary{{cursor:pointer;color:#6b685e;font-weight:700}}
 @media(min-width:900px){{#cross-themes .ct-r>summary{{grid-template-columns:minmax(0,1fr) 400px 190px;align-items:center}}#cross-themes .v{{grid-column:2;grid-row:1}}#cross-themes .t{{grid-column:3}}}}
 </style>"""
@@ -160,6 +171,11 @@ def apply(text: str, st: dict | None) -> str:
     if not st or not st.get("themes"):
         return text
     out = re.sub(re.escape(START) + r".*?" + re.escape(END), "", text, flags=re.S)
+    while (i := _find_div(out, CARD_ID)) >= 0:      # a copy that lost its markers when rotation_split moved it
+        end = _div_end(out, i)
+        if end < 0:
+            return text
+        out = out[:i] + out[end:]
     out = re.sub(rf'<style id="{STYLE_ID}">.*?</style>', "", out, flags=re.S)
     i = _find_div(out, "mc57-theme-gate")
     at = _div_end(out, i) if i >= 0 else -1
@@ -179,9 +195,14 @@ def run(text: str, frame: pd.DataFrame, root: Path, session: str, membership: Pa
     if not defs:
         return text
     rows = (_load(membership) or {}).get("rows") or []
-    st = compute(frame, session, defs["themes"], {r.get("ticker"): r.get("major_theme") or "" for r in rows})
+    major = {r.get("ticker"): r.get("major_theme") or "" for r in rows}
+    import theme_review
+    auto = theme_review.run(frame, session, defs["themes"], major, root)
+    st = compute(frame, session, theme_review.effective(defs["themes"], auto), major)
     if st is None:
         return rerender(text, root)
+    if auto:
+        st["review"] = {k: auto.get(k) for k in ("session", "auto", "paused")} | {"changes": auto["log"][-1]["changes"]}
     (root / STATE).write_text(json.dumps(st, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"cross themes: {len(st['themes'])}", flush=True)
     return apply(text, st)
