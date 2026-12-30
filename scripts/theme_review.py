@@ -11,10 +11,25 @@ yardstick; this only keeps an overlay next to it, seed/cross-themes-auto.json:
 Correlation: 120-day returns after removing the market and technology averages, against the mean of the PICKED members
 (itself left out), so added names never pull the theme towards themselves.
 
-Local walk-forward check (32 monthly reviews to 2026-12, today's lists and descriptions, so somewhat flattering):
-88% of the added names still moved with the theme over the next 60 days (picked members 77%, price-only rule 81%);
-28% of the paused ones came back within 60 days.  It checks "moves together", not returns.
-Without descriptions (Yahoo down) nothing is changed and the next refresh tries again.
+Whole themes come and go too:
+  dictionary : seed/theme-dictionary.json holds many investable themes (name, note, words).  One is switched on when the
+               liquid stocks whose business fits it move together: at least 5 names after dropping the weakest, mean
+               pair correlation >= 0.30 now and >= 0.25 21 sessions ago, >= 0.15 above what their industries explain,
+               at least half of the fitting names kept, and no more than half already inside one shown theme.
+               Its members are then frozen as its picked list.  Off when the mean is under 0.20 now and 21 sessions ago.
+  resting    : a hand-picked theme under 0.10 now and 21 sessions ago is folded away until it is 0.20 or more.
+New ideas enter by one more entry in the dictionary; the stocks are found automatically.
+
+Stable source: seed/business-words.json keeps, for every liquid stock, how often its business description matches each
+theme (counts only, not the text).  Up to REFRESH stale or missing rows are renewed per review; when Yahoo is down the
+stored counts are used, and no theme is switched on until 90% of the liquid stocks are covered
+(the review then goes on at each refresh until they are).  Prices come from the frame, so `python scripts/theme_review.py --rebuild` recreates
+everything from the published chart-data and the seeds alone.
+
+Local walk-forward checks (today's lists and descriptions, so somewhat flattering; "moves together", not returns):
+88% of added names still moved with the theme over the next 60 days (picked members 77%, price-only rule 81%); 28% of
+paused ones came back within 60 days; 88% of switched-on dictionary themes kept a mean of 0.25 over the next 60 days.
+Finding themes from words alone was tried and dropped: it kept returning "pizza", "paint" and "payroll".
 """
 from __future__ import annotations
 
@@ -22,25 +37,33 @@ import hashlib
 import json
 import re
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-AUTO = "seed/cross-themes-auto.json"
+AUTO, DICT, WORDS = "seed/cross-themes-auto.json", "seed/theme-dictionary.json", "seed/business-words.json"
 LONG, SHORT, BACK = 120, 60, 21
 ADD, GAP, CONFIRM, LEAVE = .50, .10, .05, .30
 PAUSE, RETURN, MIN_COH = .10, .30, .30
 HITS, PER_REVIEW, SHARE, FLOOR = 2, 2, .40, 5
-MIN_PRICE, MIN_DV, CACHE_DAYS, KEEP_LOG = 5.0, 20e6, 180, 12
+MIN_PRICE, MIN_DV, CACHE_DAYS, REFRESH, KEEP_LOG = 5.0, 20e6, 120, 600, 12
+ON, ON_AGO, EXCESS, KEPT, OVERLAP, OFF = .30, .25, .15, .50, .50, .20
+SEED_LINK, MAX_SEED, MAX_THEMES = .25, 20, 20
+REST, WAKE = .10, .20
+COVER = .90          # share of liquid stocks with up-to-date word counts before themes may be switched on
 
 
 def effective(themes: list[dict], auto: dict | None) -> list[dict]:
-    """The picked lists with the overlay applied."""
+    """The picked lists plus switched-on dictionary themes, with the overlay applied; resting themes are left out."""
     a, p = ((auto or {}).get(k) or {} for k in ("auto", "paused"))
-    out = []
-    for x in themes:
+    rest, out = (auto or {}).get("resting") or {}, []
+    for x in list(themes) + list((auto or {}).get("themes") or []):
+        if x["name"] in rest:
+            continue
         off, on = p.get(x["name"]) or {}, a.get(x["name"]) or {}
         keep = [t for t in x["members"] if t not in off]
         out.append({**x, "members": keep + [t for t in on if t not in x["members"]]})
@@ -81,21 +104,60 @@ def scores(res: pd.DataFrame, picked: list[str]) -> pd.Series | None:
     return out
 
 
-def fetch_profiles(tickers: list[str]) -> dict[str, str]:
-    """Business descriptions; raises when Yahoo keeps refusing, so the review waits for the next refresh."""
+def pairs(res: pd.DataFrame, industry: dict[str, str]) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
+    """(pair correlations of liquid stocks, the part their industries do not explain, industry of each stock)."""
+    c = res[[t for t in res if t in res.attrs["liquid"]]].corr(min_periods=45)
+    a = c.to_numpy().copy()
+    np.fill_diagonal(a, np.nan)
+    ind = pd.Series([str(industry.get(t)) for t in c.columns], index=c.columns)
+    codes, u = pd.factorize(ind)
+    z = np.zeros((len(a), len(u)))
+    z[np.arange(len(a)), codes] = 1
+    ok = ~np.isnan(a)
+    base = (z.T @ np.nan_to_num(a) @ z) / (z.T @ ok @ z + 20)      # few pairs: towards no industry effect
+    return pd.DataFrame(a, c.index, c.columns), pd.DataFrame(a - base[codes][:, codes], c.index, c.columns), ind
+
+
+def mean_link(a: pd.DataFrame, names) -> float:
+    m = [t for t in names if t in a.columns]
+    if len(m) < 3:
+        return float("nan")
+    v = a.loc[m, m].to_numpy()
+    return float(np.nanmean(v)) if not np.isnan(v).all() else float("nan")
+
+
+def gather(a: pd.DataFrame, names: list[str]) -> list[str]:
+    """Drop the weakest name until everyone moves with the rest and the list is short enough."""
+    m = [t for t in names if t in a.columns]
+    while len(m) >= FLOOR:
+        s = a.loc[m, m].mean(axis=1).fillna(-1)
+        if s.min() >= SEED_LINK and len(m) <= MAX_SEED:
+            return m
+        m.remove(s.idxmin())
+    return []
+
+
+def fetch_profiles(tickers: list[str]) -> dict[str, tuple[str, str]]:
+    """{ticker: (business description, industry)}; names Yahoo does not answer for are left out."""
     import yfinance as yf
-    out, bad = {}, 0
-    for t in tickers:
+
+    def one(t: str):
         try:
-            out[t] = yf.Ticker(t.replace(".", "-")).info.get("longBusinessSummary") or ""
-            bad = 0
-        except Exception as exc:
-            bad += 1
-            if bad >= 4:
-                raise RuntimeError(f"business descriptions unavailable: {exc!r}") from exc
-            time.sleep(5)
-    if tickers and sum(bool(s) for s in out.values()) < len(tickers) / 2:
-        raise RuntimeError("business descriptions missing for most candidates")
+            i = yf.Ticker(t.replace(".", "-")).info
+            return t, (i.get("longBusinessSummary") or "", i.get("industry") or "")
+        except Exception:
+            return t, None
+    out: dict[str, tuple[str, str]] = {}
+    refused = False
+    with ThreadPoolExecutor(3) as ex:
+        for k in range(0, len(tickers), 30):
+            got = {t: r for t, r in ex.map(one, tickers[k:k + 30]) if r and r[0]}
+            out.update(got)
+            if not got:                       # refused: wait once, then stop; the rest follows on later refreshes
+                if refused:
+                    break
+                refused = True
+                time.sleep(20)
     return out
 
 
@@ -104,15 +166,36 @@ def _hits(text: str, themes: list[dict]) -> dict[str, int]:
     return {k: v for k, v in n.items() if v}
 
 
+def refresh_words(words: dict | None, liquid: list[str], first: set[str], themes: list[dict], session: str,
+                  profiles=fetch_profiles, limit: int = REFRESH) -> dict:
+    """Renew missing and stale rows (``first`` before others); rows made with other words count as stale but stay usable."""
+    key = hashlib.sha256(json.dumps(sorted((x["name"], x.get("match") or "") for x in themes)).encode()).hexdigest()[:10]
+    rows = dict((words or {}).get("rows") or {})
+    today = date.fromisoformat(session)
+
+    def rank(t: str) -> tuple:
+        r = rows.get(t)
+        return (r is not None, t not in first, r["on"] if r else "")
+    old = [t for t in liquid if t not in rows or rows[t]["key"] != key
+           or (today - date.fromisoformat(rows[t]["on"])).days > CACHE_DAYS]
+    ask = sorted(old, key=rank)[:limit]
+    for t, (text, ind) in (profiles(ask) if ask else {}).items():
+        rows[t] = {"on": session, "key": key, "ind": ind, "hits": _hits(text, themes)}
+    return {"schema": "business-words.1", "key": key, "rows": rows}
+
+
 def review(frame: pd.DataFrame, session: str, themes: list[dict], major: dict[str, str], prev: dict | None,
-           profiles=fetch_profiles) -> dict | None:
-    """The new overlay, or None when the history is too short.  Causal: uses data up to ``session`` only."""
+           words: dict | None = None, dictionary: list[dict] = (), industry: dict[str, str] | None = None,
+           profiles=fetch_profiles, limit: int = REFRESH) -> tuple[dict, dict] | None:
+    """(new overlay, word counts), or None when the history is too short.  Uses data up to ``session`` only."""
     from cross_themes import TECH
     prev = prev or {}
     c, v = (frame.pivot_table(index="date", columns="ticker", values=k, aggfunc="last").sort_index() for k in ("close", "volume"))
     if len(c) < LONG + BACK + 1:
         return None
-    n, names = len(c), {t for x in themes for t in x["members"]}
+    known = {x["name"] for x in themes}
+    own = [dict(x) for x in prev.get("themes") or [] if x["name"] not in known]      # switched on earlier
+    n, names = len(c), {t for x in list(themes) + own for t in x["members"]}
     names |= {t for d in (prev.get("auto") or {}).values() for t in d}
     tech = {t for t, m in major.items() if str(m).startswith(TECH)}
     res = {(w, b): residuals(c, v, n - b, w, names, tech) for w in (LONG, SHORT) for b in (0, BACK)}
@@ -120,7 +203,27 @@ def review(frame: pd.DataFrame, session: str, themes: list[dict], major: dict[st
     auto = {k: dict(d) for k, d in (prev.get("auto") or {}).items()}
     paused = {k: dict(d) for k, d in (prev.get("paused") or {}).items()}
     log, wanted = [], {}
+    rows = (words or {}).get("rows") or {}
+    inds = {**{t: r.get("ind") for t, r in rows.items() if r.get("ind")}, **{t: i for t, i in (industry or {}).items() if i}}
+    link, over, _ = pairs(res[LONG, 0], inds)
+    link_ago, *_ = pairs(res[LONG, BACK], inds)
+    resting = {k: d for k, d in (prev.get("resting") or {}).items() if k in known}
     for x in themes:
+        # members below the liquidity floor are missing from the pair table; three liquid ones are enough to judge
+        a, b, th = mean_link(link, x["members"]), mean_link(link_ago, x["members"]), x["name"]
+        if th in resting and a >= WAKE:
+            del resting[th]
+            log.append([th, "", "再開"])
+        elif th not in resting and a < REST and b < REST:
+            resting[th] = {"since": session, "corr": round(a, 2)}
+            log.append([th, "", "休眠"])
+    for x in list(own):
+        a, b = mean_link(link, x["members"]), mean_link(link_ago, x["members"])
+        if not (a >= OFF or b >= OFF):
+            own.remove(x)
+            auto.pop(x["name"], None), paused.pop(x["name"], None)
+            log.append([x["name"], "", "終了"])
+    for x in list(themes) + own:
         th, picked = x["name"], x["members"]
         s = {k: scores(r, picked) for k, r in res.items()}
         now, ago = s[LONG, 0], s[LONG, BACK]
@@ -153,44 +256,100 @@ def review(frame: pd.DataFrame, session: str, themes: list[dict], major: dict[st
                 if t in liquid and t not in picked and t not in on and g((LONG, BACK), t) >= need - CONFIRM]
         if x.get("match"):
             wanted[th] = (cand, max(3, int(len(picked) * SHARE)) - len(on), now)
-    key = hashlib.sha256(json.dumps([[x["name"], x.get("match")] for x in themes]).encode()).hexdigest()[:12]
-    checked = dict(prev.get("checked") or {}) if prev.get("words") == key else {}
-    today = date.fromisoformat(session)
-    checked = {t: r for t, r in checked.items() if (today - date.fromisoformat(r["on"])).days <= CACHE_DAYS}
-    ask = sorted({t for cand, *_ in wanted.values() for t in cand} - set(checked))
-    for t, text in (profiles(ask) if ask else {}).items():
-        if text:
-            checked[t] = {"on": session, "hits": _hits(text, themes)}
+    every = list(themes) + [d for d in dictionary if d["name"] not in known]
+    words = refresh_words(words, sorted(liquid), {t for cand, *_ in wanted.values() for t in cand}, every, session, profiles, limit)
+    rows = words["rows"]
+
+    def fits(th: str, t: str) -> bool:
+        return ((rows.get(t) or {}).get("hits") or {}).get(th, 0) >= HITS
     for th, (cand, room, now) in wanted.items():
-        ok = [t for t in cand if ((checked.get(t) or {}).get("hits") or {}).get(th, 0) >= HITS]
-        for t in ok[:max(0, min(PER_REVIEW, room))]:
+        for t in [t for t in cand if fits(th, t)][:max(0, min(PER_REVIEW, room))]:
             auto[th][t] = {"since": session, "corr": round(float(now[t]), 2)}
             log.append([th, t, "追加"])
+    ready = sum((rows.get(t) or {}).get("key") == words["key"] for t in liquid) >= COVER * len(liquid)
+    shown = [set(x["members"]) for x in effective(themes, {"auto": auto, "paused": paused, "resting": resting, "themes": own})]
+    fresh = []
+    for d in dictionary if ready else ():
+        if d["name"] in known or any(d["name"] == x["name"] for x in own):
+            continue
+        base = [t for t in link.columns if fits(d["name"], t)]
+        m = gather(link, base)
+        if (not m or len(m) < KEPT * len(base) or not mean_link(link, m) >= ON or not mean_link(over, m) >= EXCESS
+                or not mean_link(link_ago, m) >= ON_AGO or any(len(set(m) & k) > OVERLAP * len(m) for k in shown)):
+            continue
+        fresh.append((mean_link(over, m), d, m))
+    for _, d, m in sorted(fresh, key=lambda f: -f[0])[:max(0, MAX_THEMES - len(own))]:
+        own.append({"name": d["name"], "note": d["note"], "match": d["match"], "members": m, "since": session})
+        log.append([d["name"], "", "新テーマ"])
     hist = [h for h in prev.get("log") or [] if h["session"] != session] + [{"session": session, "changes": log}]
-    return {"schema": "cross-themes-auto.1", "session": session, "words": key, "auto": {k: d for k, d in auto.items() if d},
-            "paused": {k: d for k, d in paused.items() if d}, "log": hist[-KEEP_LOG:], "checked": checked}
+    return {"schema": "cross-themes-auto.2", "session": session, "auto": {k: d for k, d in auto.items() if d},
+            "paused": {k: d for k, d in paused.items() if d}, "resting": resting, "themes": own,
+            "pending": bool(dictionary) and not ready, "log": hist[-KEEP_LOG:]}, words
 
 
 def due(prev: dict | None, session: str) -> bool:
-    return str((prev or {}).get("session", ""))[:7] < session[:7]
+    """A new month, or word counts were still incomplete last time (then it goes on at each new session)."""
+    last = str((prev or {}).get("session", ""))
+    return last[:7] < session[:7] or bool((prev or {}).get("pending")) and last < session
 
 
-def run(frame: pd.DataFrame, session: str, themes: list[dict], major: dict[str, str], root: Path) -> dict | None:
-    """The current overlay, reviewed first when a new month has started; any failure keeps the last one."""
-    path = root / AUTO
+def _read(path: Path) -> dict | None:
     try:
-        prev = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        prev = None
-    if not due(prev, session):
+        return None
+
+
+def run(frame: pd.DataFrame, session: str, themes: list[dict], major: dict[str, str], root: Path,
+        industry: dict[str, str] | None = None, force: bool = False, limit: int = REFRESH) -> dict | None:
+    """The current overlay, reviewed first when a new month has started; any failure keeps the last one.
+    ``force`` starts from an empty overlay (rebuild)."""
+    prev = _read(root / AUTO)
+    if not force and not due(prev, session):
         return prev
     try:
-        new = review(frame, session, themes, major, prev)
+        new = review(frame, session, themes, major, None if force else prev, _read(root / WORDS),
+                     (_read(root / DICT) or {}).get("themes") or [], industry, limit=limit)
     except Exception as exc:
         print(f"theme review postponed: {exc!r}", flush=True)
         return prev
     if new is None:
         return prev
-    path.write_text(json.dumps(new, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"theme review {session}: {len(new['log'][-1]['changes'])} changes", flush=True)
-    return new
+    for name, data in zip((AUTO, WORDS), new):
+        (root / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=name == WORDS), encoding="utf-8")
+    print(f"theme review {session}: {len(new[0]['log'][-1]['changes'])} changes", flush=True)
+    return new[0]
+
+
+def published_frame(root: Path) -> pd.DataFrame:
+    """OHLCV of the published chart-data shards (about one year)."""
+    rows = [(t, *r[:6]) for f in sorted((root / "chart-data").glob("shard-*.json"))
+            for t, bars in json.loads(f.read_text(encoding="utf-8")).items() for r in bars if len(r) > 5]
+    frame = pd.DataFrame(rows, columns=["ticker", "date", "open", "high", "low", "close", "volume"])
+    frame["date"] = pd.to_datetime(frame["date"])
+    return frame
+
+
+def main() -> int:
+    import argparse
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import cross_themes as ct
+    ap = argparse.ArgumentParser(description="横断テーマを公開データと辞書から作り直す")
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--rebuild", action="store_true", help="forget the current overlay and start again")
+    ap.add_argument("--limit", type=int, default=REFRESH, help="business descriptions to renew at most (0 = stored only)")
+    a = ap.parse_args()
+    root = Path(a.root)
+    session = json.loads((root / "latest-manifest.json").read_text(encoding="utf-8"))["session_date"]
+    member = next((p for p in (root / "data/theme_membership.json", *sorted((root / "seed").glob("theme_membership_*.json"))) if p.is_file()), None)
+    if member is None:
+        print("theme membership not found (tar -xJf bootstrap/recovery-assets.tar.xz)")
+        return 1
+    st = ct.build(published_frame(root), root, session, ct.apply_overrides(_read(member), root), force=a.rebuild, limit=a.limit)
+    print("no state written" if st is None else f"{len(st['themes'])} themes")
+    return 0 if st else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

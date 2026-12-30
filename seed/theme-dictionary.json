@@ -1,0 +1,191 @@
+{
+ "schema_version": "theme-dictionary.1",
+ "note": "投資テーマの辞書。name・note・match（会社説明に2回以上出る語）を1行足すと、銘柄は自動で集まり、連動し始めたら横断テーマに出る。",
+ "themes": [
+  {
+   "name": "肥満症薬・GLP-1",
+   "note": "体重減少・糖尿病の新薬を持つ、または開発する会社",
+   "match": "obesity|GLP-1|incretin|amylin|weight (?:loss|management)"
+  },
+  {
+   "name": "遺伝子編集・遺伝子治療",
+   "note": "遺伝子を書き換える・補う治療の開発会社",
+   "match": "gene[- ](?:edit|therap)|CRISPR|base editing|genome"
+  },
+  {
+   "name": "がん検査・遺伝子解析",
+   "note": "血液や遺伝子からがんなどを調べる会社と、その装置",
+   "match": "liquid biops|genomic|sequencing|molecular diagnostic|early detection|precision oncology"
+  },
+  {
+   "name": "手術ロボット・低侵襲医療",
+   "note": "ロボット手術や、体への負担が小さい治療機器",
+   "match": "robotic[- ]assisted|surgical robot|minimally invasive|electrophysiolog|catheter"
+  },
+  {
+   "name": "半導体製造装置・検査",
+   "note": "ウエハーの加工・検査に使う装置と部材",
+   "match": "wafer|deposition|\\betch|metrology|lithograph|semiconductor (?:equipment|manufacturing|capital|test)"
+  },
+  {
+   "name": "先端パッケージ・基板",
+   "note": "チップを重ねる・つなぐ技術と基板",
+   "match": "advanced packag|packaging (?:and test|solutions|technolog)|substrate|interposer|printed circuit board|wafer[- ]level"
+  },
+  {
+   "name": "AIサーバー・受託製造",
+   "note": "AIサーバーの組み立て、筐体、ラック",
+   "match": "electronics? manufacturing services|server|rack[- ]|contract manufactur|data cent[^.]{0,40}(?:equipment|hardware)"
+  },
+  {
+   "name": "AI半導体",
+   "note": "AIの計算に使う半導体と設計",
+   "match": "(?:AI|artificial intelligence)[^.]{0,60}(?:chip|accelerat|processor|semiconductor|silicon)|graphics processing|ASIC|custom silicon"
+  },
+  {
+   "name": "AIエージェント・業務ソフト",
+   "note": "AIで仕事を自動化する業務ソフト",
+   "match": "agentic|AI agent|AI[- ]powered|workflow automation|generative AI|conversational"
+  },
+  {
+   "name": "広告テック",
+   "note": "ネット広告の配信・計測",
+   "match": "advertis[^.]{0,60}(?:platform|technolog|software|programmatic)|programmatic|demand[- ]side|connected TV|ad (?:tech|exchange|server)"
+  },
+  {
+   "name": "独立系発電・AI電力",
+   "note": "データセンター向けにも電気を売る発電会社",
+   "match": "independent power|power generation (?:facilit|capacity|assets|fleet)|wholesale (?:power|electric)|megawatt|nuclear (?:generation|power plant)"
+  },
+  {
+   "name": "天然ガス・LNG",
+   "note": "天然ガスの生産・液化・輸送",
+   "match": "\\bLNG\\b|liquefied natural gas|natural gas (?:pipeline|gathering|producer|liquefaction|transmission)|Marcellus|Haynesville|Appalachian"
+  },
+  {
+   "name": "石油サービス・掘削",
+   "note": "掘削・海洋設備・水圧破砕",
+   "match": "drilling (?:service|rig|contract)|offshore|subsea|hydraulic fracturing|well (?:completion|service|construction)|oilfield"
+  },
+  {
+   "name": "石油精製",
+   "note": "原油からガソリンなどを作る会社",
+   "match": "refiner(?:y|ies)|refining|refined (?:petroleum )?product"
+  },
+  {
+   "name": "太陽光・再エネ",
+   "note": "太陽光パネル・架台・再エネ発電",
+   "match": "solar|photovoltaic|renewable energy|wind (?:power|energy|farm)"
+  },
+  {
+   "name": "蓄電池・エネルギー貯蔵",
+   "note": "蓄電池と、その材料・システム",
+   "match": "energy storage|batter(?:y|ies)|lithium[- ]ion"
+  },
+  {
+   "name": "水素・燃料電池",
+   "note": "水素の製造と燃料電池",
+   "match": "hydrogen|fuel cell|electrolyz"
+  },
+  {
+   "name": "EV・充電",
+   "note": "電気自動車と充電設備",
+   "match": "electric vehicle|\\bEVs?\\b|charging (?:station|infrastructure|network)"
+  },
+  {
+   "name": "金鉱・貴金属",
+   "note": "金・銀の鉱山とロイヤルティ",
+   "match": "\\bgold\\b|\\bsilver\\b|precious metal|dor[eé]"
+  },
+  {
+   "name": "銅・非鉄",
+   "note": "銅・アルミなどの鉱山と加工",
+   "match": "copper (?:concentrate|cathode|min|rod|ore|tube|project|deposit)|bauxite|\\balumina\\b|alumin(?:um|ium) (?:product|rolled|smelt|extru|ingot|billet|alloy)|primary alumin|molybdenum|\\bzinc\\b"
+  },
+  {
+   "name": "鉄鋼・スクラップ",
+   "note": "鉄鋼の生産・加工・再生",
+   "match": "\\bsteel\\b|ferrous|iron ore|scrap metal"
+  },
+  {
+   "name": "住宅建設・住宅関連",
+   "note": "家を建てる会社と建材",
+   "match": "homebuild|single[- ]family (?:home|attached|detached)|building (?:material|product)|roofing|residential construction"
+  },
+  {
+   "name": "トラック・物流",
+   "note": "貨物輸送と物流の仲介",
+   "match": "truckload|freight|logistics|intermodal|less[- ]than[- ]truckload"
+  },
+  {
+   "name": "旅行・クルーズ・ホテル",
+   "note": "旅行予約、クルーズ、ホテル、航空",
+   "match": "cruise|hotel|resort|travel (?:service|agenc|platform|compan)|airline|vacation"
+  },
+  {
+   "name": "オンライン賭博・カジノ",
+   "note": "スポーツ賭博とカジノ",
+   "match": "sports? betting|iGaming|casino|wagering|online gaming"
+  },
+  {
+   "name": "ゲーム",
+   "note": "ゲームの開発・配信基盤",
+   "match": "video game|interactive entertainment|game (?:develop|engine|publish)|mobile game"
+  },
+  {
+   "name": "防衛エレクトロニクス",
+   "note": "レーダー・電子戦・指揮通信",
+   "match": "electronic warfare|radar|command and control|\\bC4ISR\\b|surveillance and reconnaissance|missile|munition"
+  },
+  {
+   "name": "造船・海軍",
+   "note": "軍艦・潜水艦と部品",
+   "match": "shipbuild|submarine|naval|\\bNavy\\b"
+  },
+  {
+   "name": "民間融資・代替資産運用",
+   "note": "未公開企業への融資と、それを運用する会社",
+   "match": "private credit|alternative asset|direct lending|private equity|senior secured|alternative investment"
+  },
+  {
+   "name": "取引所・金融データ",
+   "note": "取引所、指数、金融データ",
+   "match": "exchange (?:operator|traded|group)|securities exchange|market data|clearing|index(?:es)? (?:provider|licens)|ratings"
+  },
+  {
+   "name": "決済・フィンテック",
+   "note": "カード決済・送金・加盟店向け端末",
+   "match": "payment (?:processing|solution|platform|network|technolog)|merchant acquir|digital payment|point[- ]of[- ]sale|remittance"
+  },
+  {
+   "name": "水・環境インフラ",
+   "note": "水処理・上下水道・廃棄物",
+   "match": "wastewater|water (?:treatment|infrastructure|utility|technolog)|waste (?:collection|management)|environmental services"
+  },
+  {
+   "name": "農業・肥料",
+   "note": "肥料・種子・農業機械・穀物",
+   "match": "fertilizer|crop|agricultur|potash|seed"
+  },
+  {
+   "name": "動画配信・メディア",
+   "note": "動画配信、テレビ、音楽",
+   "match": "streaming (?:service|platform|entertain|media)|television|broadcast|music"
+  },
+  {
+   "name": "消費者向けネット",
+   "note": "ネット通販・配達・マッチングなど",
+   "match": "online marketplace|e-commerce|food delivery|ridesharing|dating|social media|two[- ]sided"
+  },
+  {
+   "name": "通信インフラ・光回線",
+   "note": "鉄塔・光回線・通信網",
+   "match": "fiber (?:network|broadband|infrastructure)|wireless (?:tower|infrastructure|communication)|broadband"
+  },
+  {
+   "name": "在宅医療・医療サービス",
+   "note": "在宅・外来の医療サービスと病院",
+   "match": "home health|hospice|ambulatory|behavioral health|dialysis|acute care|skilled nursing"
+  }
+ ]
+}
