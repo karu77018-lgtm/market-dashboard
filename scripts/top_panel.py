@@ -60,13 +60,19 @@ def action(rec: dict, prev: dict | None, pct: int, entry: dict | None = None) ->
     return kind, tq, st
 
 
-def note(rec: dict, kind: str, pct: int, entry: dict | None) -> str:
+def note(rec: dict, kind: str, pct: int, entry: dict | None, tq_same: bool = False) -> str:
     """The small line under the action: what would make us move, or what the percentage is a share of."""
     if kind == "hold" and not float(rec.get("target") or 0):
         waits = (["針12.5%超え"] if rec.get("ens_avg") is not None and pct else []) + (
             ["QQQ 200日線超え"] if entry and not entry["on"] else [])
         return "次の目安：" + "・".join(waits) if waits else ""
-    return "TQQQは個別株以外のお金に対する割合" if pct and float(rec.get("target") or 0) else ""
+    if not (pct and float(rec.get("target") or 0)):
+        return ""
+    base = "TQQQは個別株以外のお金に対する割合"
+    if tq_same:   # the share did not change: only a drift of DRIFT_BAND of total assets is traded
+        from swing_allocation import DRIFT_BAND
+        base += f"。目標とのずれが総資産の{DRIFT_BAND * 100:.0f}%未満なら動かさない"
+    return base
 
 
 def action_html(kind: str, tq: str, st: str, note: str = "") -> str:

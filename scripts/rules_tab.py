@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from swing_allocation import (ER_DAYS, EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
+from swing_allocation import (DRIFT_BAND, ER_DAYS, EFFECTIVE_DATE, INITIAL_LABEL, MAX_NAMES, RULE_ID, SIZE_LABEL, WEIGHT_BASE, WEIGHT_NEAR_HIGH,
                               SLEEVE_NEAR_HIGH, SLEEVE_NORMAL, SLEEVE_WEAK, STOCK_CAP_LABEL, STOCK_CAP_NOW_LABEL)
 
 # Re-export the adopted version for rule-dependent cards and publication checks.
@@ -330,6 +330,9 @@ def _tqqq_section() -> str:
                        "緊急モード・過熱・HY上限・大底フル・1日25%の増やし方も通りごとに判定（2026年12月15日の判定から）。カードの状態表示と大底フル中の枠100%は真ん中のルールで決める"],
         ["TQQQ以外", "<b>現金</b>（金・短期国債は使わない。2026年10月18日に変更）"],
         ["執行", "QQQの終値で判定→翌営業日にTQQQを売買（楽天証券）。サイト上部のカードに今日の目標"],
+        ["ずれの直し方", f"目標の比率が変わった日は翌営業日の寄りで合わせる。<b>目標が同じ間は、持っているTQQQと目標の差が総資産の{DRIFT_BAND * 100:.0f}%以上になった時だけ直す</b>（2026年12月30日の判定から）。"
+                       "個別株を買うお金が足りない時は、これまでどおりTQQQを売って回す。手数料込み（楽天の現物0.495%・上限22ドル、元手500万円）の検証では、"
+                       "毎日合わせると年117回の注文が57回に減り、年率71.2%→72.4%・最大DD−32.3%→−31.9%（税引き前）。5〜30%のどれでも71.5%以上で、差は小さい。成績タブのモデルは毎日合わせる計算のまま（手数料なし）"],
     ])
     perf = _table(["期間", "年率", "最大DD"], [[p, f"{c}%", f"{_n(d)}%"] for p, c, d in TQQQ_ALONE], num_cols=(1, 2))
     robust = _table(["期間", "今のルール", "10/18のルール"],

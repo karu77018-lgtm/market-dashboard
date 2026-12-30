@@ -795,7 +795,7 @@ def card_html(day: str | None, rec: dict | None, sleeve_pct: int | None = None, 
         act = top_panel.action_html("hold", "前日の比率のまま", "", "入力がそろうまで動かさない")
     else:
         todo = top_panel.action(rec, prev, pct, entry)
-        act = top_panel.action_html(*todo, top_panel.note(rec, todo[0], pct, entry))
+        act = top_panel.action_html(*todo, top_panel.note(rec, todo[0], pct, entry, todo[1].endswith("のまま")))
     surge = surge_html(surge_state(holdings))
     surge_on = 'data-surge="on"' in surge
     explain = (how + ("" if surge_on else surge)

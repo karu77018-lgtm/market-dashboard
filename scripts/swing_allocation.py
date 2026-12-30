@@ -69,6 +69,13 @@ ADD_MAX_VC = 0.90
 # report opened 8%+ under its entry on the report 6-13% of the time, 2-4% when bought 8+ sessions before.
 ER_FROM = "2026-12-28"
 ER_DAYS = 7
+# 2026-12-30 (execution only; publications from DRIFT_FROM on): while the published TQQQ share is unchanged, the
+# real account trades TQQQ only when it is DRIFT_BAND or more of total assets away from the target.  A changed
+# share is traded at the next open as before.  research/fees-2026-12 (Rakuten fees, 5m yen, 2015-01..2026-12-29):
+# aligning every day 71.2% / -32.3%, 117 orders a year -> 72.4% / -31.9%, 57 orders; better in both halves.
+# The forward model (no fees) keeps aligning every day: without fees the two differ by 0.8 points a year.
+DRIFT_FROM = "2026-12-30"
+DRIFT_BAND = 0.10
 SLEEVE_NORMAL = 0    # 2026-10-30: idle money stays cash while breakout health is 好調
 SLEEVE_V6 = 60       # publications 2026-10-13 .. 2026-10-28
 SLEEVE_V7 = 50       # publication 2026-10-29
