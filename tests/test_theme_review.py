@@ -116,3 +116,14 @@ def test_dictionary_is_sound():
     d = json.loads((ROOT / tr.DICT).read_text(encoding="utf-8"))["themes"]
     names = {x["name"] for x in d} | {x["name"] for x in json.loads((ROOT / ct.DEFS).read_text(encoding="utf-8"))["themes"]}
     assert len(names) == len(d) + 22 and all(x["note"] and re.compile(x["match"]) for x in d)
+
+
+def test_words_are_renewed_after_a_dictionary_edit(tmp_path, monkeypatch):
+    (tmp_path / "seed").mkdir()
+    (tmp_path / ct.DEFS).write_text(json.dumps({"themes": THEMES}), encoding="utf-8")
+    monkeypatch.setattr(tr.refresh_words, "__defaults__", (words, tr.REFRESH))
+    for match in ("bank", "bank|other"):
+        (tmp_path / tr.DICT).write_text(json.dumps({"themes": [{"name": "辞書", "note": "n", "match": match}]}), encoding="utf-8")
+        assert tr.cover_words(frame(), tmp_path, "2026-12-23") == 1.0
+    rows = json.loads((tmp_path / tr.WORDS).read_text(encoding="utf-8"))["rows"]
+    assert rows["T20"]["hits"] == {"辞書": 1} and rows["T8"]["hits"] == {"塊": 2}

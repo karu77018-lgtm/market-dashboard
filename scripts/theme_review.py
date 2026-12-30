@@ -330,6 +330,26 @@ def published_frame(root: Path) -> pd.DataFrame:
     return frame
 
 
+def cover_words(frame: pd.DataFrame, root: Path, session: str, limit: int = REFRESH, rounds: int = 5) -> float:
+    """After a dictionary edit: renew the word counts in rounds (saved each time); returns the covered share."""
+    from cross_themes import DEFS
+    c, v = (frame.pivot_table(index="date", columns="ticker", values=k, aggfunc="last").sort_index() for k in ("close", "volume"))
+    dv, last = (c * v).tail(50).mean(), c.iloc[-1]
+    liquid = sorted(t for t in c.columns if dv[t] >= MIN_DV and last[t] >= MIN_PRICE)
+    themes, share = _read(root / DEFS)["themes"], 0.0
+    every = themes + [d for d in _read(root / DICT)["themes"] if d["name"] not in {x["name"] for x in themes}]
+    for k in range(rounds):
+        words = refresh_words(_read(root / WORDS), liquid, set(), every, session, limit=limit)
+        (root / WORDS).write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+        share = sum((words["rows"].get(t) or {}).get("key") == words["key"] for t in liquid) / len(liquid)
+        print(f"words round {k + 1}: {share:.0%} of {len(liquid)}", flush=True)
+        if share >= .98:
+            break
+        if k + 1 < rounds:
+            time.sleep(60)
+    return share
+
+
 def main() -> int:
     import argparse
     import sys
@@ -339,9 +359,12 @@ def main() -> int:
     ap.add_argument("--root", default=".")
     ap.add_argument("--rebuild", action="store_true", help="forget the current overlay and start again")
     ap.add_argument("--limit", type=int, default=REFRESH, help="business descriptions to renew at most (0 = stored only)")
+    ap.add_argument("--words", action="store_true", help="after a dictionary edit: only renew the word counts")
     a = ap.parse_args()
     root = Path(a.root)
     session = json.loads((root / "latest-manifest.json").read_text(encoding="utf-8"))["session_date"]
+    if a.words:
+        return 0 if cover_words(published_frame(root), root, session, a.limit) >= COVER else 1
     member = next((p for p in (root / "data/theme_membership.json", *sorted((root / "seed").glob("theme_membership_*.json"))) if p.is_file()), None)
     if member is None:
         print("theme membership not found (tar -xJf bootstrap/recovery-assets.tar.xz)")
