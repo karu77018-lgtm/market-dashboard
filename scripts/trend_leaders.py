@@ -19,6 +19,9 @@ Shown:
   * the strongest passers split into 新高値型 (close >= 80% of the all-time high) and
     戻り型 (a rebound from a deep fall: the 12-month RS is mostly the low base), with
     a mark when earnings are within 14 days;
+  * 特に見る上位 (always visible): market passers that are 新高値型 and within 10% of the
+    52-week high, by RS.  A display filter, not a tested edge;
+  * every market passer, folded, by sector and RS;
   * the breakout health gauge, because passing the template is a watch-list
     condition, not an entry signal.
 The S&P 500 membership, next earnings date and all-time high come from one
@@ -50,6 +53,7 @@ MIN_SECTOR = 15
 NEW_HIGH_TYPE = 0.80
 EARNINGS_DAYS = 14
 LEADERS = 10
+PICKS, PICK_NEAR = 10, -0.10     # 特に見る上位: how many, and how far below the 52-week high at most
 SPARK_DAYS = 252
 NUMS = "①②③④⑤⑥⑦⑧⑨⑩"
 
@@ -194,6 +198,10 @@ def compute(frame: pd.DataFrame, det: dict, session: str, tv: dict | None = None
         if key == "mkt" and sp_set:
             cand = cand[[x not in sp_set for x in cand.index]]
         out["leaders"][key] = [leader(tk, float(r)) for tk, r in cand.head(LEADERS).items()]
+    ranked = m["rs"][m["ok"][m["ok"]].index].sort_values(ascending=False)
+    out["all"] = [{**leader(tk, float(r)), "sp": tk in sp_set} for tk, r in ranked.items()]
+    near = [r for r in out["all"] if r["kind"] == "新高値型" and r["from_hi52"] >= PICK_NEAR]
+    out["picks"], out["picks_n"] = near[:PICKS], len(near)
     return out
 
 
@@ -247,6 +255,26 @@ def _leader_rows(rows: list[dict], shown: int = 6) -> str:
                                    if rest else "")
 
 
+def _all_rows(rows: list[dict]) -> str:
+    """Every market passer: one fold per sector (most passers first), RS order inside."""
+    e = html.escape
+    by: dict[str, list[dict]] = {}
+    for r in rows:
+        by.setdefault(r["sec"], []).append(r)
+    out = []
+    for sec, rs in sorted(by.items(), key=lambda kv: (kv[0] == "その他", -len(kv[1]), kv[0])):
+        body = "".join(
+            f'<div class="tt-ar" data-tkone="{e(r["t"])}"><b>{e(r["t"])}</b><span>{r["rs"]}</span>'
+            f'<span>{_pct(r["from_hi52"], True)}</span><span class="{"n" if r["kind"] == "新高値型" else "r"}">{r["kind"]}</span>'
+            f'<span>{"S&amp;P" if r.get("sp") else ""}</span>'
+            f'<span class="d">{"決算%d日" % r["earn_days"] if r["earn_days"] is not None and r["earn_days"] <= EARNINGS_DAYS else ""}</span></div>'
+            for r in rs)
+        out.append(f'<details class="tt-more tt-as"><summary>{e(_short(sec))}（{len(rs)}）</summary>'
+                   '<div class="tt-ar tt-ah"><span>銘柄</span><span>RS</span><span>52週高値</span><span>型</span><span></span><span></span></div>'
+                   f'{body}</details>')
+    return "".join(out)
+
+
 def card_html(res: dict, health: dict | None = None) -> str:
     e = html.escape
     td = res["today"]
@@ -290,6 +318,12 @@ def card_html(res: dict, health: dict | None = None) -> str:
     sp_block = (f'<div class="tt-h3">S&amp;P500のRS上位（S&amp;P500内の順位）</div>{_leader_rows(res["leaders"]["sp"])}'
                 if "sp" in res["leaders"] else "")
     mkt_title = "S&amp;P500外のRS上位（流動性のある全市場の順位）" if "sp" in res["leaders"] else "RS上位（流動性のある全市場の順位）"
+    picks = (f'<div class="tt-h3">特に見る上位<span class="tt-key">新高値型・52週高値から−10%以内 {res["picks_n"]}銘柄のRS上位</span></div>'
+             f'{_leader_rows(res["picks"], PICKS)}')
+    everyone = (f'<details class="tt-more tt-all"><summary>通過銘柄すべて（全市場 {len(res["all"])}）</summary>'
+                f'{_all_rows(res["all"])}</details>')
+    by_group = ('<details class="tt-more tt-grp"><summary>RS上位10（戻り型も含む）</summary>'
+                f'{sp_block}<div class="tt-h3">{mkt_title}</div>{_leader_rows(res["leaders"]["mkt"])}</details>')
     hd = td["sp"] if "sp" in td else td["mkt"]
     hd_label = "S&amp;P500通過" if "sp" in td else "全市場通過"
     return (
@@ -305,6 +339,8 @@ def card_html(res: dict, health: dict | None = None) -> str:
         '<b>新高値型</b>＝最高値の80%以上にいる本物の先導株。<b>戻り型</b>＝大きく下げた後の戻りでRSが高く出ている銘柄で、'
         '12か月の騰落率が低い出発点に引っ張られている。オニール流の先導株は新高値型。'
         '8条件は監視リストに入れる条件で、買いの合図ではない。決算14日以内は印付き。'
+        '<b>特に見る上位</b>は、全市場の通過銘柄から新高値型で52週高値から−10%以内だけを残し、RS順に10銘柄並べたもの。'
+        '見る順番の目安で、この絞り込みの成績は検証していない。'
         '推移の線は今のユニバースで過去を計算し直した参考値（その後に消えた銘柄は入らない）。'
         '日々の値は track-record/trend-template.json に記録。売買指示ではない。'
         '</div></details>'
@@ -313,7 +349,7 @@ def card_html(res: dict, health: dict | None = None) -> str:
         f'{"<i class=k2></i>S&amp;P500" if "sp" in res["series"] else ""}</span></div>{_spark(res["series"])}'
         f'<div class="tt-h3">業種別の通過率（全市場平均 {res["overall"] * 100:.0f}%）</div>'
         f'<div class="tt-secs">{sectors}</div>'
-        f'{gauge}{sp_block}<div class="tt-h3">{mkt_title}</div>{_leader_rows(res["leaders"]["mkt"])}'
+        f'{picks}{everyone}{by_group}{gauge}'
         '</div>')
 
 
@@ -346,6 +382,11 @@ STYLE = """
 #mc57-trend-leaders .tt-new{background:#23824d}#mc57-trend-leaders .tt-reb{background:#8a7b3c}
 #mc57-trend-leaders .tt-earn{background:#b5523f}
 #mc57-trend-leaders .tt-m{flex-basis:100%;color:#6b6858;font-size:11px;overflow-wrap:anywhere}
+#mc57-trend-leaders .tt-all>summary,#mc57-trend-leaders .tt-grp>summary{font-size:12.5px;font-weight:700;padding:7px 0;border-top:1px solid #e1dfd6;margin:0}
+#mc57-trend-leaders .tt-as{padding-left:8px}#mc57-trend-leaders .tt-as>summary{font-size:12px;padding:5px 0;margin:0}
+#mc57-trend-leaders .tt-ar{display:grid;grid-template-columns:4.4em 2.2em 4.6em 4.6em 2.6em minmax(0,1fr);gap:4px;align-items:center;border-top:1px solid #e1dfd6;padding:6px 2px;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+#mc57-trend-leaders .tt-ar span{font-size:11.5px;color:#3f3d35;white-space:nowrap}#mc57-trend-leaders .tt-ar .n{color:#23824d}#mc57-trend-leaders .tt-ar .r{color:#8a7b3c}#mc57-trend-leaders .tt-ar .d{color:#b5523f}
+#mc57-trend-leaders .tt-ah{cursor:default;border-top:0}#mc57-trend-leaders .tt-ah span{color:#8a8778;font-size:10.5px}
 #mc57-trend-leaders .tt-gauge{background:#f6f5f1;border-radius:8px;padding:6px 8px;margin:10px 0 2px;font-size:11.5px;color:#4d4a40}
 #mc57-trend-leaders .tt-gauge b{margin-left:6px}
 #mc57-trend-leaders .tt-empty{font-size:12px;color:#6b6858;padding:4px 2px}
@@ -386,7 +427,10 @@ def apply(text: str, res: dict | None, health: dict | None = None) -> str:
     if res is None:
         return text
     card = card_html(res, health)
-    if "mc57-trend-leaders-style" not in text:
+    old_style = re.search(r'\n?<style\b[^>]*id="mc57-trend-leaders-style"[^>]*>.*?</style>', text, re.S)
+    if old_style:                # keep a published page's style in step with the card
+        text = text[:old_style.start()] + STYLE + text[old_style.end():]
+    else:
         text = text.replace("</head>", STYLE + "</head>", 1)
     old = _find_div(text, CARD_ID)
     if old >= 0:

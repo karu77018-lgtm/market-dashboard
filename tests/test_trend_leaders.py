@@ -106,3 +106,24 @@ def test_short_history_returns_none_and_ledger_records(tmp_path):
     tl.save_ledger(led, tmp_path)
     day = tl.load_ledger(tmp_path)["days"][res["session"]]
     assert day["mkt"] == [3, 8] and day["top"]["mkt"] == ["UP6", "UP5", "UP4"]
+
+
+def test_picks_stay_visible_and_every_passer_is_folded():
+    f = frame()
+    day = f["date"].max()
+    tv = {"sp500": {"UP4"}, "info": {"UP6": {"earn": None, "ath": 10_000.0}}}   # UP6: far below its ATH = 戻り型
+    res = tl.compute(f, DET, str(day.date()), tv)
+    assert [r["t"] for r in res["all"]] == ["UP6", "UP5", "UP4"]
+    assert len(res["all"]) == res["today"]["mkt"]["pass"]
+    assert [r["t"] for r in res["picks"]] == ["UP5", "UP4"] and res["picks_n"] == 2
+    page = tl.card_html(res)
+    a, b = page.index("特に見る上位<span"), page.index('<details class="tt-more tt-all">')
+    assert a < b and 'data-tkone="UP5"' in page[a:b] and "<details" not in page[a:b]
+    assert page[b:page.index("tt-more tt-grp")].count('class="tt-ar" data-tkone') == 3
+
+
+def test_published_style_is_refreshed():
+    old = PAGE.replace("</head>", '<style id="mc57-trend-leaders-style">old</style></head>')
+    out = tl.apply(old, result())
+    assert "tt-ar" in out[:out.index("</head>")] and ">old<" not in out
+    assert tl.apply(out, result()) == out
