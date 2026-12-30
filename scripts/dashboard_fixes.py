@@ -153,6 +153,11 @@ def apply(text: str, root: Path) -> str:
         text = cross_themes.rerender(text, root)
     except Exception as exc:
         print(f"cross themes skipped: {exc!r}", flush=True)
+    try:  # 検索 tab: static page part, rows come from chart-data/finder.json (display only)
+        import stock_finder
+        text = stock_finder.rerender(text, root)
+    except Exception as exc:
+        print(f"finder skipped: {exc!r}", flush=True)
     try:  # notice when an added card missed the latest close
         import display_health
         text = display_health.apply(text, root)

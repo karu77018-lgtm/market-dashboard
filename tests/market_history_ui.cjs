@@ -23,7 +23,8 @@ async function verify(page,width){
   const hasNarr=await page.locator('nav a[href="#t-narr"]').count();
   const hasBlue=await page.locator('nav a[href="#t-blue"]').count();
   const hasStage=await page.locator('nav a[href="#t-stage"]').count();
-  assert.equal(await tabs.count(),13+hasNarr+hasBlue+hasStage,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
+  const hasFind=await page.locator('nav a[href="#t-find"]').count();
+  assert.equal(await tabs.count(),13+hasNarr+hasBlue+hasStage+hasFind,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
   if(hasBlue) assert.equal(await page.locator('#t-blue #bm-heat').count(),1,'theme map card on the 青の地図 tab');
   if(hasStage){
     await page.locator('nav a[href="#t-stage"]').click();
@@ -40,6 +41,19 @@ async function verify(page,width){
       await b.click();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'stage lists fit the width '+width);
     }
+  }
+  if(hasFind){
+    await page.locator('nav a[href="#t-find"]').click();
+    await page.waitForFunction(()=>/対象/.test(document.getElementById('fd-n').textContent));
+    await page.locator('#t-find [data-p="pull"]').click();
+    const many=+(await page.locator('#fd-n b').textContent());
+    await page.locator('#t-find .fd-e>summary').click();
+    await page.locator('#t-find select[data-k="dv"]').selectOption('5');
+    assert(+(await page.locator('#fd-n b').textContent())<=many,'another condition never adds stocks');
+    await page.locator('#fd-t').fill('panw');await page.locator('#fd-go').click();
+    assert.equal(await page.locator('#fd-c li').count(),10,'one-name check lists its ten points');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'finder fits the width '+width);
+    await page.locator('#t-find [data-p="line"]').click();
   }
   if(hasNarr) assert.equal(await page.locator('#t-narr #nv-stage-us').count(),1,'narrative ledger card on the Narrative tab');
   assert.match(await page.locator('#rules-card').textContent(), /最大6銘柄/);

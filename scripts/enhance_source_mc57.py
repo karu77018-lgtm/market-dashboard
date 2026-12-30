@@ -492,6 +492,11 @@ def main() -> int:
         text = narrative_tab.run(text, html_path.resolve().parent, args.session)
     except Exception as exc:
         print(f"narrative tab skipped: {exc!r}", flush=True)
+    try:  # 検索 tab: every stock's conditions for the filter and the one-name check (display only; after 横断テーマ)
+        import stock_finder
+        text = stock_finder.run(text, frame, html_path.resolve().parent, args.session)
+    except Exception as exc:
+        print(f"finder skipped: {exc!r}", flush=True)
     try:  # notice when an added card missed this close
         import display_health
         text = display_health.apply(text, html_path.resolve().parent)

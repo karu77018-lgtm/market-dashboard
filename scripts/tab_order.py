@@ -10,7 +10,7 @@ import re
 
 ORDER = ("t-market", "t-alloc",                                         # 今日の判断
          "t-rotation", "t-themes", "t-blue", "t-rs", "t-stage",         # 資金の流れ（広い → 狭い）
-         "t-today", "t-movers", "t-jev",                                # 銘柄を探す
+         "t-find", "t-today", "t-movers", "t-jev",                                # 銘柄を探す
          "t-narr", "t-weekly", "t-record",                              # 背景と振り返り
          "t-post1", "t-rules")                                          # 発信とルール
 LAST = "t-port"                                                         # アーカイブ
