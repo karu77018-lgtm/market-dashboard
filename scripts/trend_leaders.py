@@ -22,6 +22,8 @@ Shown:
   * 特に見る上位 (always visible): market passers that are 新高値型 and within 10% of the
     52-week high, by RS.  A display filter, not a tested edge;
   * every market passer, folded, by sector and RS;
+  * 個別株の追い風 (2026-12-31): where today's market pass rate sits inside the last three
+    years.  A reading aid for "single stocks or the index", never an input to the rules;
   * the breakout health gauge, because passing the template is a watch-list
     condition, not an entry signal.
 The S&P 500 membership, next earnings date and all-time high come from one
@@ -55,6 +57,13 @@ EARNINGS_DAYS = 14
 LEADERS = 10
 PICKS, PICK_NEAR = 10, -0.10     # 特に見る上位: how many, and how far below the 52-week high at most
 SPARK_DAYS = 252
+# 個別株の追い風: pass rate against its own last three years.  Study of 2026-12-31 (local, today's listings, so stock
+# returns read a little high): leaders = template + top 10% RS + top 5% dollar volume, equal weight, bought the next
+# day and held 20 sessions; share of days they beat QQQ / the TQQQ-rule sleeve, by third of the pass rate.
+WIND_SEED = Path("seed") / "leader-share-history.json"
+WIND_DAYS, WIND_MIN = 756, 252
+WIND = {"強い": ("上位1/3", 59, 56, "#23824d"), "普通": ("真ん中", 50, 43, "#8a7b3c"), "弱い": ("下位1/3", 42, 45, "#b5523f")}
+WIND_SLEEVE = (50, 48)           # 強い days: share that beat the TQQQ-rule sleeve, 2001-14 / 2015-26
 NUMS = "①②③④⑤⑥⑦⑧⑨⑩"
 
 
@@ -205,7 +214,43 @@ def compute(frame: pd.DataFrame, det: dict, session: str, tv: dict | None = None
     return out
 
 
+def wind(root: Path, res: dict) -> dict | None:
+    """Rank of today's market pass rate inside the last three years (seed history + ledger + today)."""
+    try:
+        days = dict(json.loads((root / WIND_SEED).read_text(encoding="utf-8"))["days"])
+    except (OSError, ValueError, KeyError):
+        days = {}
+    days.update({d: v["mkt"] for d, v in load_ledger(root).get("days", {}).items() if v.get("mkt")})
+    m, day = res["today"]["mkt"], res["session"]
+    days[day] = [m["pass"], m["n"]]
+    vals = [days[d][0] / days[d][1] for d in sorted(days) if d <= day and days[d][1]][-WIND_DAYS:]
+    if len(vals) < WIND_MIN or not m["n"]:
+        return None
+    s, now = pd.Series(vals), vals[-1]
+    rank = float((s <= now).mean())
+    return {"share": now, "rank": rank, "lo": float(s.quantile(1 / 3)), "hi": float(s.quantile(2 / 3)),
+            "state": "強い" if rank > 2 / 3 else ("弱い" if rank <= 1 / 3 else "普通"), "years": len(vals) / 252}
+
+
 # ----------------------------------------------------------------------------- render
+def _wind_html(w: dict | None) -> str:
+    if not w:
+        return ""
+    color = WIND[w["state"]][3]
+    span = "過去3年" if w["years"] >= 2.9 else f'過去{w["years"]:.1f}年'
+    place = f'上から{max(1, round(100 - w["rank"] * 100))}%' if w["rank"] > 0.5 else f'下から{max(1, round(w["rank"] * 100))}%'
+    rows = "".join(f'<tr{" class=" + chr(34) + "now" + chr(34) if k == w["state"] else ""}><td>{k}（{lab}）</td><td>{a}%</td><td>{b}%</td></tr>'
+                   for k, (lab, a, b, _) in WIND.items())
+    return (f'<div class="tt-wind" id="tt-wind"><span>個別株の追い風</span><b style="color:{color}">{w["state"]}</b>'
+            f'<div>先導株の割合 {w["share"] * 100:.1f}%＝{span}で{place}（{w["hi"] * 100:.0f}%超で強い、{w["lo"] * 100:.0f}%以下で弱い）</div>'
+            '<details class="tt-more"><summary>過去の成績と使い方</summary>'
+            f'<table><tr><th>先導株の割合</th><th>2001〜14年</th><th>2015〜26年</th></tr>{rows}</table>'
+            '<p>主力の先導株（売買代金の上位5%・RS上位10%）を翌日から20営業日持って、QQQに勝った割合。'
+            'QQQとの差は、強い時と弱い時で平均2ptほどの違いと小さく、「普通」と「弱い」の順は時期で入れ替わる。今ある銘柄だけの計算なので個別株は少し良く出る。</p>'
+            f'<p><b>裁量で個別株かQQQかを迷った時の目安。売買ルールは変えない。</b>強い日でもTQQQルール枠に勝った割合は{WIND_SLEEVE[0]}%・{WIND_SLEEVE[1]}%。'
+            '先導株やブレイクの数で資金配分を変える216通りも試したが、両方の時代で年率が上がったものは0。</p></details></div>')
+
+
 def _pct(v: float | None, sign: bool = False) -> str:
     if v is None or v != v:
         return "—"
@@ -275,7 +320,7 @@ def _all_rows(rows: list[dict]) -> str:
     return "".join(out)
 
 
-def card_html(res: dict, health: dict | None = None) -> str:
+def card_html(res: dict, health: dict | None = None, breeze: dict | None = None) -> str:
     e = html.escape
     td = res["today"]
 
@@ -345,6 +390,7 @@ def card_html(res: dict, health: dict | None = None) -> str:
         '日々の値は track-record/trend-template.json に記録。売買指示ではない。'
         '</div></details>'
         f'<div class="tt-tiles">{tile("sp", "S&amp;P500")}{tile("mkt", "全市場（流動性あり）")}</div>'
+        f'{_wind_html(breeze)}'
         f'<div class="tt-h3">通過率の推移（1年）<span class="tt-key"><i class="k1"></i>全市場'
         f'{"<i class=k2></i>S&amp;P500" if "sp" in res["series"] else ""}</span></div>{_spark(res["series"])}'
         f'<div class="tt-h3">業種別の通過率（全市場平均 {res["overall"] * 100:.0f}%）</div>'
@@ -360,6 +406,12 @@ STYLE = """
 #mc57-trend-leaders .tt-tile b{display:block;font-size:18px;color:#1c1b19;font-variant-numeric:tabular-nums}
 #mc57-trend-leaders .tt-tile b small{font-size:12px;color:#6b6858;font-weight:400}
 #mc57-trend-leaders .tt-tile i{font-style:normal}
+#mc57-trend-leaders .tt-wind{background:#f6f5f1;border-radius:8px;padding:7px 8px;margin:6px 0;font-size:11.5px;color:#4d4a40;line-height:1.5}
+#mc57-trend-leaders .tt-wind>span{font-size:12.5px;font-weight:700}#mc57-trend-leaders .tt-wind>b{font-size:17px;margin-left:8px}
+#mc57-trend-leaders .tt-wind table{width:100%;border-collapse:collapse;margin:4px 0;font-variant-numeric:tabular-nums}
+#mc57-trend-leaders .tt-wind td,#mc57-trend-leaders .tt-wind th{border-top:1px solid #e1dfd6;padding:4px 2px;text-align:right;font-weight:400}
+#mc57-trend-leaders .tt-wind td:first-child,#mc57-trend-leaders .tt-wind th:first-child{text-align:left}
+#mc57-trend-leaders .tt-wind tr.now td{font-weight:700}#mc57-trend-leaders .tt-wind p{margin:4px 0}
 #mc57-trend-leaders .tt-h3{font-size:12.5px;font-weight:700;margin:10px 0 4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #mc57-trend-leaders .tt-key{font-weight:400;color:#6b6858;font-size:11px}
 #mc57-trend-leaders .tt-key i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 8px;vertical-align:middle}
@@ -422,11 +474,11 @@ def _renumber_themes(text: str) -> str:
     return text[:a] + seg + text[b:]
 
 
-def apply(text: str, res: dict | None, health: dict | None = None) -> str:
+def apply(text: str, res: dict | None, health: dict | None = None, breeze: dict | None = None) -> str:
     """Replace the card in place, or insert it next to the theme gate card."""
     if res is None:
         return text
-    card = card_html(res, health)
+    card = card_html(res, health, breeze)
     old_style = re.search(r'\n?<style\b[^>]*id="mc57-trend-leaders-style"[^>]*>.*?</style>', text, re.S)
     if old_style:                # keep a published page's style in step with the card
         text = text[:old_style.start()] + STYLE + text[old_style.end():]
@@ -489,7 +541,7 @@ def run(text: str, frame: pd.DataFrame, session: str, root: Path, health: dict |
     print(f"trend leaders: market {res['today']['mkt']['pass']}/{res['today']['mkt']['n']}"
           + (f", S&P500 {res['today']['sp']['pass']}/{res['today']['sp']['n']}" if "sp" in res["today"] else ""),
           flush=True)
-    return apply(text, res, health)
+    return apply(text, res, health, wind(root, res))
 
 
 def main() -> int:
@@ -517,7 +569,7 @@ def main() -> int:
         print(f"breakout health skipped: {exc!r}", flush=True)
         health = None
     res = compute(frame, page_det(text), session, fetch_tv())
-    page.write_text(apply(text, res, health), encoding="utf-8")
+    page.write_text(apply(text, res, health, wind(root, res) if res else None), encoding="utf-8")
     print("trend leaders: rendered" if res else "trend leaders: not enough history", flush=True)
     return 0
 

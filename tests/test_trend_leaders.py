@@ -127,3 +127,39 @@ def test_published_style_is_refreshed():
     out = tl.apply(old, result())
     assert "tt-ar" in out[:out.index("</head>")] and ">old<" not in out
     assert tl.apply(out, result()) == out
+
+
+def _wind_root(tmp_path, shares, ledger=None):
+    import json
+    days = pd.bdate_range("2021-01-04", periods=len(shares))
+    (tmp_path / "seed").mkdir()
+    (tmp_path / tl.WIND_SEED).write_text(json.dumps({"days": {str(d.date()): [s, 1000] for d, s in zip(days, shares)}}))
+    if ledger:
+        (tmp_path / "track-record").mkdir()
+        (tmp_path / tl.LEDGER).write_text(json.dumps({"days": {d: {"mkt": v} for d, v in ledger.items()}}))
+    return tmp_path
+
+
+def test_wind_ranks_the_pass_rate_inside_three_years(tmp_path):
+    res = lambda p: {"session": "2026-12-30", "today": {"mkt": {"pass": p, "n": 1000}}}  # noqa: E731
+    root = _wind_root(tmp_path, [900] * 100 + list(range(100, 300)) * 4, {"2026-12-29": [299, 1000]})
+    assert tl.wind(root, res(280))["state"] == "強い" and tl.wind(root, res(110))["state"] == "弱い"
+    mid = tl.wind(root, res(200))
+    assert mid["state"] == "普通" and 0.45 < mid["rank"] < 0.55 and mid["hi"] < 0.3      # the old 90% days fell out
+    assert mid["lo"] < 0.2 < mid["hi"]
+
+
+def test_wind_is_left_out_without_history_and_shown_with_it(tmp_path):
+    r = result()
+    assert tl.wind(tmp_path, r) is None and "tt-wind" not in tl.card_html(r).replace(tl.STYLE, "")
+    r["session"] = "2026-12-30"
+    h = tl.card_html(r, None, tl.wind(_wind_root(tmp_path, [100] * 300), r))
+    assert h.count('id="tt-wind"') == 1 and "個別株の追い風" in h and "売買ルールは変えない" in h and h.count('class="now"') == 1
+
+
+def test_the_shipped_history_meets_the_ledger():
+    import json
+    root = Path(__file__).resolve().parents[1]
+    seed = json.loads((root / tl.WIND_SEED).read_text(encoding="utf-8"))["days"]
+    assert len(seed) >= tl.WIND_DAYS and max(seed) < min(tl.load_ledger(root)["days"])
+    assert all(0 <= a <= b and b > 1000 for a, b in seed.values())
