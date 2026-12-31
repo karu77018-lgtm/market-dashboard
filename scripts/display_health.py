@@ -22,6 +22,8 @@ CHECKS = (  # (label, module, field holding the session)
     ("RS線の更新", "rsline_map", "session"),
     ("ステージ", "stage_map", "session"),
 )
+VIX_LABEL = "VIX"
+VIX_RE = re.compile(r'VIX FEAR CYCLE</span></h2><div class="chd-now[^"]*"><b>[^<]*</b><span>(\d{4}-\d{2}-\d{2})</span>')
 BLOCK_RE = re.compile(rf'<div class="dh-note" id="{BLOCK_ID}"[^>]*>.*?</div>', re.S)
 
 
@@ -36,6 +38,9 @@ def stale(text: str, session: str | None) -> list[tuple[str, str | None]]:
         got = (st or {}).get(field)
         if session and (got is None or got < session):
             out.append((label, got))
+    m = VIX_RE.search(text)  # the generator's own card: the date of the last ^VIX row it used
+    if session and m and m.group(1) < session:
+        out.append((VIX_LABEL, m.group(1)))
     return out
 
 

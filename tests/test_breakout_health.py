@@ -109,3 +109,55 @@ def test_streak_is_a_lower_bound_at_the_window_edge_and_no_legend_without_chart(
 def test_hysteresis_stays_weak_until_above_recover():
     vals = [0.01, -0.001, 0.005, 0.014, None, 0.016, 0.002, -0.0001]
     assert bh.hysteresis(vals) == [True, False, False, False, False, True, True, False]
+
+
+def _card(**kw):
+    h = {"session": "2026-12-30", "value": -0.0996, "n": 44, "on": False, "since": "2026-10-19",
+         "history": [("2026-12-29", -0.0902, 45), ("2026-12-30", -0.0996, 44)],
+         "months": {"2026-10": 34, "2026-09": 8, "2026-12": 2}, "added": 0, "dropped": 1,
+         "breakouts": {"today": 3, "mean20": 6.2, "mean252": 12.1, "days": 252}, **kw}
+    return bh.daily_card(h, {"on": False, "date": "2026-12-30"})
+
+
+def test_card_says_which_months_and_whether_old_results_only_left():
+    card = _card()
+    assert "9月8件・10月34件・12月2件" in card
+    assert "−9.0%→−10.0%：新しい結果はなく、古い1件が抜けただけ" in card
+    assert "今日3件・20日平均6.2件・1年平均12.1件" in card
+    assert "新しい結果2件が入り、古い1件が抜けた" in _card(added=2)
+    assert "新しい結果2件が入った" in _card(added=2, dropped=0)
+    assert "のまま：新しい結果も抜けた分もない" in _card(added=0, dropped=0)
+    old = _card(months=None, added=None, dropped=None, breakouts=None)      # a state saved before these fields existed
+    assert "いつの結果か" not in old and "前日からの変化" not in old and "高値を抜けた銘柄（参考）" not in old
+
+
+def test_breakouts_count_each_name_once_per_20_sessions_and_only_liquid_names():
+    n = 240
+    idx = pd.bdate_range("2025-01-01", periods=n)
+    flat = np.full(n, 50.0)
+    up = flat.copy(); up[-1] = 55                    # breaks out today
+    run = flat.copy(); run[-6:] = np.arange(55, 61)  # broke out five sessions ago and keeps rising
+    c = pd.DataFrame({"UP": up, "RUN": run, "THIN": up, "FLAT": flat}, idx)
+    v = pd.DataFrame({t: np.full(n, 1e4 if t == "THIN" else 1e6) for t in c}, idx)
+    out = bh.count_breakouts(c, c * 1.001, v)
+    assert out["today"] == 1 and abs(out["mean20"] - 2 / 20) < 1e-9
+    assert bh.count_breakouts(c.iloc[:100], c.iloc[:100], v.iloc[:100]) is None
+
+
+def test_makeup_matches_the_value(monkeypatch):
+    """months / added / dropped describe exactly the signals averaged into today's and yesterday's value."""
+    n = 420
+    idx = pd.bdate_range("2024-01-01", periods=n)
+    rng = np.random.default_rng(3)
+    names = ["A", "B", "C"]
+    close = pd.DataFrame({t: 50 * np.exp(np.cumsum(rng.normal(0, .01, n))) for t in names}, idx)
+    fires = pd.DataFrame(rng.random((n, 3)) < .2, idx, names)
+    frame = pd.concat([pd.DataFrame({"ticker": t, "date": idx, "open": close[t], "high": close[t] * 1.01,
+                                     "low": close[t] * .99, "close": close[t], "volume": 1e6}) for t in names])
+    monkeypatch.setattr(ss, "_states", lambda c, h, l, v: lambda k: {"signal": fires.iloc[k]})
+    monkeypatch.setattr(bh, "_sar_up_at", lambda *a: True)
+    monkeypatch.setattr(ss, "structure_pivot", lambda h, l: (float("nan"), float("nan")))
+    out = bh.compute(frame)
+    assert sum(out["months"].values()) == out["n"] == out["history"][-1][2]
+    assert out["history"][-1][2] - out["history"][-2][2] == out["added"] - out["dropped"]
+    assert out["added"] == int(fires.iloc[n - 1 - bh.HORIZON].sum())

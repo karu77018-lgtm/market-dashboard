@@ -542,6 +542,42 @@ def _install_mc57_score_patch(module: Any, data_dir: Path, session: str) -> None
     module.mri_frame = mc57_mri_frame
 
 
+def merge_recent_rows(full: pd.DataFrame | None, recent: pd.DataFrame | None) -> pd.DataFrame | None:
+    """``full`` plus the rows of ``recent`` that are newer than its last date."""
+    if full is None or getattr(full, "empty", True):
+        return recent
+    if recent is None or getattr(recent, "empty", True):
+        return full
+    add = recent[recent.index > full.index.max()]
+    if add.empty:
+        return full
+    return pd.concat([full, add.reindex(columns=full.columns)]).sort_index()
+
+
+def _install_vix_current_patch(module: Any, session: str) -> None:
+    """Keep the session's own ^VIX row (2026-12-31).
+
+    The generator replaces ^VIX with a second Yahoo download that starts in 1990.  Right after the close that download
+    often still ends the day before, so the good row already in market_inputs was thrown away and the page showed the
+    previous day's VIX next to today's prices (2026-12-30: 15.6 instead of 16.8; about half of December's early runs).
+    """
+    original = getattr(module, "_fetch_vix_full_history", None)
+    if original is None:
+        return
+
+    def fetch(existing=None):
+        full = original(existing)
+        out = merge_recent_rows(full, existing)
+        last = None if out is None or getattr(out, "empty", True) else str(pd.Timestamp(out.index.max()).date())
+        if full is not None and out is not None and len(out) > len(full):
+            print(f"^VIX: {len(out) - len(full)} newer row(s) kept from market_inputs, latest {last}", flush=True)
+        if last is None or last < session:
+            print(f"::warning title=VIX not updated::^VIX: {last or 'missing'} (latest {session})", flush=True)
+        return out
+
+    module._fetch_vix_full_history = fetch
+
+
 def _install_stage_week_patch(module: Any) -> None:
     """The pop-up's weekly stage counts a week as final after its last session (Thursday before a Friday holiday),
     as the swing screener, 青の地図, the ステージ tab and TradingView do.  Only weinstein_stage sees the change."""
@@ -622,6 +658,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     )
     _install_mc57_score_patch(module, data_dir, session)
     _install_stage_week_patch(module)
+    _install_vix_current_patch(module, session)
     from market_internals_ui import install
     install(module, repo_root, data_dir)
 

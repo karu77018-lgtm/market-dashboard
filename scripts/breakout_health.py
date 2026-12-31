@@ -85,6 +85,28 @@ def _sar_up_at(cache: dict, t: str, h, l, c, day: pd.Timestamp) -> bool:
     return bool(up[k])
 
 
+HIGH_DAYS = 126       # 高値を抜けた件数: close over the highest high of the previous 126 sessions
+HIGH_GAP = 20         # ... and no such close in the 20 sessions before (each breakout counts once)
+
+
+def count_breakouts(c: pd.DataFrame, h: pd.DataFrame, v: pd.DataFrame) -> dict[str, Any] | None:
+    """Liquid names closing over their 126-session high, per session: today, 20-session mean, one-year mean.
+
+    Reference only.  research 2026-12-31: 33 ways of counting were tried as a switch, a stop or a size for the stocks;
+    none beat the rule in 2015-26 and 2001-14.
+    """
+    if len(c) < HIGH_DAYS + HIGH_GAP + 20:
+        return None
+    from swing_screener import MIN_DV, MIN_PRICE
+    prior = h.rolling(HIGH_DAYS, min_periods=int(HIGH_DAYS * 0.8)).max().shift(1)
+    liquid = (c >= MIN_PRICE) & ((c * v).rolling(50, min_periods=40).mean() >= MIN_DV)
+    up = (c > prior) & liquid
+    fresh = up & ~(up.astype(float).rolling(HIGH_GAP, min_periods=1).max().shift(1) > 0)
+    n = fresh.sum(axis=1).iloc[HIGH_DAYS + HIGH_GAP:]
+    return {"today": int(n.iloc[-1]), "mean20": float(n.tail(20).mean()), "mean252": float(n.tail(252).mean()),
+            "days": int(min(len(n), 252))}
+
+
 def compute(frame: pd.DataFrame, history: int = HISTORY) -> dict[str, Any] | None:
     from swing_screener import _pivot, _states, structure_pivot
     p = _pivot(frame)
@@ -127,12 +149,22 @@ def compute(frame: pd.DataFrame, history: int = HISTORY) -> dict[str, Any] | Non
         k = ck[a] - ck[b]
         val = (cs[a] - cs[b]) / k if k >= MIN_SIGNALS else None
         chart.append((str(dates[d].date()), None if val is None else float(val), int(k)))
+    # What the latest value is made of: signal months in the window, and what entered / left it since yesterday.
+    last = n - 1
+    months: dict[str, int] = {}
+    for d in range(last - HORIZON - WINDOW + 1, last - HORIZON + 1):
+        if cnts[d]:
+            key = str(dates[d].date())[:7]
+            months[key] = months.get(key, 0) + int(cnts[d])
+    added = int(cnts[last - HORIZON])
+    dropped = int(cnts[last - HORIZON - WINDOW]) if comp >= 2 else None
     hist = chart[-history:]
     value, count = hist[-1][1], hist[-1][2]
     on, held, since = judge(hist)
     return {"session": str(dates[-1].date()), "value": value, "n": count,
             "on": on, "held": held, "since": since, "history": hist, "chart": chart,
-            "recover": RECOVER}
+            "recover": RECOVER, "months": months, "added": added, "dropped": dropped,
+            "breakouts": count_breakouts(c, h, v)}
 
 
 def judge(hist: list) -> tuple[bool | None, bool, str | None]:
@@ -300,6 +332,41 @@ def _next_switch(health: dict | None, regime: dict | None, pct: int) -> str:
     return f"QQQが200日線を回復したら余剰資金を{SLEEVE_WEAK}%に増やす（不調のままなら）。"
 
 
+def makeup_text(health: dict) -> str:
+    """何月分の結果か: e.g. '9月8件・10月34件・12月2件'."""
+    return "・".join(f"{int(k[5:7])}月{v}件" for k, v in sorted((health.get("months") or {}).items()))
+
+
+def change_text(health: dict) -> str:
+    """Why the value moved since the previous session: new results, or old ones leaving the 63-session window."""
+    added, dropped, hist = health.get("added"), health.get("dropped"), health.get("history") or []
+    if added is None or dropped is None or len(hist) < 2 or hist[-1][1] is None or hist[-2][1] is None:
+        return ""
+    move = f"{_fmt(hist[-2][1])}→{_fmt(hist[-1][1])}"
+    if added and dropped:
+        return f"{move}：新しい結果{added}件が入り、古い{dropped}件が抜けた"
+    if added:
+        return f"{move}：新しい結果{added}件が入った"
+    if dropped:
+        return f"{move}：新しい結果はなく、古い{dropped}件が抜けただけ"
+    return f"{_fmt(hist[-1][1])}のまま：新しい結果も抜けた分もない"
+
+
+def _context(health: dict | None) -> str:
+    if not health:
+        return ""
+    rows = []
+    if health.get("months"):
+        rows.append(f"<b>いつの結果か</b>：{html.escape(makeup_text(health))}（本命が出た月）")
+    if change_text(health):
+        rows.append(f"<b>前日からの変化</b>：{html.escape(change_text(health))}")
+    b = health.get("breakouts")
+    if b:
+        year = "1年" if b["days"] >= 252 else f"{b['days']}日"
+        rows.append(f"<b>高値を抜けた銘柄（参考）</b>：今日{b['today']}件・20日平均{b['mean20']:.1f}件・{year}平均{b['mean252']:.1f}件")
+    return "".join(f'<div class="bh-next">{r}</div>' for r in rows)
+
+
 def daily_card(health: dict | None, regime: dict | None) -> str:
     word, color = _state_word(health)
     pct, why = allocation(health, regime)
@@ -335,6 +402,8 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
         '<li><b>何に使う？</b> 余剰資金の置き場所だけ。<b>不調なら'
         f'{SLEEVE_WEAK}%をTQQQルール枠、好調なら{SLEEVE_NORMAL}%（現金のまま）</b>。2026年12月28日の判定からは、不調でもQQQが52週高値（終値）から3%以内の日は{SLEEVE_NEAR_HIGH}%。2026-10-30から（それまでは不調かつQQQが200日線より上の日だけ100%、それ以外は50〜60%）。'
         'TQQQルール枠の中身は9のルールで決まるので、下げ相場ではTQQQ比率そのものが小さくなる。大底フル中は100%。個別株の新規・損切り・買い増しは変えない。</li>'
+        '<li><b>何に使わない？</b> 個別株の新規や買う量の判断。2015〜2026年の約2,700件では、この値とその後10日の本命の成績に関係が見えなかった（順位相関ほぼ0）。'
+        '値は10〜73営業日前の本命の結果なので、古い勝ち負けが抜けるだけでも動く。「高値を抜けた銘柄」は126日の高値を終値で上回った件数（同じ銘柄を20日以内に2回は数えない）で、今の相場の様子を見る参考。売買には使わない。</li>'
         '<li><b>なぜ好調時は0%？</b> 個別株が伸びている時期にTQQQを重ねても上積みは小さく、下げを深くするだけだった（好調時の枠を50%→0%に下げるほど最大DDが浅くなり、年率は横ばい〜少し上）。</li>'
         '<li><b>なぜ効く？</b> 指数は上がるのに勢い株が伸びない「退屈な年」（2016・2021・2023年）を不調と判定し、その年を指数側で取りにいく。'
         '退屈な年は不調判定が約3分の2、好調だった2020・2026年は約5%。</li>'
@@ -356,6 +425,7 @@ def daily_card(health: dict | None, regime: dict | None) -> str:
         f'<div class="bh-q">{html.escape(meaning)}</div>'
         + action + grid
         + f'<div class="bh-next"><b>次の切り替え</b>：{html.escape(_next_switch(health, regime, pct))}</div>'
+        + _context(health)
         + (f'{spark}<div class="sub" style="margin-top:2px">線＝その日の値（上の緑＝好調、下の赤＝不調）。2年分（他のグラフと同じ期間）。</div>'
            if spark else '<div class="sub" style="margin-top:2px">推移はまだ描けない（計算できた日が足りない）。</div>')
         + explain + '</div>'
