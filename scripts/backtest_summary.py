@@ -161,3 +161,17 @@ CURVE = [
     ('2026-06', 628.0, 49.96, 17.05, 7.788, 40.23), ('2026-07', 598.1, 47.59, 16.24, 7.276, 32.09), ('2026-08', 582.0, 46.3, 15.8, 7.58, 35.72),
     ('2026-09', 668.2, 51.44, 17.2, 7.831, 38.75), ('2026-10', 646.6, 50.06, 16.35, 7.681, 35.94),
 ]
+
+# 2026-12-31 local study: what reaches the owner's hands.  Same rule, 2015-01..2026-12-30, next-open fills,
+# Rakuten fees included, so read it on its own and not against the tables above (another data set, no fees there).
+# SHARE: share of total assets put in the rule (rest cash, reset monthly) -> CAGR %, max DD %, chance of a -30% DD
+# within 3 years % (63-day blocks reshuffled 5,000 times over 40 copies with settings and names moved).
+REALITY_PERIOD = "2015年1月〜2026年12月30日・楽天証券の手数料込み"
+SHARE = [(100, 70.4, -32.3, 34), (80, 55.0, -26.2, 12), (70, 47.6, -23.1, 5), (60, 40.3, -19.9, 1), (50, 33.1, -16.7, 0),
+         (30, 19.3, -10.2, 0)]
+# label, CAGR %, max DD % (None: not calculated).  "mid" = median of 200 copies with settings and names moved.
+REALITY = [("計算そのまま（ドル）", 70.4, -32.3), ("設定と銘柄を少しずらした200通りの中央", 61.7, -31.4), ("その税引き後", 50.2, None),
+           ("一番稼いだ5銘柄がなかったら", 49.4, None), ("円で見ると（円安の追い風込み）", 74.8, -34.9),
+           ("2001〜14年だけなら", 10.7, -32.5)]
+# horizon, chance of a DD of -20 / -30 / -40% or worse, chance of ending below the start (moved copies)
+ODDS = [("1年", 47, 10, 1, 7), ("3年", 88, 33, 6, 0), ("10年", 100, 78, 20, 0)]

@@ -690,7 +690,7 @@ def tab_html(ledger: dict | None, trades: list[dict], error: str | None = None) 
         f'<div class="sub">毎日公開した本命を、Rulesタブの資金管理（最大{tp.MAX_NAMES}銘柄・初回は12/25まで{INITIAL_LABEL}、12/28の判定から{SIZE_LABEL}・+10%と+20%で値幅が縮んでいれば同額買い増し・'
         f'1銘柄40%まで・個別株は総資産の{STOCK_CAP_NOW_LABEL}まで（12/25までは{STOCK_CAP_LABEL}）・余剰資金はTQQQルール枠）で売買した場合のモデル記録。実口座ではありません。</div>'
         + warn + '<div class="tr-sec" style="border-top:0;padding-top:0;margin-top:10px">ルール運用の記録（公開後）</div>'
-        + current_inventory_html(ledger) + backtest_html(ledger) + history_html(ledger)
+        + current_inventory_html(ledger) + reality_html() + backtest_html(ledger) + history_html(ledger)
         + '<details class="tr-more"><summary>本命1件ごとのシグナル成績</summary>'
         f'<div class="tr-grid">{grid}</div>'
         '<div class="tr-wrap"><table><tr><th>銘柄</th><th>本命の日</th><th>買値（翌始値）</th><th>現在/売値</th>'
@@ -833,6 +833,32 @@ def holding_html() -> str:
             f'{rows}</table></div><div class="tr-note" style="margin-top:0">太字＝中央値、下に最悪と最良。QQQ・TQQQは持ちっぱなし。</div>'
             '<div class="tr-note">過去検証の月末資産から、始める月をずらして数えた倍率。1年だと最悪で資産が減る時期もあるが、'
             '現行は2年以上持てば過去はどの月に始めてもプラスだった（将来も同じとは限らない）。</div>')
+
+
+def reality_html() -> str:
+    """How much to put in, what is left after tax, in yen, and how deep it can fall (2026-12-31 study)."""
+    import backtest_summary as bt
+    near = lambda v: "ほぼ0%" if v == 0 else f"{v}%"  # noqa: E731
+    share = "".join(f'<tr{" class=" + chr(34) + "cur" + chr(34) if s in (70, 80) else ""}><td>{s}%</td><td>{_n(c)}</td><td>{_n(d)}</td>'
+                    f'<td>{near(o)}</td></tr>' for s, c, d, o in bt.SHARE)
+    real = "".join(f'<tr><td>{e_(k)}</td><td>{_n(c)}</td><td>{_n(d) if d is not None else "—"}</td></tr>' for k, c, d in bt.REALITY)
+    odds = "".join(f'<tr><td>{y}</td>' + "".join(f"<td>{near(v)}</td>" for v in vs) + "</tr>" for y, *vs in bt.ODDS)
+    return (
+        '<div id="track-reality"><div class="tr-sec">いくら入れるか・手元に残る額</div>'
+        f'<div class="tr-note" style="margin-top:2px">総資産のうちルールに入れる割合ごとの過去の結果（残りは現金、{bt.REALITY_PERIOD}）。'
+        '下の「過去検証」とは別の計算なので、この枠の中だけで比べる。</div>'
+        '<div class="tr-wrap tr-alt"><table><tr><th>入れる割合</th><th>年率</th><th>最大DD</th><th>3年以内に−30%以下</th></tr>'
+        f'{share}</table></div>'
+        '<div class="tr-note"><b>許容が−30%くらいなら70〜80%が目安。</b>割合を変えても売買ルールは同じ。</div>'
+        '<details class="tr-more"><summary>税引き後・円ベース・下落の確率</summary>'
+        f'<div class="tr-wrap tr-alt"><table><tr><th>見方</th><th>年率</th><th>最大DD</th></tr>{real}</table></div>'
+        '<div class="tr-note">税は毎年末の利益に20.315%、損失は3年繰り越し。円ベースは10年で2割の円高なら年率約67%、3割なら約65%。'
+        '2015年以降の数字は、その時期に合わせて作ったルールの成績なので、これからは低く見ておく。</div>'
+        '<div class="tr-wrap tr-alt"><table><tr><th>全額なら</th><th>−20%以下</th><th>−30%以下</th><th>−40%以下</th><th>元本割れ</th></tr>'
+        f'{odds}</table></div>'
+        '<div class="tr-note">期間中に一度でもそこまで下がる確率と、期間の終わりに元本を割っている確率。過去の値動きを63営業日ずつ並べ替えた5,000通り（設定と銘柄を少しずらした版、2015年以降）。'
+        '2001〜14年の値動きだけで同じ計算をすると、3年後の元本割れは20%、10年以内の−40%以下は42%。</div></details></div>'
+    )
 
 
 def backtest_html(ledger: dict | None = None) -> str:

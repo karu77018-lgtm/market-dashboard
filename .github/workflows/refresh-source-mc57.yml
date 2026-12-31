@@ -30,6 +30,7 @@ jobs:
       run_refresh: ${{ steps.probe.outputs.run_refresh }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - name: Probe delayed confirmation only when needed
@@ -56,8 +57,12 @@ jobs:
       FRED_API_KEY: ${{ secrets.FRED_API_KEY || secrets.FRED_API || secrets.FRED_KEY || secrets.FRED }}
       MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY || secrets.MASSIVE_API || secrets.MASSIVE_KEY || secrets.MASSIVE || secrets.POLYGON_API_KEY || secrets.POLYGON_KEY }}
     steps:
+      # A run can wait in the concurrency queue while another run publishes.  Start from main as it is
+      # when the job starts, not from the commit that triggered it (12/30 and 12/31 failed on this).
       - uses: actions/checkout@v4
-        with: {fetch-depth: 1}
+        with: {ref: main, fetch-depth: 1}
+      - name: Record the commit this run builds from
+        run: echo "CODE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with: {python-version: "3.11", cache: pip}
       - name: Restore audited source assets
@@ -251,7 +256,7 @@ jobs:
           --session-date "${{ steps.run_meta.outputs.session_date }}" --run-id "${{ github.run_id }}"
           --run-attempt "${{ github.run_attempt }}"
           --actions-started-at "${{ steps.run_meta.outputs.actions_started_at }}"
-          --code-sha "${{ github.sha }}" --repository "${{ github.repository }}"
+          --code-sha "$CODE_SHA" --repository "${{ github.repository }}"
           --workflow-ref "${{ github.workflow_ref }}"
           --snapshot-mode "${{ steps.snapshot_policy.outputs.snapshot_mode }}"
       - name: Create private Google Drive snapshot
@@ -273,7 +278,7 @@ jobs:
           --session-date "${{ steps.run_meta.outputs.session_date }}" --run-id "${{ github.run_id }}"
           --run-attempt "${{ github.run_attempt }}"
           --actions-started-at "${{ steps.run_meta.outputs.actions_started_at }}"
-          --recorded-at "${{ steps.snapshot.outputs.recorded_at }}" --code-sha "${{ github.sha }}"
+          --recorded-at "${{ steps.snapshot.outputs.recorded_at }}" --code-sha "$CODE_SHA"
           --sha256 "${{ steps.snapshot.outputs.snapshot_sha256 }}"
           --manifest-sha256 "${{ steps.snapshot.outputs.manifest_sha256 }}"
           --drive-file-id "${{ steps.drive_upload.outputs.drive_file_id }}"
@@ -293,7 +298,7 @@ jobs:
           --run-id "${{ github.run_id }}"
           --run-attempt "${{ github.run_attempt }}"
           --actions-started-at "${{ steps.run_meta.outputs.actions_started_at }}"
-          --recorded-at "${{ steps.snapshot.outputs.recorded_at }}" --code-sha "${{ github.sha }}"
+          --recorded-at "${{ steps.snapshot.outputs.recorded_at }}" --code-sha "$CODE_SHA"
           --repository "${{ github.repository }}" --workflow-ref "${{ github.workflow_ref }}"
           --snapshot-sha256 "${{ steps.snapshot.outputs.snapshot_sha256 }}"
           --manifest-sha256 "${{ steps.snapshot.outputs.manifest_sha256 }}"
@@ -338,7 +343,7 @@ jobs:
               "github_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
               "github_actions_started_at": os.environ["ACTIONS_STARTED_AT"],
               "recorded_at": os.environ["RECORDED_AT"],
-              "code_sha": os.environ["GITHUB_SHA"],
+              "code_sha": os.environ["CODE_SHA"],
               "repository": os.environ["GITHUB_REPOSITORY"],
               "workflow_ref": os.environ["GITHUB_WORKFLOW_REF"],
               "snapshot_sha256": os.environ["SNAPSHOT_SHA256"],
@@ -390,7 +395,7 @@ jobs:
           python scripts/phase_a0/write_full_snapshot_marker.py --root . \
             --session-date "${{ steps.run_meta.outputs.session_date }}" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --code-sha "$GITHUB_SHA" \
+            --code-sha "$CODE_SHA" \
             --snapshot-sha256 "${{ steps.snapshot.outputs.snapshot_sha256 }}" \
             --manifest-sha256 "${{ steps.snapshot.outputs.manifest_sha256 }}" \
             --preservation-source "$source" --preservation-reference "$reference"
@@ -486,7 +491,15 @@ jobs:
           if git diff --cached --quiet; then echo "No publication change"; exit 0; fi
           session="$(python -c 'import json; print(json.load(open("latest-manifest.json"))["session_date"])')"
           git commit -m "Update source-mc57 through ${session} [skip refresh]"
-          git push origin HEAD:main
+          # main moved while this run was building (a code push or the Jev shadow): put the one publication
+          # commit on top of it.  A conflict means the same file changed, so stop and keep what is published.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase --onto FETCH_HEAD HEAD~1 || { git rebase --abort; echo "::error::main changed the same files; not publishing"; exit 1; }
+          done
+          echo "::error::could not publish after 3 attempts"
+          exit 1
       - name: Fail after publication when private preservation failed
         if: >-
           always() && steps.publish.outcome == 'success' && (
