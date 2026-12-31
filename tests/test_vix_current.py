@@ -53,3 +53,20 @@ def test_page_notice_names_an_old_vix(tmp_path):
             '<div class="chd-now mut"><b>NORMAL</b><span>{}</span></div>')
     assert "VIX（2026-12-29時点）" in dh.apply(page.format("2026-12-29"), tmp_path)
     assert "VIX（" not in dh.apply(page.format("2026-12-30"), tmp_path)
+
+
+def test_tz_aware_long_history_and_naive_session_rows_merge():
+    """2026-12-31: Yahoo rate-limited ^VIX, the fallback long history was tz-aware and the build crashed."""
+    aware = _vix(["1990-01-02", "2026-12-28", "2026-12-29"], [17.2, 15.43, 15.55])
+    aware.index = aware.index.tz_localize("America/Chicago")
+    out = _patched(aware)(RECENT)
+    assert out["Close"].iloc[-1] == 16.82 and str(out.index[-1].date()) == "2026-12-30"
+    assert len(out) == 4 and out.index.is_monotonic_increasing and str(out.index.tz) == "America/Chicago"
+    current = _vix(["1990-01-02", "2026-12-30"], [17.2, 16.82])
+    current.index = current.index.tz_localize("America/Chicago")
+    assert _patched(current)(RECENT) is current
+    naive_rows = _patched(_vix(["1990-01-02", "2026-12-29"], [17.2, 15.55]))
+    aware_recent = RECENT.copy()
+    aware_recent.index = aware_recent.index.tz_localize("America/Chicago")
+    out2 = naive_rows(aware_recent)
+    assert len(out2) == 3 and out2.index.tz is None and out2["Close"].iloc[-1] == 16.82

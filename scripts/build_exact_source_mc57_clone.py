@@ -579,9 +579,16 @@ def merge_recent_rows(full: pd.DataFrame | None, recent: pd.DataFrame | None) ->
         return recent
     if recent is None or getattr(recent, "empty", True):
         return full
-    add = recent[recent.index > full.index.max()]
+    # The Yahoo long history carries a tz-aware index (America/Chicago) while market_inputs is tz-naive, or the other
+    # way round when the long download is rate-limited and a cached copy is used (2026-12-31: TypeError, no page).
+    # Compare wall-clock dates and give the added rows the long history's tz so the concat stays one index type.
+    naive = lambda idx: idx.tz_localize(None) if getattr(idx, "tz", None) is not None else idx
+    add = recent[naive(recent.index) > naive(full.index).max()]
     if add.empty:
         return full
+    add = add.copy()
+    tz = getattr(full.index, "tz", None)
+    add.index = naive(add.index).tz_localize(tz) if tz is not None else naive(add.index)
     return pd.concat([full, add.reindex(columns=full.columns)]).sort_index()
 
 
