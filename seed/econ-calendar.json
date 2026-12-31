@@ -1,0 +1,23 @@
+{
+  "note": "Official release dates (US Eastern). FOMC = the day the policy decision is announced; the October 2027 meeting has no decision. Add next year's dates each December; dates outside 'years' fall back to the generator's estimate.",
+  "sources": {
+    "FOMC": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+    "NFP": "https://www.bls.gov/schedule/news_release/empSit.htm",
+    "CPI": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    "PPI": "https://www.bls.gov/schedule/news_release/ppi.htm",
+    "PCE": "https://www.bea.gov/news/schedule/next-year",
+    "RETAIL": "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf",
+    "ISM": "https://ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/"
+  },
+  "checked": "2026-12-31",
+  "years": [2027],
+  "events": {
+    "FOMC": ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"],
+    "NFP": ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
+    "CPI": ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
+    "PPI": ["2027-01-14", "2027-02-12", "2027-03-12", "2027-04-14", "2027-05-13", "2027-06-11", "2027-07-15", "2027-08-10", "2027-09-10", "2027-10-15", "2027-11-12", "2027-12-15"],
+    "PCE": ["2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"],
+    "RETAIL": ["2027-01-15", "2027-02-17", "2027-03-16", "2027-04-16", "2027-05-14", "2027-06-16", "2027-07-16", "2027-08-16", "2027-09-16", "2027-10-15", "2027-11-16", "2027-12-15"],
+    "ISM": ["2027-01-05", "2027-02-01", "2027-03-01", "2027-04-01", "2027-05-03", "2027-06-01", "2027-07-01", "2027-08-02", "2027-09-01", "2027-10-01", "2027-11-01", "2027-12-01"]
+  }
+}

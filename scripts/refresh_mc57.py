@@ -508,7 +508,9 @@ def market_inputs(target: str, generated_at: str, *, sessions: list[str], cache_
     # history without the just-closed bar and the refresh still succeeds.  Complete only that
     # one missing current session from TradingView's dated daily bar (never an unfinished bar).
     series_map = market.get("series") or {}
-    need = [s for s in INDEX_COLOR_EXTRA
+    # 2026-12-31: the same for every other ETF / index the page shows (RSP and QQQE were a day old next to a current
+    # SPY, and the card said 良好 instead of 中立).
+    need = [s for s in dict.fromkeys((*INDEX_COLOR_EXTRA, *mf.TRADINGVIEW_CURRENT_ONLY))
             if series_map.get(s) and series_map[s][-1].get("date", "") < target
             and mf.gap_sessions(series_map[s][-1]["date"], target, sessions) == [target]]
     if need:

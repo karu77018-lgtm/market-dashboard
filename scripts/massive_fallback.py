@@ -41,6 +41,13 @@ TRADINGVIEW_DAILY_BARS = {
     "SOXX": ("america", "NASDAQ:SOXX"),
     "IWM": ("america", "AMEX:IWM"),
 }
+# 2026-12-31: other symbols the page shows next to them.  Used only to add the just-closed bar when Yahoo's history
+# stops a day early (refresh_mc57.market_inputs); the Massive route above is unchanged.
+TRADINGVIEW_CURRENT_ONLY = {
+    **{s: ("america", f"AMEX:{s}") for s in ("RSP", "IWD", "IWF", "MDY", "SOXL", "SOXS", "HYG", "LQD",
+                                             "XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY")},
+    **{s: ("america", f"NASDAQ:{s}") for s in ("QQQE", "IEF", "IEI", "TLT", "SQQQ", "SMH")},
+}
 TRADINGVIEW_BAR_COMPLETE_ET = (17, 0)
 
 GroupedFetcher = Callable[[list[str]], dict[str, dict[str, dict[str, float | int]]]]
@@ -179,8 +186,9 @@ def tradingview_daily_bars(symbols: Iterable[str], target: str, *, now_utc: date
         now.date().isoformat() == target and (now.hour, now.minute) >= TRADINGVIEW_BAR_COMPLETE_ET))
     by_market: dict[str, dict[str, str]] = {}
     for symbol in symbols:
-        if symbol in TRADINGVIEW_DAILY_BARS:
-            market, tv = TRADINGVIEW_DAILY_BARS[symbol]
+        where = TRADINGVIEW_DAILY_BARS.get(symbol) or TRADINGVIEW_CURRENT_ONLY.get(symbol)
+        if where:
+            market, tv = where
             by_market.setdefault(market, {})[tv] = symbol
     fields = ("time", "open", "high", "low", "close", "volume")
     columns = [*fields, *(f"{f}[1]" for f in fields)]

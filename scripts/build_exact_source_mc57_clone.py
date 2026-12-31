@@ -384,6 +384,37 @@ def build_macro_from_market_inputs(data_dir: Path, session: str) -> dict[str, pd
     return out
 
 
+# Symbols whose latest row is shown as "today" on the page.
+SHOWN_INPUTS = ("QQQ", "SPY", "TQQQ", "^VIX", "^VIX3M", "^VXN", "RSP", "QQQE", "IWM", "MDY", "HYG", "LQD", "IEI",
+                "XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY",
+                "RSPT", "RSPF", "RSPN", "RSPD", "RSPM", "RSPC", "RSPU", "RSPS", "RSPH", "RSPR", "RSPG")
+STALE_META = "mc57-stale-inputs"
+
+
+def stale_inputs(macro: dict[str, pd.DataFrame], session: str) -> dict[str, str]:
+    """{symbol: last date} for shown inputs that stop before the session."""
+    out = {}
+    for symbol in SHOWN_INPUTS:
+        frame = macro.get(symbol)
+        if frame is not None and not frame.empty:
+            last = str(pd.Timestamp(frame.index.max()).date())
+            if last < session:
+                out[symbol] = last
+    return out
+
+
+def mark_stale_inputs(output: Path, stale: dict[str, str]) -> None:
+    """Leave the list in the page for display_health, and in the log."""
+    for symbol, last in stale.items():
+        print(f"::warning title=market input not updated::{symbol}: {last}", flush=True)
+    if not stale:
+        return
+    text = output.read_text(encoding="utf-8")
+    tag = f'<meta name="{STALE_META}" content="{",".join(f"{s}:{d}" for s, d in stale.items())}"/>'
+    if "</head>" in text:
+        output.write_text(text.replace("</head>", tag + "</head>", 1), encoding="utf-8")
+
+
 def write_source_cache(ohlcv_csv: Path, data_dir: Path, output: Path, session: str) -> Path:
     payload = {
         "W": build_w_from_ohlcv(ohlcv_csv, session),
@@ -659,6 +690,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     _install_mc57_score_patch(module, data_dir, session)
     _install_stage_week_patch(module)
     _install_vix_current_patch(module, session)
+    import econ_calendar
+    econ_calendar.install(module, repo_root)
     from market_internals_ui import install
     install(module, repo_root, data_dir)
 
@@ -668,6 +701,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         module.main()
     finally:
         sys.argv = old_argv
+
+    mark_stale_inputs(output, stale_inputs(build_macro_from_market_inputs(data_dir, session), session))
 
     # Full display integrity is checked after the persistent internals adapter.
     # Base generation must still use the authoritative MC57 current value.

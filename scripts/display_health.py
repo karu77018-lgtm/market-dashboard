@@ -24,6 +24,7 @@ CHECKS = (  # (label, module, field holding the session)
 )
 VIX_LABEL = "VIX"
 VIX_RE = re.compile(r'VIX FEAR CYCLE</span></h2><div class="chd-now[^"]*"><b>[^<]*</b><span>(\d{4}-\d{2}-\d{2})</span>')
+INPUTS_RE = re.compile(r'<meta name="mc57-stale-inputs" content="([^"]*)"|<meta content="([^"]*)" name="mc57-stale-inputs"')
 BLOCK_RE = re.compile(rf'<div class="dh-note" id="{BLOCK_ID}"[^>]*>.*?</div>', re.S)
 
 
@@ -41,6 +42,11 @@ def stale(text: str, session: str | None) -> list[tuple[str, str | None]]:
     m = VIX_RE.search(text)  # the generator's own card: the date of the last ^VIX row it used
     if session and m and m.group(1) < session:
         out.append((VIX_LABEL, m.group(1)))
+    m = INPUTS_RE.search(text)  # ETFs / indices whose data stopped before the session (build_exact_source_mc57_clone)
+    for item in (m.group(1) or m.group(2) or "").split(",") if m else ():
+        symbol, _, last = item.partition(":")
+        if symbol and symbol != "^VIX" and last and session and last < session:
+            out.append((symbol.lstrip("^"), last))
     return out
 
 
