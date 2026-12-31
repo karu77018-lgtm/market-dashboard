@@ -5,6 +5,7 @@ Setups, macro on Daily and Weekly, leaders on four tabs ...).  This runs last (r
 and before the page hash) and only moves finished cards: no number, wording of a rule, or card content changes.
 
 * LAYOUT  the tabs that are laid out again: sections with the cards they hold, taken from any tab
+* NEW     a tab the modules do not know (先導株); its section and link are made here
 * APPEND  cards added at the end of a tab that otherwise stays as it is
 * GROUPS  tabs shown together under one name (their sections, scripts and styles stay as they are)
 
@@ -39,10 +40,10 @@ LAYOUT = {
     ],
     "t-alloc": [("", "", "", [(A, "#mc57-swing-screener"), (A, "#mc57-pickup-watch"), (A, "#sector-heat"), (A, "#high-zone")])],
     "t-rotation": [
+        ("どこに資金が向かっているか", "Where the Money Is", "RRG（相対力と勢い）で、どのセクターへ動いているか",
+         [(R, "資金フロー"), (R, "key:gics11"), (N, "#nv-sec-us"), (M, "攻守ローテーション")]),
         ("何が指数を支えているか", "Market Leadership", "サイズ別・時価総額加重と等ウェイトの差",
          [(R, "#market-leadership-summary"), (R, "key:leadership"), (R, "key:concentration"), (R, "key:relative")]),
-        ("どこに資金が向かっているか", "Where the Money Is", "攻めか守りか、どのセクターか",
-         [(M, "攻守ローテーション"), (R, "資金フロー"), (R, "key:gics11"), (N, "#nv-sec-us")]),
         ("その資金は広いか、数銘柄か", "Index vs Breadth", "指数だけ強い業種に注意", [(R, "指数と中身の乖離")]),
         ("セクター・業種ETFの一覧", "Sector ETFs", "日・週・月の騰落率", [(R, "セクター温度マップ"), (R, "セクターETF強弱")]),
     ],
@@ -51,11 +52,13 @@ LAYOUT = {
         ("主導している業種", "Leading Groups", "ETFではなく構成銘柄の実データで見る", [(T, "主導セクター・業種")]),
         ("一覧と参考", "All Sub-Themes", "全サブテーマのRSと、テーマETFの位置", [(T, "fold:サブテーマ別RS"), (T, "テーマETFの温度計")]),
     ],
-    "t-rs": [
+    "t-lead": [
         ("個別株に追い風か", "Stock Environment", "ブレイクは報われているか、先導株は多いか",
          [(M, "#mc57-breakout-health"), (M, "リーダーの強さ")]),
         ("先導株", "Leaders", "今、相場を引っ張っている銘柄",
          [(T, "#mc57-trend-leaders"), (T, "強い業種の主導株"), (M, "先導株モメンタム・ラン"), (M, "転換初動リーダーボード")]),
+    ],
+    "t-rs": [
         ("RS線", "@rs-lines", "", [("t-rs", "#rs-lines"), (S, "#rsline-lead")]),        # brings its own header
         ("RSの順位", "RS Ranking", "3・6・9か月の上昇率の順位",
          [("t-rs", "RSマルチタイムフレーム比較"), ("t-rs", "Top10 IN"), ("t-rs", "RS189 継続性"), ("t-rs", ".rsx-grid")]),
@@ -93,18 +96,18 @@ APPEND = {
                 [(A, "エクイティ記録"), (A, "エクイティカーブ"), (W, "自分 vs QQQ円建て")])],
 }
 DROPPED = [(M, "key:leadership")]                     # the same chart is on Rotation
+# tabs that exist only in the layout -> (name, the tab they stand in front of)
+NEW = {"t-lead": ("先導株", "t-rs")}
 # tab whose name stays -> (label, parts shown together in this order: section, part name)
 GROUPS = [
-    ("t-blue", "トレンド地図", (("t-blue", "青の地図"), ("t-stage", "ステージ"))),
     ("t-today", "銘柄を探す", (("t-find", "検索"), ("t-today", "Setups"), ("t-movers", "値動き"))),
     ("t-narr", "物語・ニュース", (("t-narr", "物語"), ("t-jev", "ニュース期待値"))),
 ]
-LABELS = {"t-rs": "先導株", "t-weekly": "マクロ・週次"}
+LABELS = {"t-weekly": "マクロ・週次"}
 # card moved away from a tab whose styles start with the tab's id
 SCOPES = [("t-narr", "#nv-sec-us"), ("t-blue", "#t-post1")]
 # sentences that name a place (exact text -> new text)
 TEXTS = [
-    ("① RS線の更新", "③ RS線の更新"),
     ("①で来週のイベント、②で今週の地合いと騰落、③でブレッドスとデータ品質、④で口座の結果を確認。この4点で来週の基本姿勢（攻め/維持/守り）を決める。",
      "来週の予定 → 今週の動き → マクロの順に見て、来週の基本姿勢（攻め/維持/守り）を決める。"),
     ("クレジット（OAS）と実質金利。全量はWeekly。", "クレジット（OAS）と実質金利の要点。全体は下のマクロ圧力と金利レジーム。"),
@@ -112,8 +115,6 @@ TEXTS = [
     ("テーマ判定→客観スクリーン→主導業種→その中の主導株の順。", "テーマ判定→主導業種→全サブテーマの順。先導株の銘柄は <b>先導株</b> タブ。"),
     ("<span>ブレイク成功度（Daily）</span>", "<span>ブレイク成功度（上のカード）</span>"),
     ("詳しくはDailyタブ", "詳しくは先導株タブ"),
-    ("青の銘柄は「青の地図」タブと同じ", "青の銘柄は「青の地図」と同じ"),
-    ("（ステージタブと同じ）", "（トレンド地図タブのステージと同じ）"),
     ("対象はPositionsタブとSetupsタブに載っている銘柄だけです", "対象はPositionsタブと、「銘柄を探す」タブのSetupsに載っている銘柄だけです"),
 ]
 
@@ -335,8 +336,9 @@ def _apply(text: str) -> str:
             marks[tab].append((hit[0][0], hit[0][1], _keep(hit[0][4])))
             taken.add((tab, hit[0][0]))
     tops, ends = {}, {}
+    new_tabs = [t for t, (_, before) in NEW.items() if before in inner]
     for tab, spec in LAYOUT.items():
-        if tab in inner:
+        if tab in inner or tab in new_tabs:
             ends[tab], heads = build(tab, spec)
             tops[tab] = _jump(heads) if tab not in grouped else ""
     for tab, spec in APPEND.items():
@@ -379,6 +381,9 @@ def _apply(text: str) -> str:
             body = body[:a] + mark + body[b:]
         body = (_new(tops[tab]) if tops.get(tab) else "") + body
         text = text[:span[0]] + body + text[span[1]:]
+    for tab in new_tabs:
+        at = re.search(rf"<section\b[^>]*\bid=['\"]{NEW[tab][1]}['\"]", text).start()
+        text = text[:at] + _new(f'<section id="{tab}">') + _new(tops[tab]) + ends[tab] + _new("</section>") + text[at:]
     # sections of a group next to each other, in the group's order
     number = 9000
     for lead, _, ps in parts:
@@ -391,7 +396,7 @@ def _apply(text: str) -> str:
             first = first or f"<!--tl:h {number}-->"
         if first:
             text = text.replace(first, first + block, 1)
-    text = _navigation(text, parts)
+    text = _navigation(text, parts, new_tabs)
     for old, new in TEXTS:
         text = _swap(text, old, new)
     for tab, sel in SCOPES:
@@ -418,7 +423,7 @@ def _swap(text: str, old: str, new: str) -> str:
     return "".join(out) + text[at:]
 
 
-def _navigation(text: str, parts: list) -> str:
+def _navigation(text: str, parts: list, new_tabs: list) -> str:
     m = re.search(r"<nav>(.*?)</nav>", text, re.S)
     if not m:
         raise LayoutError("no navigation")
@@ -434,6 +439,12 @@ def _navigation(text: str, parts: list) -> str:
             return re.sub(r'class="tabx', 'class="tabx tl-hid', x.group(1), count=1) + x.group(3) + x.group(4)
         return x.group(0)
     new = re.sub(r'(<a\b[^>]*\bhref="#(t-[\w-]+)"[^>]*>)(.*?)(</a>)', link, new, flags=re.S)
+    for tab in new_tabs:
+        name, before = NEW[tab]
+        a = re.search(rf'<a\b[^>]*\bhref="#{before}"', new)
+        if not a:
+            raise LayoutError(f"no link to {before}")
+        new = (new[:a.start()] + f'<a class="tabx" href="#{tab}" onclick="tab(\'{tab}\',this);return false;">{name}</a>' + new[a.start():])
     return text[:m.start(1)] + _keep(m.group(1)) + _new(new) + text[m.end(1):]
 
 

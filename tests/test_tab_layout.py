@@ -36,7 +36,9 @@ def test_cards_move_to_the_tab_of_their_subject_and_back():
     out = tl.apply(PAGE)
     assert out != PAGE and tl.restore(out) == PAGE and tl.apply(out) == out
     assert "信用と金利" in seg(out, "t-weekly") and "信用と金利" not in re.sub("<!--.*?-->", "", seg(out, "t-market"))
-    assert all(x in seg(out, "t-rs") for x in ("トレンド先導株", "RSライン先行", "Top10 IN"))
+    assert all(x in seg(out, "t-rs") for x in ("RSライン先行", "Top10 IN")) and "トレンド先導株" not in seg(out, "t-rs")
+    assert "トレンド先導株" in seg(out, "t-lead")                       # the leaders have a tab of their own, next to RS
+    assert out.index('href="#t-themes"') < out.index('href="#t-lead"') < out.index('href="#t-rs"')
     assert "全量はWeekly" not in out and "要点。全体は下の" in out
     assert out.count('data-history-key="leadership"') == 1            # the copy on Daily is gone
     assert "新しいカード" in seg(out, "t-market")                      # a card nobody listed is kept
@@ -46,9 +48,9 @@ def test_cards_move_to_the_tab_of_their_subject_and_back():
 def test_groups_share_one_name_and_scripts_still_find_their_cards():
     out = tl.apply(PAGE)
     order = re.findall(r'<section\b[^>]*id=[\'"](t-[\w-]+)', out)
-    assert order[order.index("t-find"):][:3] == ["t-find", "t-today", "t-movers"] and order.index("t-stage") == order.index("t-blue") + 1
+    assert order[order.index("t-find"):][:3] == ["t-find", "t-today", "t-movers"] and order.index("t-jev") == order.index("t-narr") + 1
     shown = [x for x in re.findall(r"<a\b[^>]*>.*?</a>", re.sub("<!--.*?-->", "", out)) if "tl-hid" not in x]
-    assert len(shown) == len(TABS) - 4 and any("銘柄を探す" in x for x in shown)
+    assert len(shown) == len(TABS) + 1 - 3 and any("銘柄を探す" in x for x in shown)
     assert out.index("id='q'") < out.index("getElementById('q')")
     assert ":is(#t-narr,#nv-sec-us) .nv-a" in out and "#t-narr-x{" in out
     assert "投稿用" not in re.sub("<!--.*?-->", "", out) and "img" in seg(out, "t-post1")
@@ -63,7 +65,7 @@ def test_the_page_is_left_alone_when_something_does_not_add_up(capsys):
 def test_a_missing_module_only_leaves_its_card_out():
     page = re.sub(r'<section id="t-stage">.*?</section>', "", PAGE).replace(c("トレンド先導株", ' id="mc57-trend-leaders"'), "")
     out = tl.apply(page)
-    assert out != page and tl.restore(out) == page and "ステージ" not in re.sub("<!--.*?-->", "", seg(out, "t-blue"))
+    assert out != page and tl.restore(out) == page and 'id="t-lead"' in out
 
 
 def test_the_published_page_and_the_jev_candidates():

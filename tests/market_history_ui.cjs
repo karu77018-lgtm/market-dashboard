@@ -27,7 +27,7 @@ async function verify(page,width){
   const hasBlue=await page.locator('nav a[href="#t-blue"]').count();
   const hasStage=await page.locator('nav a[href="#t-stage"]').count();
   const hasFind=await page.locator('nav a[href="#t-find"]').count();
-  assert.equal(await links.count(),13+hasNarr+hasBlue+hasStage+hasFind,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
+  assert.equal(await links.count(),13+hasNarr+hasBlue+hasStage+hasFind+await page.locator('nav a[href="#t-lead"]').count(),'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
   if(hasBlue) assert.equal(await page.locator('#t-blue #bm-heat').count(),1,'theme map card on the 青の地図 tab');
   if(hasStage){
     await open('t-stage');
@@ -96,11 +96,11 @@ async function verify(page,width){
   assert.equal(await page.locator('#t-themes #mc57-theme-gate').count(),1,'theme gate lives on Themes');
   assert.equal(await page.locator('#t-rotation #mc57-trend-leaders').count(),0,'trend template card is not on Rotation');
   assert(grouped>=2,'grouped tabs are on: the layout step ran');
-  assert.equal(await page.locator('#t-rs #mc57-breakout-health, #t-rs #rs-lines, #t-rs #rsline-lead').count(),3,'one tab for the leading stocks');
+  assert.equal(await page.locator('#t-lead #mc57-breakout-health, #t-rs #rs-lines, #t-rs #rsline-lead').count(),3,'leaders and RS lines each on their tab');
   assert.equal(await page.locator('#t-weekly .card h2:has-text("信用と金利"), #t-weekly .card h2:has-text("ネット流動性")').count(),2,'one tab for macro');
   if(await page.locator('#mc57-trend-leaders').count()){
-    await open('t-rs');
-    assert.equal(await page.locator('#t-rs #mc57-trend-leaders').count(),1,'trend template card lives with the leaders');
+    await open('t-lead');
+    assert.equal(await page.locator('#t-lead #mc57-trend-leaders').count(),1,'trend template card lives with the leaders');
     const tt=await page.locator('#mc57-trend-leaders').evaluate(e=>[e.scrollWidth,e.clientWidth]);
     assert(tt[0]<=tt[1]+1,'trend template card fits the width');
   }
@@ -127,6 +127,7 @@ async function verify(page,width){
   assert(!(await page.locator('#taExpo').innerText()).includes('フル投資'),'manual NQ also uses upper-limit labels');
   assert(!(await page.locator('#taEst').isVisible()),'manual confirmation removes estimated badge');
   await page.locator('nav a[href="#t-rotation"]').click();
+  assert.match(await page.locator('#t-rotation .card h2').first().textContent(),/資金フロー/,'the RRG comes first on Rotation');
   for(const key of ['leadership','concentration','relative']){
     const card=page.locator('#t-rotation [data-history-key="'+key+'"]');
     const initial=JSON.parse(fs.readFileSync(root+'/market-history/'+index.files[key]['2y']));
