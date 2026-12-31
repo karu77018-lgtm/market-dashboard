@@ -184,7 +184,8 @@ def wall_near(details: dict[str, Any]) -> list[str]:
 
 
 def load_dashboard(path: Path, limit: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    html = path.read_text(encoding="utf-8")
+    from tab_layout import restore
+    html = restore(path.read_text(encoding="utf-8"))  # same candidates wherever the cards are shown
     try:
         calc = embedded_json(html, "CALC")
     except ShadowRunError:

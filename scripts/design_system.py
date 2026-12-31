@@ -269,6 +269,9 @@ def bump_asset_revision(text: str, root: Path | None) -> str:
 
 
 def apply(text: str, root: Path | None = None) -> str:
+    if "<!--tl:" in text:       # a page already laid out (tab_layout.py): style it as the modules left it, then lay it out again
+        import tab_layout
+        return tab_layout.apply(apply(tab_layout.restore(text), root))
     text = bump_asset_revision(text, root)
     text = SCRIPT_RE.sub("", STYLE_RE.sub("", text))
     if "</head>" not in text:

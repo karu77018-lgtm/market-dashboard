@@ -19,15 +19,19 @@ async function verify(page,width){
   assert.equal(noAxis,0,'every legacy time sparkline has observation date axis');
   const narrowAxes=await sparks.evaluateAll(items=>items.filter(e=>{const r=e.getBoundingClientRect(),a=e.nextElementSibling?.getBoundingClientRect();return r.width>0&&(!a||a.width<r.width*.8);}).length);
   assert.equal(narrowAxes,0,'date axes span their graph including grid rate cards');
-  const tabs=page.locator('nav a.tabx');
+  // tabs shown under another tab's name keep a hidden link (scripts/tab_layout.py); goTab opens the group
+  const tabs=page.locator('nav a.tabx:not(.tl-hid)'),links=page.locator('nav a.tabx');
+  const open=id=>page.evaluate(id=>goTab(id),id);
+  const grouped=await page.locator('nav a.tl-hid').count();
   const hasNarr=await page.locator('nav a[href="#t-narr"]').count();
   const hasBlue=await page.locator('nav a[href="#t-blue"]').count();
   const hasStage=await page.locator('nav a[href="#t-stage"]').count();
   const hasFind=await page.locator('nav a[href="#t-find"]').count();
-  assert.equal(await tabs.count(),13+hasNarr+hasBlue+hasStage+hasFind,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
+  assert.equal(await links.count(),13+hasNarr+hasBlue+hasStage+hasFind,'all tabs including Jev, Themes, track record and archive (+Narrative when its data loaded)');
   if(hasBlue) assert.equal(await page.locator('#t-blue #bm-heat').count(),1,'theme map card on the 青の地図 tab');
   if(hasStage){
-    await page.locator('nav a[href="#t-stage"]').click();
+    await open('t-stage');
+    assert(await page.locator('#t-stage').isVisible(),'grouped tab opens: stage');
     assert(await page.locator('#t-stage #sg-board .sg-tk').count()>50,'stage board lists the stocks');
     await page.locator('#t-stage #sg-board .sg-tk').first().click();
     // same ticker detail as every other tab; the weekly chart with the 30-week line opens from its button
@@ -43,7 +47,8 @@ async function verify(page,width){
     }
   }
   if(hasFind){
-    await page.locator('nav a[href="#t-find"]').click();
+    await open('t-find');
+    assert(await page.locator('#t-find').isVisible(),'grouped tab opens: find');
     await page.waitForFunction(()=>/対象/.test(document.getElementById('fd-n').textContent));
     await page.locator('#t-find [data-p="pull"]').click();
     const many=+(await page.locator('#fd-n b').textContent());
@@ -73,7 +78,7 @@ async function verify(page,width){
     const pageOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert(pageOverflow<=1,'all tabs fit viewport '+width+' '+href+' overflow='+pageOverflow);
   }
-  await page.locator('nav a[href="#t-jev"]').click();
+  await open('t-jev');
   await page.waitForFunction(()=>document.querySelector('#t-jev').dataset.rankingState);
   const ranking=JSON.parse(fs.readFileSync(root+'/data/jev-ranking.json'));
   const metaHash=await page.locator('meta[name="dashboard-source-sha256"]').getAttribute('content');
@@ -90,8 +95,12 @@ async function verify(page,width){
   assert.equal(await page.locator('#t-alloc .emergency, #t-today #archive-intro').count(),0,'archived cards left Positions/Setups');
   assert.equal(await page.locator('#t-themes #mc57-theme-gate').count(),1,'theme gate lives on Themes');
   assert.equal(await page.locator('#t-rotation #mc57-trend-leaders').count(),0,'trend template card is not on Rotation');
+  assert(grouped>=2,'grouped tabs are on: the layout step ran');
+  assert.equal(await page.locator('#t-rs #mc57-breakout-health, #t-rs #rs-lines, #t-rs #rsline-lead').count(),3,'one tab for the leading stocks');
+  assert.equal(await page.locator('#t-weekly .card h2:has-text("信用と金利"), #t-weekly .card h2:has-text("ネット流動性")').count(),2,'one tab for macro');
   if(await page.locator('#mc57-trend-leaders').count()){
-    assert.equal(await page.locator('#t-themes #mc57-trend-leaders').count(),1,'trend template card lives on Themes');
+    await open('t-rs');
+    assert.equal(await page.locator('#t-rs #mc57-trend-leaders').count(),1,'trend template card lives with the leaders');
     const tt=await page.locator('#mc57-trend-leaders').evaluate(e=>[e.scrollWidth,e.clientWidth]);
     assert(tt[0]<=tt[1]+1,'trend template card fits the width');
   }
@@ -162,12 +171,14 @@ async function verify(page,width){
   assert.deepEqual(overflow,[],'new cards fit viewport '+width);
   await page.locator('nav a[href="#t-market"]').click();
   assert.equal(await page.locator('#mc57-component-fold').getAttribute('open'),null,'component charts collapsed initially');
-  assert.equal(await page.locator('#t-market .mh-card[data-history-key="leadership"]').count(),1,'Daily shows size leadership');
+  assert.equal(await page.locator('.mh-card[data-history-key="leadership"]').count(),1,'size leadership is shown once, on Rotation');
   await page.locator('#mc57-component-fold > summary').click();
   for(const key of ['vixcycle','credit','defensive','vixterm','indices','mc57-group-0','mc57-group-1','mc57-group-2','mc57-group-3']){
     if(!index.files[key])continue;
     const card=page.locator('.mh-existing[data-history-key="'+key+'"],.mh-card[data-history-key="'+key+'"]');
     if(!await card.count())continue;
+    await open(await card.evaluate(c=>c.closest('section').id));   // each chart sits on the tab of its subject
+    if(key.startsWith('mc57-group-')&&await page.locator('#mc57-component-fold').getAttribute('open')===null)await page.locator('#mc57-component-fold > summary').click();
     for(const win of ['2y','5y','10y']){
       const data=JSON.parse(fs.readFileSync(root+'/market-history/'+index.files[key][win]));
       if(Object.values(data.availability).some(v=>v.status!=='READY')){assert.equal(await card.locator('[data-window="'+win+'"]').count(),0);continue;}
@@ -179,6 +190,7 @@ async function verify(page,width){
       if(key.startsWith('mc57-group-'))assert(ticks.every(v=>Number(v)>=0&&Number(v)<=100),'0..100 bounded participation');
     }
   }
+  await open('t-market');
   const vix=page.locator('.vixcy .mh-plot');
   if(await vix.count()){const box=await vix.evaluate(el=>{const r=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect();return {host:r.bottom,svg:v.bottom};});assert(box.svg<=box.host+1,'VIX chart not cropped');}
   const current=page.locator('[data-history-key="mc57"]');
@@ -207,7 +219,7 @@ async function verify(page,width){
   assert(!/Blue|Green|Yellow|Red|地合いは青/.test(text),'commentary independent of NQSAR');
   await page.route('**/data/jev-ranking.json',route=>route.fulfill({json:{...ranking,source_html_sha256:'wrong-source-hash'}}));
   await page.reload({waitUntil:'networkidle'});
-  await page.locator('nav a[href="#t-jev"]').click();
+  await open('t-jev');
   await page.waitForFunction(()=>document.querySelector('#t-jev').dataset.rankingState==='previous');
   assert((await page.locator('.jev-asof').innerText()).includes('前回分'),'stale results clearly labelled');
   await page.unroute('**/data/jev-ranking.json');

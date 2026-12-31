@@ -32,6 +32,8 @@ def rs_tab_taps(soup: BeautifulSoup) -> int:
 
 
 def apply(text: str, root: Path) -> str:
+    from tab_layout import restore
+    text = restore(text)  # the modules expect their cards at the old places; render_jev_ranking lays the tabs out again
     text = text.replace("NQ運用判定（専用）", "NQ露出上限")
     soup = BeautifulSoup(text, "html.parser")
     rs_tab_taps(soup)

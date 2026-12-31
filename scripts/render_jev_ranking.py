@@ -136,6 +136,8 @@ STYLE = """<!-- JEV_RANKING_STYLE_START --><style id="jev-ranking-style">
 
 
 def source_hash(text: str) -> str:
+    from tab_layout import restore
+    text = restore(text)  # where a card sits is presentation, not evidence
     text = re.sub(r'<meta\b(?=[^>]*\bname="dashboard-source-sha256")[^>]*>', '', text)
     text = re.sub(r'<script id="jev-ranking-loader"[^>]*></script>', '', text)
     # Presentation-only stylesheet (design_system.py) is not evidence either.
@@ -181,7 +183,8 @@ def bind_ranking(html_path: Path, ranking_path: Path) -> None:
 
 def render(html_path: Path, ranking_path: Path) -> None:
     payload = load_ranking(ranking_path)
-    text = html_path.read_text(encoding="utf-8")
+    import tab_layout
+    text = tab_layout.restore(html_path.read_text(encoding="utf-8"))
     text = re.sub(r'<meta\b(?=[^>]*\bname="dashboard-source-sha256")[^>]*>', '', text)
     text = re.sub(r'<script id="jev-ranking-loader"[^>]*></script>', '', text)
     text = remove_between(text, STYLE_START, STYLE_END)
@@ -209,6 +212,7 @@ def render(html_path: Path, ranking_path: Path) -> None:
     digest = source_hash(text)
     text = text.replace('</head>', f'<meta name="dashboard-source-sha256" content="{digest}"/>' + '</head>', 1)
     text = text.replace('</body>', '<script id="jev-ranking-loader" src="assets/jev-ranking.js"></script></body>', 1)
+    text = tab_layout.apply(text)  # the last step: each card to the tab of its subject
     html_path.write_text(text, encoding="utf-8")
 
 
