@@ -82,3 +82,10 @@ def test_the_published_page_and_the_jev_candidates():
     old = re.findall(r'\bid="([\w-]+)"', re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", "", plain, flags=re.S))
     old = [x for x in old if not x.endswith("-msec")]          # the old section headers are replaced
     assert not set(old) - set(ids) and sorted(x for x in ids if ids.count(x) > 1) == sorted(x for x in old if old.count(x) > 1)
+
+
+def test_new_tabs_are_in_the_tab_order():
+    import tab_order
+    assert set(tl.NEW) <= set(tab_order.ORDER)
+    for tab, (_, before) in tl.NEW.items():
+        assert tab_order.ORDER.index(tab) + 1 == tab_order.ORDER.index(before)
