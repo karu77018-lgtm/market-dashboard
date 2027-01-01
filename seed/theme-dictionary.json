@@ -186,6 +186,16 @@
    "name": "在宅医療・医療サービス",
    "note": "在宅・外来の医療サービスと病院",
    "match": "home health|hospice|ambulatory|behavioral health|dialysis|acute care|skilled nursing"
+  },
+  {
+   "name": "研究機器・バイオ医薬の製造装置",
+   "note": "薬の研究に使う分析機器・試薬と、バイオ医薬を作る装置・消耗品",
+   "match": "bioprocess|bioproduction|chromatography (?:system|resin|column|product|instrument|consumable)|liquid chromatograph|mass spectromet|life sciences? (?:research|tools|solutions|instruments)|laboratory (?:instruments?|balances)|analytical instruments?|reagents|cell culture|flow cytometr"
+  },
+  {
+   "name": "米政府向けIT・技術サービス",
+   "note": "米国の政府機関にITの更新・サイバー対策・技術支援を提供する会社",
+   "match": "federal (?:government|agenc|civilian|solutions)|government's|(?:other|military and other) government agenc|government solutions|commercial and government customers|government and commercial customers|civilian (?:agenc|market)|intelligence community|defense, intelligence, (?:and|space)|(?:IT|digital|technology) modernization|enterprise IT|cyber solutions|intelligence, and civil"
   }
  ]
 }
