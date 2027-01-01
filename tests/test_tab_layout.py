@@ -48,9 +48,10 @@ def test_cards_move_to_the_tab_of_their_subject_and_back():
 def test_groups_share_one_name_and_scripts_still_find_their_cards():
     out = tl.apply(PAGE)
     order = re.findall(r'<section\b[^>]*id=[\'"](t-[\w-]+)', out)
-    assert order[order.index("t-find"):][:3] == ["t-find", "t-today", "t-movers"] and order.index("t-jev") == order.index("t-narr") + 1
+    assert order[order.index("t-find"):][:2] == ["t-find", "t-today"] and order.index("t-jev") == order.index("t-narr") + 1
     shown = [x for x in re.findall(r"<a\b[^>]*>.*?</a>", re.sub("<!--.*?-->", "", out)) if "tl-hid" not in x]
-    assert len(shown) == len(TABS) + 1 - 3 and any("銘柄を探す" in x for x in shown)
+    assert len(shown) == len(TABS) + 1 - 2 and any("銘柄を探す" in x for x in shown)
+    assert any("#t-movers" in x for x in shown)                       # Movers is a tab of its own (2027-01-01)
     assert out.index("id='q'") < out.index("getElementById('q')")
     assert ":is(#t-narr,#nv-sec-us) .nv-a" in out and "#t-narr-x{" in out
     assert "投稿用" not in re.sub("<!--.*?-->", "", out) and "img" in seg(out, "t-post1")

@@ -100,7 +100,7 @@ DROPPED = [(M, "key:leadership")]                     # the same chart is on Rot
 NEW = {"t-lead": ("先導株", "t-rs")}
 # tab whose name stays -> (label, parts shown together in this order: section, part name)
 GROUPS = [
-    ("t-today", "銘柄を探す", (("t-find", "検索"), ("t-today", "Setups"), ("t-movers", "値動き"))),
+    ("t-today", "銘柄を探す", (("t-find", "検索"), ("t-today", "Setups"))),
     ("t-narr", "物語・ニュース", (("t-narr", "物語"), ("t-jev", "ニュース期待値"))),
 ]
 LABELS = {"t-weekly": "マクロ・週次"}
